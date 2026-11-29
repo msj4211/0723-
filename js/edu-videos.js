@@ -173,7 +173,7 @@ window.EduVideos = (function () {
   }
 
   // 큰 파일을 6MB씩 나눠 보내고, 인터넷이 잠깐 끊기면 그 자리부터 다시 보낸다 (TUS)
-  function uploadFile(file, objectName, onProgress) {
+  function uploadFile(file, objectName, onProgress, bucket, contentType) {
     var client = window.supabaseClient;
     return loadTus().then(function (tus) {
       return client.auth.getSession().then(function (sres) {
@@ -189,7 +189,7 @@ window.EduVideos = (function () {
             headers: { apikey: window.SUPABASE_KEY },
             uploadDataDuringCreation: true,
             storeFingerprintForResuming: false,
-            metadata: { bucketName: BUCKET, objectName: objectName, contentType: file.type || 'video/mp4', cacheControl: '3600' },
+            metadata: { bucketName: bucket || BUCKET, objectName: objectName, contentType: contentType || file.type || 'video/mp4', cacheControl: '3600' },
             chunkSize: 6 * 1024 * 1024,
             // 1시간 넘게 걸려도 로그인 표가 바뀐 것을 따라가도록 매번 새로 넣는다
             onBeforeRequest: function (req) {
@@ -521,5 +521,6 @@ window.EduVideos = (function () {
     load();
   }
 
-  return { renderMember: renderMember, renderAdmin: renderAdmin };
+  // 자료실(edu-files.js)에서도 같은 올리기·오류 문구를 쓴다
+  return { renderMember: renderMember, renderAdmin: renderAdmin, uploadFile: uploadFile, uploadErrorText: uploadErrorText };
 })();

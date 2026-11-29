@@ -27,6 +27,7 @@ window.Activity = (function () {
     ['recommend/women', '증상별 추천 · 여성'],
     ['recommend/', '증상별 추천'],
     ['videos', '교육 영상'],
+    ['files', '자료실'],
     ['favorites', '관심 혈자리'],
     ['mypage', '마이페이지'],
     ['certified', '공식 인증점'],
