@@ -2883,7 +2883,8 @@ window.Pages = (function () {
     var items = [
       ['mypage', window.t('myNavInfo')],
       ['favorites', window.t('myNavFavorites')],
-      ['videos', '교육 영상']
+      ['videos', '교육 영상'],
+      ['files', '자료실']
     ];
     function itemHtml(route, label, extra) {
       return '<a class="my-area-link' + (route === active ? ' is-active' : '') + '" href="#/' + route + '"' +
@@ -2909,6 +2910,7 @@ window.Pages = (function () {
         itemHtml('admin-apply', '팀 신청 관리', '<em class="my-area-count" data-count="apply"></em>') +
         itemHtml('admin-certified', '인증점 관리') +
         itemHtml('admin-videos', '교육 영상 관리') +
+        itemHtml('admin-files', '자료실 관리') +
         itemHtml('admin-activity', '방문 기록');
       var client = window.supabaseClient;
       client.rpc('admin_list_members').then(function (r) {
@@ -3121,6 +3123,18 @@ window.Pages = (function () {
     adminVideos: function (container) {
       window.AccessControl.checkEducationAccess(container, withMyArea('admin-videos', function (c) {
         window.EduVideos.renderAdmin(c);
+      }));
+    },
+
+    files: function (container) {
+      window.AccessControl.checkEducationAccess(container, withMyArea('files', function (c, session, profile) {
+        window.EduFiles.renderMember(c, session, profile);
+      }));
+    },
+
+    adminFiles: function (container) {
+      window.AccessControl.checkEducationAccess(container, withMyArea('admin-files', function (c) {
+        window.EduFiles.renderAdmin(c);
       }));
     },
 

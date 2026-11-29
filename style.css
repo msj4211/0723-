@@ -5399,3 +5399,28 @@ a.auth-user-email[hidden],
 .act-pages li b { margin-right: 6px; }
 .act-pages li small { color: #8A8276; }
 @media (max-width: 560px) { .act-nums { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== 자료실 (2026-11-29) ===== */
+.file-list { display: grid; gap: 1rem; }
+.file-card { display: flex; gap: 0.9rem; padding: 1rem; border: 1px solid #EEE8DD; border-radius: 14px; background: #FFFFFF; }
+.file-icon { flex: 0 0 48px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.75rem; font-weight: 800; color: #FFFFFF; background: #B0563A; }
+.file-icon--image { background: #5A7D6A; }
+.file-main { flex: 1; min-width: 0; }
+.file-meta { margin: 0 0 0.6rem; font-size: 0.8rem; color: #8A8276; }
+.file-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.file-dl-toggle { display: flex; gap: 8px; align-items: flex-start; padding: 0.7rem; border: 1px solid #EEE8DD; border-radius: 10px; background: #FFFFFF; grid-column: 1 / -1; cursor: pointer; }
+.file-dl-toggle input { margin-top: 3px; }
+.file-dl-toggle span { display: grid; gap: 2px; font-size: 0.9rem; }
+.file-dl-toggle small { font-size: 0.78rem; color: #8A8276; font-weight: 400; }
+.file-dl-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #8A8276; background: #F1ECE3; }
+.file-dl-badge.on { color: #2F6B45; background: #E3F1E7; }
+body.file-viewer-open { overflow: hidden; }
+.file-viewer { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: #2B2722; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.file-viewer-bar { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.9rem; color: #FFFFFF; background: #1E1B17; }
+.file-viewer-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
+.file-viewer-page { font-size: 0.8rem; color: #CFC8BC; }
+.file-viewer-close { width: 36px; height: 36px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 1rem; cursor: pointer; }
+.file-viewer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 8px 40px; }
+.file-viewer-msg { margin: 3rem 0; color: #CFC8BC; }
+.file-page-holder { max-width: 100%; background: #FFFFFF; }
+.file-page { display: block; max-width: 100%; height: auto; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); pointer-events: none; }

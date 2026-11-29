@@ -27,6 +27,12 @@
     '교육에 참여하신 영상은 원장님이 열어 드리면 여기에 나타납니다': 'Videos from sessions you joined appear here once the director opens them for you',
     '▶ 영상 보기': '▶ Watch',
     '팀 교육': 'Team Training',
+    '자료실': 'Resources',
+    '자료실 관리': 'Resources (Admin)',
+    '열어 보기': 'Open',
+    '내려받기': 'Download',
+    '아직 볼 수 있는 자료가 없어요': 'There are no resources for you yet',
+    '기타 자료': 'Other Resources',
     '피부관리 교육': 'Skin Care Training',
     '기타 교육': 'Other Training',
     // ===== 공식 인증점 =====

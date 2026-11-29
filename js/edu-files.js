@@ -1,0 +1,530 @@
+// 730스킨이어테라피 자료실 (2026-11-29)
+// - #/files : 원장님이 골라 둔 승인 회원만 보는 교육자료 (PDF · 이미지)
+// - #/admin-files : 관리자 전용 자료 올리기 · 볼 사람 고르기 · 내려받기 허용 고르기
+// 내려받기를 허용하지 않은 자료는 사이트 화면에서만 넘겨 본다.
+// 화면에 그릴 때 보는 사람 이름 워터마크를 그림 안에 같이 그려 넣는다.
+window.EduFiles = (function () {
+  var BUCKET = 'edu-files';
+  var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  var PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+  function esc(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d)) return '';
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtSize(n) {
+    if (!n) return '';
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+  function viewerName(profile, session) {
+    var p = profile || {};
+    var meta = (session && session.user && session.user.user_metadata) || {};
+    return (p.name && String(p.name).trim()) || meta.name || (p.nickname && String(p.nickname).trim()) ||
+      ((session && session.user && session.user.email) || '').split('@')[0] || '730';
+  }
+  function typeOf(file) {
+    var t = (file.type || '').toLowerCase(), n = (file.name || '').toLowerCase();
+    if (t === 'application/pdf' || /\.pdf$/.test(n)) return { kind: 'pdf', mime: 'application/pdf', ext: 'pdf' };
+    if (t === 'image/png' || /\.png$/.test(n)) return { kind: 'image', mime: 'image/png', ext: 'png' };
+    if (t === 'image/webp' || /\.webp$/.test(n)) return { kind: 'image', mime: 'image/webp', ext: 'webp' };
+    if (t === 'image/jpeg' || /\.jpe?g$/.test(n)) return { kind: 'image', mime: 'image/jpeg', ext: 'jpg' };
+    return null;
+  }
+
+  // ===================== 열람 화면 =====================
+  var pdfPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfPromise) return pdfPromise;
+    pdfPromise = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = PDFJS;
+      sc.onload = function () {
+        if (!window.pdfjsLib) { reject(new Error('pdf')); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+        resolve(window.pdfjsLib);
+      };
+      sc.onerror = function () { reject(new Error('pdf')); };
+      document.head.appendChild(sc);
+    });
+    pdfPromise.catch(function () { pdfPromise = null; });
+    return pdfPromise;
+  }
+
+  // 그림 위에 이름 워터마크를 비스듬히 여러 번 그린다 (캡처해도 함께 찍히게)
+  function stamp(ctx, w, h, text) {
+    ctx.save();
+    var size = Math.max(12, Math.round(Math.min(w, h) / 22));
+    ctx.font = '700 ' + size + 'px sans-serif';
+    ctx.fillStyle = 'rgba(120, 110, 95, 0.16)';
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-Math.PI / 7);
+    var stepX = ctx.measureText(text).width + size * 3, stepY = size * 6;
+    var R = Math.sqrt(w * w + h * h);
+    for (var y = -R; y < R; y += stepY) {
+      for (var x = -R + ((y / stepY) % 2 ? stepX / 2 : 0); x < R; x += stepX) ctx.fillText(text, x, y);
+    }
+    ctx.restore();
+  }
+
+  function openViewer(item, url, name) {
+    var mark = name + ' · 730스킨이어테라피 · ' + fmtDate(new Date());
+    var ov = document.createElement('div');
+    ov.className = 'file-viewer';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<div class="file-viewer-bar"><b>' + esc(item.title) + '</b><span class="file-viewer-page"></span>' +
+      '<button type="button" class="file-viewer-close" aria-label="닫기">✕</button></div>' +
+      '<div class="file-viewer-body"><p class="file-viewer-msg">불러오는 중…</p></div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('file-viewer-open');
+    var body = ov.querySelector('.file-viewer-body');
+    var pageLabel = ov.querySelector('.file-viewer-page');
+    var observer = null, pdfDoc = null;
+
+    function close() {
+      if (observer) observer.disconnect();
+      if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} }
+      ov.remove();
+      document.body.classList.remove('file-viewer-open');
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', close);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    ov.querySelector('.file-viewer-close').addEventListener('click', close);
+    ov.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', close);
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function targetWidth() { return Math.min(body.clientWidth - 16, 980); }
+
+    if (item.file_type === 'image') {
+      var img = new Image();
+      img.onload = function () {
+        var cw = Math.min(targetWidth(), img.naturalWidth);
+        var ch = Math.round(img.naturalHeight * cw / img.naturalWidth);
+        var c = document.createElement('canvas');
+        c.className = 'file-page';
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+        c.style.width = cw + 'px'; c.style.height = ch + 'px';
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        stamp(ctx, c.width, c.height, mark);
+        body.innerHTML = '';
+        body.appendChild(c);
+        img.onload = img.onerror = null;
+      };
+      img.onerror = function () { if (ov.isConnected) body.innerHTML = '<p class="file-viewer-msg">자료를 열지 못했어요</p>'; };
+      img.src = url;
+      return;
+    }
+
+    loadPdfJs().then(function (pdfjsLib) {
+      // 짧은 주소가 끝나기 전에 한 번에 받아 두고, 화면에는 그림으로만 그린다
+      return pdfjsLib.getDocument({ url: url, disableRange: true, disableStream: true, isEvalSupported: false }).promise;
+    }).then(function (doc) {
+      if (!ov.isConnected) { doc.destroy(); return; }
+      pdfDoc = doc;
+      body.innerHTML = '';
+      var tw = targetWidth();
+      var holders = [];
+      for (var i = 1; i <= doc.numPages; i++) {
+        var hd = document.createElement('div');
+        hd.className = 'file-page-holder';
+        hd.dataset.page = i;
+        hd.style.width = tw + 'px';
+        hd.style.height = Math.round(tw * 1.414) + 'px';
+        body.appendChild(hd);
+        holders.push(hd);
+      }
+      pageLabel.textContent = '1 / ' + doc.numPages;
+      function render(hd) {
+        if (hd.dataset.done) return;
+        hd.dataset.done = '1';
+        doc.getPage(Number(hd.dataset.page)).then(function (page) {
+          var vp1 = page.getViewport({ scale: 1 });
+          var scale = tw / vp1.width;
+          var vp = page.getViewport({ scale: scale * dpr });
+          var c = document.createElement('canvas');
+          c.className = 'file-page';
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          c.style.width = tw + 'px'; c.style.height = Math.round(vp.height / dpr) + 'px';
+          var ctx = c.getContext('2d');
+          return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+            stamp(ctx, c.width, c.height, mark);
+            hd.style.height = '';
+            hd.innerHTML = '';
+            hd.appendChild(c);
+            page.cleanup();
+          });
+        }).catch(function () { hd.dataset.done = ''; });
+      }
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            render(en.target);
+            pageLabel.textContent = en.target.dataset.page + ' / ' + doc.numPages;
+          }
+        });
+      }, { root: body, rootMargin: '600px 0px' });
+      holders.forEach(function (h) { observer.observe(h); });
+    }).catch(function () {
+      if (ov.isConnected) body.innerHTML = '<p class="file-viewer-msg">자료를 열지 못했어요. 잠시 뒤 다시 열어 주세요</p>';
+    });
+  }
+
+  function signedUrl(path, seconds, download) {
+    var opts = download ? { download: download } : undefined;
+    return window.supabaseClient.storage.from(BUCKET).createSignedUrl(path, seconds, opts);
+  }
+  function downloadName(item) {
+    var ext = (item.storage_path.match(/\.([a-z0-9]+)$/i) || [])[1] || (item.file_type === 'pdf' ? 'pdf' : 'jpg');
+    return String(item.title).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.' + ext;
+  }
+
+  // ===================== 회원 페이지 =====================
+  function renderMember(container, session, profile) {
+    var client = window.supabaseClient;
+    var name = viewerName(profile, session);
+    container.innerHTML =
+      '<div class="section-title"><h2>자료실</h2></div>' +
+      '<p class="vid-lead">교육자료를 볼 수 있어요. 내려받기 표시가 없는 자료는 이 화면에서만 볼 수 있고, 다른 분께 공유할 수 없습니다</p>' +
+      '<div class="file-list"><p class="admin-loading">불러오는 중…</p></div>';
+    var listEl = container.querySelector('.file-list');
+
+    client.rpc('list_my_files').then(function (r) {
+      if (!listEl.isConnected) return;
+      if (r.error) { listEl.innerHTML = '<p class="admin-empty">자료를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요</p>'; return; }
+      var list = r.data || [];
+      if (!list.length) {
+        listEl.innerHTML = '<div class="vid-empty"><p>아직 볼 수 있는 자료가 없어요</p><p class="vid-empty-sub">교육에 참여하신 자료는 원장님이 열어 드리면 여기에 나타납니다</p></div>';
+        return;
+      }
+      var groups = [], byCat = {};
+      list.forEach(function (f) {
+        var c = f.category || '기타 자료';
+        if (!byCat[c]) { byCat[c] = []; groups.push(c); }
+        byCat[c].push(f);
+      });
+      listEl.innerHTML = groups.map(function (c) {
+        return '<section class="vid-group">' + (groups.length > 1 || byCat[c][0].category ? '<h3 class="vid-group-title">' + esc(c) + '</h3>' : '') +
+          byCat[c].map(function (f) {
+            return '<article class="file-card">' +
+              '<span class="file-icon file-icon--' + esc(f.file_type) + '">' + (f.file_type === 'pdf' ? 'PDF' : 'IMG') + '</span>' +
+              '<div class="file-main"><h3 class="vid-title">' + esc(f.title) + '</h3>' +
+              (f.description ? '<p class="vid-desc">' + esc(f.description).replace(/\n/g, '<br>') + '</p>' : '') +
+              '<p class="file-meta">' + [fmtSize(f.file_size), f.allow_download ? '내려받기 가능' : '화면에서만 보기'].filter(Boolean).map(esc).join(' · ') + '</p>' +
+              '<div class="file-actions"><button type="button" class="admin-btn admin-btn--approve" data-open="' + esc(f.id) + '">열어 보기</button>' +
+              (f.allow_download ? '<button type="button" class="admin-btn" data-download="' + esc(f.id) + '">내려받기</button>' : '') +
+              '</div></div></article>';
+          }).join('') + '</section>';
+      }).join('');
+
+      function find(id) { return list.filter(function (x) { return x.id === id; })[0]; }
+      listEl.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-open],[data-download]');
+        if (!b) return;
+        var dl = b.hasAttribute('data-download');
+        var f = find(b.getAttribute(dl ? 'data-download' : 'data-open'));
+        if (!f) return;
+        b.disabled = true;
+        signedUrl(f.storage_path, dl ? 120 : 300, dl ? downloadName(f) : null).then(function (s) {
+          b.disabled = false;
+          if (s.error || !s.data) { window.alert('자료를 열지 못했어요. 볼 수 있는 권한이 바뀌었을 수 있어요'); return; }
+          client.rpc('log_file_open', { p_file_id: f.id, p_download: dl }).then(function () {}, function () {});
+          if (dl) window.location.href = s.data.signedUrl;
+          else openViewer(f, s.data.signedUrl, name);
+        });
+      });
+    });
+  }
+
+  // ===================== 관리자 페이지 =====================
+  function renderAdmin(container) {
+    var client = window.supabaseClient;
+    var files = [], members = [], opens = {}, picking = null, editing = null, busy = false;
+    container.innerHTML =
+      '<div class="section-title"><h2>자료실 관리</h2></div>' +
+      '<div class="admin-card"><p class="admin-loading">불러오는 중…</p></div>';
+    var card = container.querySelector('.admin-card');
+
+    function memberLabel(m) {
+      return (m.name || m.nickname || '(이름 없음)') + (m.nickname && m.name && m.nickname !== m.name ? ' (' + m.nickname + ')' : '');
+    }
+    function approved() { return members.filter(function (m) { return (m.education_status || 'pending') === 'approved'; }); }
+    function categoryField(value) {
+      var seen = {}, opts = [];
+      ['팀 교육', '피부관리 교육'].concat(files.map(function (f) { return f.category; })).forEach(function (c) {
+        if (c && !seen[c]) { seen[c] = true; opts.push(c); }
+      });
+      return '<label class="cert-form-field"><span>교육 종류</span><input name="category" list="file-cat-list" value="' + esc(value || '') + '" placeholder="예: 피부관리 교육">' +
+        '<datalist id="file-cat-list">' + opts.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></label>';
+    }
+    function downloadField(on) {
+      return '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="allow_download"' + (on ? ' checked' : '') + '> ' +
+        '<span><b>내려받기 허용</b><small>끄면 사이트 화면에서만 볼 수 있고, 보는 사람 이름이 워터마크로 찍혀요. 양식·안내문처럼 인쇄해서 쓸 자료만 켜 주세요</small></span></label>';
+    }
+
+    function uploadFormHtml() {
+      return '<form class="cert-form vid-upload" novalidate>' +
+        '<h3>새 자료 올리기</h3>' +
+        '<div class="cert-form-grid">' +
+        '<label class="cert-form-field"><span>제목 <em>*</em></span><input name="title" placeholder="예: 트러블 케어 교재 1강"></label>' +
+        categoryField('') +
+        '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2" placeholder="자료에 담긴 내용 (선택)"></textarea></label>' +
+        downloadField(false) +
+        '<label class="cert-form-field cert-form-field--wide"><span>파일 (PDF · jpg · png) <em>*</em></span><input name="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"></label>' +
+        '</div>' +
+        '<div class="vid-progress" hidden><div class="vid-progress-bar"></div><span class="vid-progress-text"></span></div>' +
+        '<p class="cert-form-msg" aria-live="polite"></p>' +
+        '<p class="vid-hint">PPT나 워드 파일은 PDF로 저장해서 올려 주세요. 올린 뒤 아래에서 볼 사람을 고르고 공개하면 됩니다</p>' +
+        '<div class="cert-form-actions"><button type="submit" class="admin-btn admin-btn--approve">올리기</button></div>' +
+        '</form>';
+    }
+    function editHtml(f) {
+      return '<form class="cert-form vid-edit" data-edit-form="' + esc(f.id) + '" novalidate>' +
+        '<div class="cert-form-grid">' +
+        '<label class="cert-form-field"><span>제목 <em>*</em></span><input name="title" value="' + esc(f.title) + '"></label>' +
+        categoryField(f.category) +
+        '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2">' + esc(f.description || '') + '</textarea></label>' +
+        downloadField(f.allow_download) +
+        '<label class="cert-form-field"><span>보여주는 순서</span><input name="sort_order" type="number" value="' + (f.sort_order || 0) + '" placeholder="작을수록 앞"></label>' +
+        '</div>' +
+        '<p class="cert-form-msg" aria-live="polite"></p>' +
+        '<div class="cert-form-actions"><button type="submit" class="admin-btn admin-btn--approve">저장</button>' +
+        '<button type="button" class="admin-btn" data-cancel-edit>취소</button></div>' +
+        '</form>';
+    }
+    function pickerHtml(f) {
+      var chosen = {};
+      (f.viewer_ids || []).forEach(function (id) { chosen[id] = true; });
+      var list = approved();
+      if (!list.length) return '<div class="vid-picker"><p class="admin-empty">승인된 회원이 아직 없어요</p></div>';
+      return '<div class="vid-picker" data-picker="' + esc(f.id) + '">' +
+        '<div class="vid-picker-tools"><input type="search" class="vid-picker-search" placeholder="이름·별명·이메일로 찾기">' +
+        '<button type="button" class="admin-btn" data-pick-all>모두 선택</button><button type="button" class="admin-btn" data-pick-none>모두 해제</button></div>' +
+        '<ul class="vid-picker-list">' + list.map(function (m) {
+          var hay = [m.name, m.nickname, m.email].join(' ').toLowerCase();
+          return '<li data-hay="' + esc(hay) + '"><label><input type="checkbox" value="' + esc(m.id) + '"' + (chosen[m.id] ? ' checked' : '') + '> ' +
+            '<b>' + esc(memberLabel(m)) + '</b> <small>' + esc(m.email || '') + '</small></label></li>';
+        }).join('') + '</ul>' +
+        '<p class="cert-form-msg" aria-live="polite"></p>' +
+        '<div class="cert-form-actions"><button type="button" class="admin-btn admin-btn--approve" data-pick-save>볼 사람 저장</button>' +
+        '<button type="button" class="admin-btn" data-pick-close>닫기</button></div></div>';
+    }
+
+    function draw() {
+      var html = uploadFormHtml();
+      if (!files.length) {
+        html += '<p class="admin-empty">아직 올린 자료가 없어요</p>';
+      } else {
+        var nameOf = {};
+        members.forEach(function (m) { nameOf[m.id] = memberLabel(m); });
+        html += '<ul class="admin-list">' + files.map(function (f) {
+          var hasFile = !!f.storage_path;
+          var badge = !hasFile ? 'suspended' : (f.is_active ? 'approved' : 'pending');
+          var badgeText = !hasFile ? '파일 없음' : (f.is_active ? '공개 중' : '숨김');
+          var ids = f.viewer_ids || [];
+          var seen = 0;
+          var rows = ids.map(function (id) {
+            var o = opens[f.id + '|' + id], nm = esc(nameOf[id] || '알 수 없는 회원');
+            if (!o) return '<li><b>' + nm + '</b><span class="vid-watch-no">아직 안 열어 봄</span></li>';
+            seen++;
+            return '<li><b>' + nm + '</b><span>' + o.open_count + '번 열어 봄 · 마지막 ' + esc(fmtDate(o.last_at)) +
+              (o.downloaded_at ? ' · 내려받음 ' + esc(fmtDate(o.downloaded_at)) : '') + '</span></li>';
+          }).join('');
+          return '<li class="cert-admin-item vid-admin-item">' +
+            '<div class="admin-order-head"><b>' + esc(f.title) + '</b> <span class="admin-status admin-status--' + badge + '">' + badgeText + '</span>' +
+            ' <span class="file-dl-badge' + (f.allow_download ? ' on' : '') + '">' + (f.allow_download ? '내려받기 허용' : '화면에서만') + '</span></div>' +
+            '<p class="admin-order-who">' + [f.category, f.file_type === 'pdf' ? 'PDF' : (f.file_type === 'image' ? '이미지' : ''), fmtSize(f.file_size), '올린 날 ' + fmtDate(f.created_at)].filter(Boolean).map(esc).join(' · ') + '</p>' +
+            '<p class="apply-admin-meta">볼 수 있는 사람 ' + ids.length + '명' + (ids.length ? ': ' + esc(ids.slice(0, 8).map(function (id) { return nameOf[id] || '알 수 없는 회원'; }).join(', ')) + (ids.length > 8 ? ' 외 ' + (ids.length - 8) + '명' : '') : '') + '</p>' +
+            (ids.length ? '<details class="vid-watch"><summary>열람 기록 · ' + seen + '/' + ids.length + '명 열어 봄</summary><ul>' + rows + '</ul></details>' : '') +
+            '<div class="admin-order-edit">' +
+            '<button type="button" class="admin-btn" data-pick="' + esc(f.id) + '">볼 사람 고르기</button>' +
+            (hasFile ? '<button type="button" class="admin-btn' + (f.is_active ? '' : ' admin-btn--approve') + '" data-toggle="' + esc(f.id) + '">' + (f.is_active ? '숨기기' : '공개하기') + '</button>' : '') +
+            (hasFile ? '<button type="button" class="admin-btn" data-preview="' + esc(f.id) + '">미리 보기</button>' : '') +
+            '<button type="button" class="admin-btn" data-edit="' + esc(f.id) + '">수정</button>' +
+            '<button type="button" class="admin-btn admin-btn--reject" data-delete="' + esc(f.id) + '">삭제</button>' +
+            '</div>' +
+            (editing === f.id ? editHtml(f) : '') +
+            (picking === f.id ? pickerHtml(f) : '') +
+            '</li>';
+        }).join('') + '</ul>';
+      }
+      card.innerHTML = html;
+    }
+
+    function load() {
+      return Promise.all([client.rpc('admin_list_files'), client.rpc('admin_list_members'), client.rpc('admin_list_file_opens')]).then(function (rs) {
+        if (!card.isConnected) return;
+        if (rs[0].error) { card.innerHTML = '<p class="admin-empty">불러오지 못했어요: ' + esc(rs[0].error.message) + '</p>'; return; }
+        files = rs[0].data || [];
+        members = (rs[1] && rs[1].data) || [];
+        opens = {};
+        ((rs[2] && rs[2].data) || []).forEach(function (o) { opens[o.file_id + '|' + o.user_id] = o; });
+        if (!busy) draw();
+      });
+    }
+    function find(id) { return files.filter(function (f) { return f.id === id; })[0]; }
+    function save(f, patch) {
+      var x = Object.assign({}, f, patch || {});
+      return client.rpc('admin_save_file', {
+        p_id: x.id, p_title: x.title, p_description: x.description || '', p_category: x.category || '',
+        p_storage_path: patch && patch.storage_path ? patch.storage_path : null,
+        p_file_type: patch && patch.file_type ? patch.file_type : null,
+        p_file_size: patch && patch.file_size ? patch.file_size : null,
+        p_allow_download: !!x.allow_download, p_is_active: !!x.is_active, p_sort_order: x.sort_order || 0
+      });
+    }
+    function warn(e) { e.preventDefault(); e.returnValue = ''; }
+
+    card.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (f.classList.contains('vid-upload')) {
+        e.preventDefault();
+        var msg = f.querySelector('.cert-form-msg');
+        var title = f.elements.title.value.trim();
+        var file = f.elements.file.files[0];
+        if (!title || !file) { msg.textContent = '제목과 파일을 넣어 주세요'; return; }
+        var t = typeOf(file);
+        if (!t) { msg.textContent = 'PDF나 jpg·png 이미지만 올릴 수 있어요. PPT나 워드는 PDF로 저장해서 올려 주세요'; return; }
+        var btn = f.querySelector('button[type="submit"]');
+        var bar = f.querySelector('.vid-progress'), fill = f.querySelector('.vid-progress-bar'), txt = f.querySelector('.vid-progress-text');
+        var base = {
+          p_title: title, p_description: f.elements.description.value.trim(), p_category: f.elements.category.value.trim(),
+          p_allow_download: f.elements.allow_download.checked, p_is_active: false, p_sort_order: 0
+        };
+        btn.disabled = true; busy = true; msg.textContent = '';
+        var newId = null;
+        client.rpc('admin_save_file', Object.assign({ p_id: null, p_storage_path: null, p_file_type: null, p_file_size: null }, base)).then(function (r) {
+          if (r.error) throw new Error(r.error.message);
+          newId = r.data;
+          bar.hidden = false;
+          var objectName = newId + '/' + Date.now() + '.' + t.ext;
+          window.addEventListener('beforeunload', warn);
+          return window.EduVideos.uploadFile(file, objectName, function (p) {
+            fill.style.width = (p * 100).toFixed(1) + '%';
+            txt.textContent = '올리는 중 ' + Math.floor(p * 100) + '% (' + fmtSize(file.size) + ')';
+          }, BUCKET, t.mime).then(function () {
+            return client.rpc('admin_save_file', Object.assign({ p_id: newId, p_storage_path: objectName, p_file_type: t.kind, p_file_size: file.size }, base));
+          });
+        }).then(function (r2) {
+          window.removeEventListener('beforeunload', warn);
+          if (r2 && r2.error) throw new Error(r2.error.message);
+          busy = false;
+          picking = newId;
+          return load().then(function () {
+            var pk = card.querySelector('[data-picker]');
+            var note = card.querySelector('[data-picker] .cert-form-msg');
+            if (note) note.textContent = '다 올라갔어요. 볼 사람을 고르고 저장한 뒤 공개하기를 눌러 주세요';
+            if (pk) pk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }).catch(function (err) {
+          window.removeEventListener('beforeunload', warn);
+          busy = false; btn.disabled = false; bar.hidden = true;
+          msg.textContent = window.EduVideos.uploadErrorText(err);
+          msg.style.wordBreak = 'break-all';
+          if (newId) client.rpc('admin_delete_file', { p_id: newId }).then(function () { load(); });
+        });
+        return;
+      }
+      if (f.hasAttribute('data-edit-form')) {
+        e.preventDefault();
+        var item = find(f.getAttribute('data-edit-form'));
+        var m2 = f.querySelector('.cert-form-msg');
+        if (!f.elements.title.value.trim()) { m2.textContent = '제목을 적어 주세요'; return; }
+        save(item, {
+          title: f.elements.title.value.trim(), category: f.elements.category.value.trim(),
+          description: f.elements.description.value.trim(), allow_download: f.elements.allow_download.checked,
+          sort_order: parseInt(f.elements.sort_order.value, 10) || 0
+        }).then(function (r) {
+          if (r.error) { m2.textContent = r.error.message; return; }
+          editing = null; load();
+        });
+      }
+    });
+
+    card.addEventListener('input', function (e) {
+      if (!e.target.classList.contains('vid-picker-search')) return;
+      var q = e.target.value.trim().toLowerCase();
+      e.target.closest('.vid-picker').querySelectorAll('li[data-hay]').forEach(function (li) {
+        li.hidden = q && li.getAttribute('data-hay').indexOf(q) < 0;
+      });
+    });
+
+    card.addEventListener('click', function (e) {
+      var t;
+      if ((t = e.target.closest('[data-pick]'))) {
+        picking = picking === t.getAttribute('data-pick') ? null : t.getAttribute('data-pick');
+        editing = null; draw(); return;
+      }
+      if (e.target.closest('[data-pick-close]')) { picking = null; draw(); return; }
+      if ((t = e.target.closest('[data-pick-all]')) || e.target.closest('[data-pick-none]')) {
+        var on = !!t;
+        e.target.closest('.vid-picker').querySelectorAll('li[data-hay]').forEach(function (li) {
+          if (!li.hidden) li.querySelector('input').checked = on;
+        });
+        return;
+      }
+      if ((t = e.target.closest('[data-pick-save]'))) {
+        var pk = t.closest('.vid-picker'), note = pk.querySelector('.cert-form-msg');
+        var ids = Array.prototype.map.call(pk.querySelectorAll('input[type="checkbox"]:checked'), function (c) { return c.value; });
+        t.disabled = true; note.textContent = '저장 중…';
+        client.rpc('admin_set_file_viewers', { p_file_id: pk.getAttribute('data-picker'), p_user_ids: ids }).then(function (r) {
+          t.disabled = false;
+          if (r.error) { note.textContent = r.error.message; return; }
+          picking = null; load();
+        });
+        return;
+      }
+      if ((t = e.target.closest('[data-toggle]'))) {
+        var f = find(t.getAttribute('data-toggle'));
+        if (!f.is_active && !(f.viewer_ids || []).length && !window.confirm('아직 고른 사람이 없어요. 그래도 공개할까요? (관리자만 볼 수 있어요)')) return;
+        t.disabled = true;
+        save(f, { is_active: !f.is_active }).then(function () { load(); });
+        return;
+      }
+      if ((t = e.target.closest('[data-edit]'))) {
+        editing = editing === t.getAttribute('data-edit') ? null : t.getAttribute('data-edit');
+        picking = null; draw(); return;
+      }
+      if (e.target.closest('[data-cancel-edit]')) { editing = null; draw(); return; }
+      if ((t = e.target.closest('[data-preview]'))) {
+        var pv = find(t.getAttribute('data-preview'));
+        signedUrl(pv.storage_path, 300).then(function (s) {
+          if (s.error) { window.alert('열지 못했어요: ' + s.error.message); return; }
+          openViewer(pv, s.data.signedUrl, '관리자 미리 보기');
+        });
+        return;
+      }
+      if ((t = e.target.closest('[data-delete]'))) {
+        var dv = find(t.getAttribute('data-delete'));
+        if (!window.confirm('"' + dv.title + '" 자료를 지울까요? 파일도 함께 지워지고 되돌릴 수 없어요')) return;
+        t.disabled = true;
+        var rm = dv.storage_path ? client.storage.from(BUCKET).remove([dv.storage_path]) : Promise.resolve({});
+        rm.then(function (r) {
+          if (r && r.error) throw new Error(r.error.message);
+          return client.rpc('admin_delete_file', { p_id: dv.id });
+        }).then(function (r) {
+          if (r && r.error) throw new Error(r.error.message);
+          load();
+        }).catch(function (err) { t.disabled = false; window.alert('지우지 못했어요: ' + err.message); });
+      }
+    });
+
+    load();
+  }
+
+  return { renderMember: renderMember, renderAdmin: renderAdmin };
+})();
