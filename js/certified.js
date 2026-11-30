@@ -300,8 +300,8 @@ window.Certified = (function () {
           var badgeText = s.status === 'active' ? (s.is_public ? '공개 중' : '비공개') : STATUS_LABEL[s.status];
           return '<li class="cert-admin-item">' +
             '<div class="admin-order-head"><b>' + esc(fullName(s)) + '</b> <span class="admin-status admin-status--' + badge + '">' + badgeText + '</span></div>' +
-            '<p class="admin-order-who">' + esc(s.cert_no) + ' · 이어리더 ' + esc(s.reader_name) + ' · ' + esc(s.region) + ' · 인증일 ' + esc(fmtDate(s.certified_at)) + '</p>' +
-            (s.address ? '<p class="apply-admin-meta">' + esc(s.address) + ' · 지도 위치 ' + (s.lat != null ? '있음' : '<b>없음</b>') + '</p>' : '<p class="apply-admin-meta">주소가 없어 지도에 표시되지 않아요</p>') +
+            '<p class="admin-order-who">' + esc(s.cert_no) + ' · <span>이어리더</span> ' + esc(s.reader_name) + ' · ' + esc(s.region) + ' · <span>인증일 ' + esc(fmtDate(s.certified_at)) + '</span></p>' +
+            (s.address ? '<p class="apply-admin-meta">' + esc(s.address) + ' · <span>지도 위치</span> ' + (s.lat != null ? '<span>있음</span>' : '<b>없음</b>') + '</p>' : '<p class="apply-admin-meta">주소가 없어 지도에 표시되지 않아요</p>') +
             (s.admin_memo ? '<p class="apply-admin-meta">메모: ' + esc(s.admin_memo) + '</p>' : '') +
             '<div class="admin-order-edit"><button type="button" class="admin-btn" data-edit="' + s.id + '">수정</button>' +
             '<button type="button" class="admin-btn" data-copy="' + esc(s.cert_no) + '">인증번호 복사</button>' +

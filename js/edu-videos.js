@@ -332,7 +332,7 @@ window.EduVideos = (function () {
           }).join('');
           return '<li class="cert-admin-item vid-admin-item">' +
             '<div class="admin-order-head"><b>' + esc(v.title) + '</b> <span class="admin-status admin-status--' + badge + '">' + badgeText + '</span></div>' +
-            '<p class="admin-order-who">' + [v.category, v.month_label, '올린 날 ' + fmtDate(v.created_at), fmtSize(v.file_size)].filter(Boolean).map(esc).join(' · ') + '</p>' +
+            '<p class="admin-order-who">' + [v.category, v.month_label, '올린 날 ' + fmtDate(v.created_at), fmtSize(v.file_size)].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</p>' +
             '<p class="apply-admin-meta">볼 수 있는 사람 ' + names.length + '명' + (names.length ? ': ' + esc(names.slice(0, 8).join(', ')) + (names.length > 8 ? ' 외 ' + (names.length - 8) + '명' : '') : '') + '</p>' +
             (names.length ? '<details class="vid-watch"><summary>시청 기록 · ' + watched + '/' + names.length + '명 봄</summary><ul>' + watchRows + '</ul></details>' : '') +
             '<div class="admin-order-edit">' +

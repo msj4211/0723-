@@ -182,6 +182,109 @@
   });
 })();
 </script>
-<script src="../js/content-protect.js?v=20261124c"></script>
+<script>
+// 영어 모드 (2026-11-30): 메인 사이트가 EN이면 이 동의서도 영어로 보여 준다.
+// 화면 글자를 아래 사전으로 바꾸고, 한국어로 돌아가면 원래 글자로 되돌린다.
+(function () {
+  var EN = {
+    '관리 동의서 | 730스킨이어테라피': 'Care Consent Form | 730 Skin Ear Therapy',
+    '태블릿에서 고객님이 직접 체크하고 서명한 뒤, 저장하거나 인쇄해 보관하세요.': 'Have the client tick the boxes and sign on the tablet, then save or print it for your records.',
+    '입력한 내용은 서버에 저장되지 않습니다.': 'Nothing you enter is saved to a server.',
+    '새로 쓰기': 'New form',
+    '저장·인쇄': 'Save · Print',
+    '730스킨이어테라피 관리 동의서': '730 Skin Ear Therapy Care Consent Form',
+    '관리 안내': 'About the care',
+    '이어테라피는 귀에 볼을 붙이고 부드럽게 자극해 몸과 마음의 편안함을 돕는 관리입니다.': 'Ear therapy is a care service that places small balls on the ear and stimulates them gently to help the body and mind feel at ease.',
+    '의료행위가 아니며, 질병을 진단하거나 치료하지 않습니다.': 'It is not a medical procedure and does not diagnose or treat any disease.',
+    '관리 효과는 사람마다 다르며, 특정 결과를 약속하지 않습니다.': 'Results differ from person to person, and no specific result is promised.',
+    '치료 중인 질환이 있으면 담당 의료진의 안내를 먼저 따라 주세요.': 'If you are being treated for a condition, please follow your medical team\'s advice first.',
+    '관리 전 확인': 'Before your care',
+    '아래 내용을 안내받고 이해했습니다.': 'I have been informed of and understand the following.',
+    '이어테라피는 의료행위가 아닌 관리이며, 진단이나 치료를 하지 않는다는 점': 'Ear therapy is a care service, not a medical procedure, and does not diagnose or treat',
+    '관리 후 귀에 붙인 볼은 불편하면 언제든 떼어낼 수 있다는 점': 'I may remove the balls placed on my ear at any time if they feel uncomfortable',
+    '붙인 자리가 가렵거나 붉어지면 볼을 떼고 관리사에게 알려야 한다는 점': 'If the area becomes itchy or red, I should remove the balls and tell my therapist',
+    '임신 중이거나 귀에 상처·염증이 있으면 관리 전에 미리 말해야 한다는 점': 'If I am pregnant or have a wound or inflammation on my ear, I should say so before the care',
+    '개인정보 수집·이용 동의': 'Consent to collect and use personal information',
+    '관리와 상담 기록을 위해 아래 정보를 받습니다.': 'We collect the information below to keep care and consultation records.',
+    '구분': 'Type',
+    '항목': 'Items',
+    '이용 목적': 'Purpose',
+    '보유 기간': 'Kept for',
+    '필수': 'Required',
+    '이름, 연락처, 성별, 나이대, 직업': 'Name, contact, gender, age group, occupation',
+    '예약, 관리 기록, 상담 차트 작성': 'Bookings, care records, consultation chart',
+    '관리 종료 후': '',
+    '년': 'year(s) after care ends',
+    '민감정보': 'Sensitive information',
+    '불편한 점, 건강 관련 상태': 'Discomforts, health-related conditions',
+    '관리 방향 정하기': 'Planning your care',
+    '동의를 거부할 수 있으며, 필수 항목에 동의하지 않으면 관리를 받기 어렵습니다.': 'You may refuse to consent, but without consent to the required items we may not be able to provide the care.',
+    '필수 항목 수집·이용에 동의합니다.': 'I agree to the collection and use of the required items.',
+    '민감정보(불편한 점, 건강 관련 상태) 수집·이용에 따로 동의합니다.': 'I separately agree to the collection and use of sensitive information (discomforts, health-related conditions).',
+    '귀 사진 촬영·팀 내 공유 동의 (선택)': 'Consent to ear photos and sharing within the team (optional)',
+    '더 정확한 관리를 위해 귀 사진을 730스킨이어테라피 팀 원장님들과 함께 보고 의견을 나눌 수 있습니다.': 'For more accurate care, your ear photos may be viewed and discussed with the shop owners of the 730 Skin Ear Therapy team.',
+    '제공받는 곳': 'Shared with',
+    '공유 항목': 'Shared items',
+    '730스킨이어테라피 팀 (팀 단체방)': '730 Skin Ear Therapy team (team group chat)',
+    '관리 방향 피드백, 팀 교육': 'Feedback on care plans, team training',
+    '귀 사진, 성별, 나이대, 직업, 불편한 점': 'Ear photos, gender, age group, occupation, discomforts',
+    '얼굴은 찍지 않고 귀만 촬영합니다.': 'Only the ear is photographed, never the face.',
+    '이름과 연락처는 공유하지 않습니다.': 'Your name and contact details are not shared.',
+    '팀 밖으로 내보내거나 홍보에 쓰지 않습니다.': 'Photos are never shared outside the team or used for promotion.',
+    '동의하지 않아도 관리를 받는 데 불이익은 없습니다.': 'Not agreeing will not affect your care in any way.',
+    '귀 사진 촬영과 팀 내 공유에 동의합니다.': 'I agree to ear photos and sharing within the team.',
+    '서명': 'Signature',
+    '위 내용을 충분히 안내받고 동의합니다.': 'I have been fully informed of the above and agree.',
+    '날짜': 'Date',
+    '고객 이름': 'Client name',
+    '고객 서명': 'Client signature',
+    '손가락이나 펜으로 서명해 주세요': 'Please sign with your finger or a pen',
+    '서명 지우기': 'Clear signature',
+    '관리샵': 'Shop',
+    '담당 원장님': 'Therapist in charge',
+    '이름을 적어 주세요': 'Enter your name',
+    '손가락이나 펜으로 서명하는 칸': 'Signature pad for finger or pen'
+  };
+  var ORIG = new WeakMap(), ATTRS = ['placeholder', 'aria-label', 'title'];
+  var titleKo = document.title;
+  function wantEn() {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ko') return q === 'en'; } catch (e) {}
+    try { return window.parent !== window && window.parent.currentLanguage === 'en'; } catch (e) { return false; }
+  }
+  function apply(en) {
+    document.documentElement.lang = en ? 'en' : 'ko';
+    document.title = en ? (EN[titleKo] || titleKo) : titleKo;
+    var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
+    while ((n = tw.nextNode())) {
+      if (n.nodeType === 3) {
+        if (n.parentElement && n.parentElement.closest('script,style')) continue;
+        if (!ORIG.has(n)) ORIG.set(n, n.nodeValue);
+        var o = ORIG.get(n), k = o.trim();
+        if (en && Object.prototype.hasOwnProperty.call(EN, k)) n.nodeValue = o.replace(k, EN[k]);
+        else n.nodeValue = o;
+      } else {
+        ATTRS.forEach(function (a) {
+          if (!n.hasAttribute(a)) return;
+          var key = 'ko' + a.replace('-', '');
+          if (n.dataset[key] === undefined) n.dataset[key] = n.getAttribute(a);
+          var ov = n.dataset[key];
+          n.setAttribute(a, en && EN[ov] ? EN[ov] : ov);
+        });
+      }
+    }
+  }
+  apply(wantEn());
+  // 메인 사이트에서 한국어/EN 버튼을 누르면 바로 따라 바꾼다
+  try {
+    var hooks = window.parent !== window && window.parent.i18nOnLanguageChange;
+    if (hooks) {
+      var hook = function (lang) { apply(lang === 'en'); };
+      hooks.push(hook);
+      window.addEventListener('pagehide', function () { var i = hooks.indexOf(hook); if (i !== -1) hooks.splice(i, 1); });
+    }
+  } catch (e) {}
+})();
+</script>
+<script src="../js/content-protect.js?v=20261130a"></script>
 </body>
 </html>
