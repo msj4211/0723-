@@ -79,8 +79,7 @@ window.EduFiles = (function () {
   }
 
   function openViewer(item, url, name) {
-    // 워터마크를 끈 자료(홍보물 등)는 이름을 찍지 않는다
-    var mark = item.show_watermark === false ? '' : name + ' · 730스킨이어테라피 · ' + fmtDate(new Date());
+    var mark = name + ' · 730스킨이어테라피 · ' + fmtDate(new Date());
     var ov = document.createElement('div');
     ov.className = 'file-viewer';
     ov.setAttribute('role', 'dialog');
@@ -124,7 +123,7 @@ window.EduFiles = (function () {
         c.style.width = cw + 'px'; c.style.height = ch + 'px';
         var ctx = c.getContext('2d');
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        if (mark) stamp(ctx, c.width, c.height, mark);
+        stamp(ctx, c.width, c.height, mark);
         body.innerHTML = '';
         body.appendChild(c);
         img.onload = img.onerror = null;
@@ -169,7 +168,7 @@ window.EduFiles = (function () {
           c.style.width = tw + 'px'; c.style.height = Math.round(vp.height / dpr) + 'px';
           var ctx = c.getContext('2d');
           return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
-            if (mark) stamp(ctx, c.width, c.height, mark);
+            stamp(ctx, c.width, c.height, mark);
             hd.style.height = '';
             hd.innerHTML = '';
             hd.appendChild(c);
@@ -287,13 +286,9 @@ window.EduFiles = (function () {
       return '<label class="cert-form-field"><span>교육 종류</span><input name="category" list="file-cat-list" value="' + esc(value || '') + '" placeholder="예: 피부관리 교육">' +
         '<datalist id="file-cat-list">' + opts.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></label>';
     }
-    function watermarkField(on) {
-      return '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="show_watermark"' + (on ? ' checked' : '') + '> ' +
-        '<span><b>화면 워터마크</b><small>켜면 화면으로 볼 때 보는 사람 이름이 찍혀요. 홍보물처럼 그대로 보여 줘도 되는 자료는 꺼 주세요. 내려받은 파일에는 워터마크가 없어요</small></span></label>';
-    }
     function downloadField(on) {
       return '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="allow_download"' + (on ? ' checked' : '') + '> ' +
-        '<span><b>내려받기 허용</b><small>켜면 회원이 원본 파일을 내려받을 수 있어요. 끄면 사이트 화면에서만 볼 수 있어요. 양식·안내문·홍보물처럼 직접 써야 하는 자료만 켜 주세요</small></span></label>';
+        '<span><b>내려받기 허용</b><small>끄면 사이트 화면에서만 볼 수 있고, 보는 사람 이름이 워터마크로 찍혀요. 양식·안내문처럼 인쇄해서 쓸 자료만 켜 주세요</small></span></label>';
     }
 
     function uploadFormHtml() {
@@ -304,7 +299,6 @@ window.EduFiles = (function () {
         categoryField('') +
         '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2" placeholder="자료에 담긴 내용 (선택)"></textarea></label>' +
         downloadField(false) +
-        watermarkField(true) +
         '<label class="cert-form-field cert-form-field--wide"><span>파일 (PDF · jpg · png) <em>*</em></span><input name="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"></label>' +
         '</div>' +
         '<div class="vid-progress" hidden><div class="vid-progress-bar"></div><span class="vid-progress-text"></span></div>' +
@@ -320,7 +314,6 @@ window.EduFiles = (function () {
         categoryField(f.category) +
         '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2">' + esc(f.description || '') + '</textarea></label>' +
         downloadField(f.allow_download) +
-        watermarkField(f.show_watermark !== false) +
         '<label class="cert-form-field"><span>보여주는 순서</span><input name="sort_order" type="number" value="' + (f.sort_order || 0) + '" placeholder="작을수록 앞"></label>' +
         '</div>' +
         '<p class="cert-form-msg" aria-live="polite"></p>' +
@@ -368,8 +361,7 @@ window.EduFiles = (function () {
           }).join('');
           return '<li class="cert-admin-item vid-admin-item">' +
             '<div class="admin-order-head"><b>' + esc(f.title) + '</b> <span class="admin-status admin-status--' + badge + '">' + badgeText + '</span>' +
-            ' <span class="file-dl-badge' + (f.allow_download ? ' on' : '') + '">' + (f.allow_download ? '내려받기 허용' : '화면에서만') + '</span>' +
-            ' <span class="file-dl-badge">' + (f.show_watermark === false ? '워터마크 없음' : '워터마크') + '</span></div>' +
+            ' <span class="file-dl-badge' + (f.allow_download ? ' on' : '') + '">' + (f.allow_download ? '내려받기 허용' : '화면에서만') + '</span></div>' +
             '<p class="admin-order-who">' + [f.category, f.file_type === 'pdf' ? 'PDF' : (f.file_type === 'image' ? '이미지' : ''), fmtSize(f.file_size), '올린 날 ' + fmtDate(f.created_at)].filter(Boolean).map(esc).join(' · ') + '</p>' +
             '<p class="apply-admin-meta">볼 수 있는 사람 ' + ids.length + '명' + (ids.length ? ': ' + esc(ids.slice(0, 8).map(function (id) { return nameOf[id] || '알 수 없는 회원'; }).join(', ')) + (ids.length > 8 ? ' 외 ' + (ids.length - 8) + '명' : '') : '') + '</p>' +
             (ids.length ? '<details class="vid-watch"><summary>열람 기록 · ' + seen + '/' + ids.length + '명 열어 봄</summary><ul>' + rows + '</ul></details>' : '') +
@@ -407,8 +399,7 @@ window.EduFiles = (function () {
         p_storage_path: patch && patch.storage_path ? patch.storage_path : null,
         p_file_type: patch && patch.file_type ? patch.file_type : null,
         p_file_size: patch && patch.file_size ? patch.file_size : null,
-        p_allow_download: !!x.allow_download, p_is_active: !!x.is_active, p_sort_order: x.sort_order || 0,
-        p_show_watermark: x.show_watermark !== false
+        p_allow_download: !!x.allow_download, p_is_active: !!x.is_active, p_sort_order: x.sort_order || 0
       });
     }
     function warn(e) { e.preventDefault(); e.returnValue = ''; }
@@ -427,8 +418,7 @@ window.EduFiles = (function () {
         var bar = f.querySelector('.vid-progress'), fill = f.querySelector('.vid-progress-bar'), txt = f.querySelector('.vid-progress-text');
         var base = {
           p_title: title, p_description: f.elements.description.value.trim(), p_category: f.elements.category.value.trim(),
-          p_allow_download: f.elements.allow_download.checked, p_is_active: false, p_sort_order: 0,
-          p_show_watermark: f.elements.show_watermark.checked
+          p_allow_download: f.elements.allow_download.checked, p_is_active: false, p_sort_order: 0
         };
         btn.disabled = true; busy = true; msg.textContent = '';
         var newId = null;
@@ -472,7 +462,6 @@ window.EduFiles = (function () {
         save(item, {
           title: f.elements.title.value.trim(), category: f.elements.category.value.trim(),
           description: f.elements.description.value.trim(), allow_download: f.elements.allow_download.checked,
-          show_watermark: f.elements.show_watermark.checked,
           sort_order: parseInt(f.elements.sort_order.value, 10) || 0
         }).then(function (r) {
           if (r.error) { m2.textContent = r.error.message; return; }
