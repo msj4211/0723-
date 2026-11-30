@@ -7,6 +7,9 @@ window.EduFiles = (function () {
   var BUCKET = 'edu-files';
   var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
   var PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  // 한글 글꼴 표(CMap)와 기본 글꼴. 없으면 한글이 빠진 채로 그려진다
+  var PDFJS_CMAPS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+  var PDFJS_FONTS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/';
 
   function esc(v) {
     if (v === null || v === undefined) return '';
@@ -62,12 +65,12 @@ window.EduFiles = (function () {
   // 그림 위에 이름 워터마크를 비스듬히 여러 번 그린다 (캡처해도 함께 찍히게)
   function stamp(ctx, w, h, text) {
     ctx.save();
-    var size = Math.max(12, Math.round(Math.min(w, h) / 22));
-    ctx.font = '700 ' + size + 'px sans-serif';
-    ctx.fillStyle = 'rgba(120, 110, 95, 0.16)';
+    var size = Math.max(12, Math.round(Math.min(w, h) / 28));
+    ctx.font = '600 ' + size + 'px sans-serif';
+    ctx.fillStyle = 'rgba(120, 110, 95, 0.07)';
     ctx.translate(w / 2, h / 2);
     ctx.rotate(-Math.PI / 7);
-    var stepX = ctx.measureText(text).width + size * 3, stepY = size * 6;
+    var stepX = ctx.measureText(text).width + size * 6, stepY = size * 11;
     var R = Math.sqrt(w * w + h * h);
     for (var y = -R; y < R; y += stepY) {
       for (var x = -R + ((y / stepY) % 2 ? stepX / 2 : 0); x < R; x += stepX) ctx.fillText(text, x, y);
@@ -132,7 +135,10 @@ window.EduFiles = (function () {
 
     loadPdfJs().then(function (pdfjsLib) {
       // 짧은 주소가 끝나기 전에 한 번에 받아 두고, 화면에는 그림으로만 그린다
-      return pdfjsLib.getDocument({ url: url, disableRange: true, disableStream: true, isEvalSupported: false }).promise;
+      return pdfjsLib.getDocument({
+        url: url, disableRange: true, disableStream: true, isEvalSupported: false,
+        cMapUrl: PDFJS_CMAPS, cMapPacked: true, standardFontDataUrl: PDFJS_FONTS, useSystemFonts: true
+      }).promise;
     }).then(function (doc) {
       if (!ov.isConnected) { doc.destroy(); return; }
       pdfDoc = doc;
@@ -171,14 +177,23 @@ window.EduFiles = (function () {
         }).catch(function () { hd.dataset.done = ''; });
       }
       observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) {
-            render(en.target);
-            pageLabel.textContent = en.target.dataset.page + ' / ' + doc.numPages;
-          }
-        });
+        entries.forEach(function (en) { if (en.isIntersecting) render(en.target); });
       }, { root: body, rootMargin: '600px 0px' });
       holders.forEach(function (h) { observer.observe(h); });
+      // 지금 보고 있는 쪽 번호: 화면 위쪽 1/3 선에 걸친 쪽
+      var ticking = false;
+      body.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var line = body.getBoundingClientRect().top + body.clientHeight / 3, cur = 1;
+          for (var k = 0; k < holders.length; k++) {
+            if (holders[k].getBoundingClientRect().top <= line) cur = k + 1; else break;
+          }
+          pageLabel.textContent = cur + ' / ' + doc.numPages;
+        });
+      }, { passive: true });
     }).catch(function () {
       if (ov.isConnected) body.innerHTML = '<p class="file-viewer-msg">자료를 열지 못했어요. 잠시 뒤 다시 열어 주세요</p>';
     });
