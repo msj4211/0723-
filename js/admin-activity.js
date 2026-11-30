@@ -109,7 +109,7 @@ window.AdminActivity = (function () {
             .map(function (p) { return label(p); });
           return '<li><button type="button" class="act-user" data-pick="' + esc(id) + '">' +
             '<b>' + esc(who(u.r)) + '</b><span class="act-last">마지막 ' + esc(ago(u.r.created_at)) + '</span>' +
-            '<span class="act-sub">' + u.n + '번 방문 · ' + esc(top.join(', ')) + '</span></button></li>';
+            '<span class="act-sub"><span>' + u.n + '번 방문</span> · ' + top.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(', ') + '</span></button></li>';
         }).join('') + '</ul>';
       }
 

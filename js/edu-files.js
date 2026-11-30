@@ -239,7 +239,7 @@ window.EduFiles = (function () {
               '<span class="file-icon file-icon--' + esc(f.file_type) + '">' + (f.file_type === 'pdf' ? 'PDF' : 'IMG') + '</span>' +
               '<div class="file-main"><h3 class="vid-title">' + esc(f.title) + '</h3>' +
               (f.description ? '<p class="vid-desc">' + esc(f.description).replace(/\n/g, '<br>') + '</p>' : '') +
-              '<p class="file-meta">' + [fmtSize(f.file_size), f.allow_download ? '내려받기 가능' : '화면에서만 보기'].filter(Boolean).map(esc).join(' · ') + '</p>' +
+              '<p class="file-meta">' + [fmtSize(f.file_size), f.allow_download ? '내려받기 가능' : '화면에서만 보기'].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</p>' +
               '<div class="file-actions"><button type="button" class="admin-btn admin-btn--approve" data-open="' + esc(f.id) + '">열어 보기</button>' +
               (f.allow_download ? '<button type="button" class="admin-btn" data-download="' + esc(f.id) + '">내려받기</button>' : '') +
               '</div></div></article>';
@@ -362,7 +362,7 @@ window.EduFiles = (function () {
           return '<li class="cert-admin-item vid-admin-item">' +
             '<div class="admin-order-head"><b>' + esc(f.title) + '</b> <span class="admin-status admin-status--' + badge + '">' + badgeText + '</span>' +
             ' <span class="file-dl-badge' + (f.allow_download ? ' on' : '') + '">' + (f.allow_download ? '내려받기 허용' : '화면에서만') + '</span></div>' +
-            '<p class="admin-order-who">' + [f.category, f.file_type === 'pdf' ? 'PDF' : (f.file_type === 'image' ? '이미지' : ''), fmtSize(f.file_size), '올린 날 ' + fmtDate(f.created_at)].filter(Boolean).map(esc).join(' · ') + '</p>' +
+            '<p class="admin-order-who">' + [f.category, f.file_type === 'pdf' ? 'PDF' : (f.file_type === 'image' ? '이미지' : ''), fmtSize(f.file_size), '올린 날 ' + fmtDate(f.created_at)].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</p>' +
             '<p class="apply-admin-meta">볼 수 있는 사람 ' + ids.length + '명' + (ids.length ? ': ' + esc(ids.slice(0, 8).map(function (id) { return nameOf[id] || '알 수 없는 회원'; }).join(', ')) + (ids.length > 8 ? ' 외 ' + (ids.length - 8) + '명' : '') : '') + '</p>' +
             (ids.length ? '<details class="vid-watch"><summary>열람 기록 · ' + seen + '/' + ids.length + '명 열어 봄</summary><ul>' + rows + '</ul></details>' : '') +
             '<div class="admin-order-edit">' +

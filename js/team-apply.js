@@ -247,9 +247,9 @@ window.TeamApply = (function () {
         return '<li class="apply-admin-item" data-id="' + a.id + '">' +
           '<div class="admin-order-head"><b>' + esc(a.name) + '</b> <span class="admin-status admin-status--' + (a.status === 'new' ? 'pending' : 'approved') + '">' + STATUS_LABEL[a.status] + '</span>' +
           '<span class="admin-order-date">' + fmt(a.created_at) + '</span></div>' +
-          '<p class="admin-order-who"><a href="tel:' + esc(a.phone) + '">' + esc(phone(a.phone)) + '</a> · ' + esc(ROLE_LABEL[a.role] || a.role) + ' · ' + esc(a.region) +
+          '<p class="admin-order-who"><a href="tel:' + esc(a.phone) + '">' + esc(phone(a.phone)) + '</a> · <span>' + esc(ROLE_LABEL[a.role] || a.role) + '</span> · ' + esc(a.region) +
           (a.shop_name ? ' · ' + esc(a.shop_name) : '') + (a.instagram ? ' · ' + esc(a.instagram) : '') + '</p>' +
-          '<p class="apply-admin-meta">경험: ' + (exp ? esc(exp) : '없음') + (a.contact_time ? ' · 연락 편한 시간: ' + esc(a.contact_time) : '') + '</p>' +
+          '<p class="apply-admin-meta"><span>경험:</span> ' + (exp ? exp.split(', ').map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(', ') : '<span>없음</span>') + (a.contact_time ? ' · <span>연락 편한 시간:</span> ' + esc(a.contact_time) : '') + '</p>' +
           '<p class="apply-admin-text"><b>함께하고 싶은 이유</b><br>' + esc(a.motivation) + '</p>' +
           (a.expectation ? '<p class="apply-admin-text"><b>기대하는 것</b><br>' + esc(a.expectation) + '</p>' : '') +
           '<div class="admin-order-edit">' +

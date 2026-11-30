@@ -263,6 +263,15 @@
     ['전용몰', 'Partner'], ['원', ''], ['건', ''], ['명', '']
   ].sort(function (a, b) { return b[0].length - a[0].length; });
 
+  // 추가 사전(js/auto-translate-extra.js)을 합친다. 원래 사전에 있는 말은 그대로 둔다.
+  (function mergeExtra(x) {
+    if (!x) return;
+    Object.keys(x.DICT || {}).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(DICT, k)) DICT[k] = x.DICT[k];
+    });
+    (x.PATTERNS || []).forEach(function (p) { PATTERNS.push(p); });
+  })(window.AUTO_TRANSLATE_EXTRA);
+
   var HANGUL = /[ㄱ-ㆎ가-힣]/;
   var ORIG = new WeakMap();      // 텍스트 노드 → 원래 한국어
   var LAST = new WeakMap();      // 텍스트 노드 → 우리가 넣은 영어
@@ -318,8 +327,13 @@
     }
   }
 
+  // 입력칸(textarea)의 내용은 바꾸지 않지만, 안내 문구(placeholder)는 번역한다
+  function skipAttrs(el) {
+    return !el || el.closest('script,style,[contenteditable="true"],[data-no-auto-translate]');
+  }
+
   function doAttrs(el) {
-    if (skip(el)) return;
+    if (skipAttrs(el)) return;
     ATTRS.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
       var key = 'autoOrig' + a.replace(/-./g, function (x) { return x[1].toUpperCase(); }).replace(/^./, function (c) { return c.toUpperCase(); });

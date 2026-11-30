@@ -37,9 +37,9 @@ window.Activity = (function () {
     ['seminar', '세미나'],
     ['apply', '팀 신청'],
     ['search', '검색'],
-    ['diary', '다이어리'],
-    ['trouble', '트러블'],
-    ['consent', '동의서']
+    ['diary', 'PMS 다이어리'],
+    ['trouble', '트러블 다이어리'],
+    ['consent', '관리 동의서']
   ];
   function label(path) {
     path = path || '';

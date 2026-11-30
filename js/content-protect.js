@@ -23,23 +23,29 @@
   // 공개 페이지는 복사·저장만 막고 워터마크는 깔지 않는다.
   var WATERMARK_PREFIXES = ['ear-point', 'ear-reading', 'recommend/', 'consent'];
 
-  var WM_TEXT = '730스킨이어테라피';
-  var svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170">' +
-    '<text x="130" y="95" text-anchor="middle" transform="rotate(-24 130 85)" ' +
-    'font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="17" font-weight="700" ' +
-    'fill="#000" fill-opacity="0.07">' + WM_TEXT + '</text></svg>';
-  var wmUrl = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  // 영어 화면(html lang="en")에서는 워터마크도 영어로 깐다
+  function wmSvgUrl(text) {
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170">' +
+      '<text x="130" y="95" text-anchor="middle" transform="rotate(-24 130 85)" ' +
+      'font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="17" font-weight="700" ' +
+      'fill="#000" fill-opacity="0.07">' + text + '</text></svg>';
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  var wmUrl = wmSvgUrl('730스킨이어테라피');
+  var wmUrlEn = wmSvgUrl('730 Skin Ear Therapy');
 
   var css =
     'html.cp-on body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
     'html.cp-on input,html.cp-on textarea,html.cp-on select,html.cp-on [contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}' +
     'html.cp-on img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}' +
     'html.cp-on.cp-wm:not(.cp-framed) body::after{content:"";position:fixed;top:var(--cp-wm-top,0px);right:0;bottom:0;left:0;z-index:2147483000;pointer-events:none;background-image:' + wmUrl + ';background-repeat:repeat}' +
+    'html[lang="en"].cp-on.cp-wm:not(.cp-framed) body::after{background-image:' + wmUrlEn + '}' +
     (ALLOW_PRINT
       ? '@media print{html.cp-on body::after{display:none}}'
       : '@media print{html.cp-on body>*{display:none!important}html.cp-on body::after{display:none}' +
-        'html.cp-on body::before{content:"이 페이지는 인쇄할 수 없습니다. (730스킨이어테라피)";display:block;padding:40px;font-size:16px;color:#333}}');
+        'html.cp-on body::before{content:"이 페이지는 인쇄할 수 없습니다. (730스킨이어테라피)";display:block;padding:40px;font-size:16px;color:#333}' +
+        'html[lang="en"].cp-on body::before{content:"This page cannot be printed. (730 Skin Ear Therapy)"}}');
   var style = document.createElement('style');
   style.setAttribute('data-content-protect', '');
   style.textContent = css;
