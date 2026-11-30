@@ -147,7 +147,7 @@ window.Pages = (function () {
         <div class="home-footer-bottom">
           <ul class="home-footer-legal">
             <li data-i18n="terms">이용약관</li>
-            <li data-i18n="privacy">개인정보 처리방침</li>
+            <li><a href="#/privacy" data-i18n="privacy">개인정보 처리방침</a></li>
           </ul>
           <p class="home-footer-copyright">© 2026 730 SKIN EAR THERAPY All rights reserved</p>
         </div>
@@ -3136,6 +3136,19 @@ window.Pages = (function () {
       window.AccessControl.checkEducationAccess(container, withMyArea('admin-files', function (c) {
         window.EduFiles.renderAdmin(c);
       }));
+    },
+
+    privacy: function (container) {
+      window.PrivacyPolicy.render(container);
+      // 언어 버튼을 누르면 이 페이지에 있을 때만 다시 그린다
+      if (window.__privacyLangHook && window.i18nOnLanguageChange) {
+        var i = window.i18nOnLanguageChange.indexOf(window.__privacyLangHook);
+        if (i !== -1) window.i18nOnLanguageChange.splice(i, 1);
+      }
+      window.__privacyLangHook = function () {
+        if ((window.location.hash || '').indexOf('#/privacy') === 0 && container.isConnected) window.PrivacyPolicy.render(container);
+      };
+      if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__privacyLangHook);
     },
 
     adminActivity: function (container) {

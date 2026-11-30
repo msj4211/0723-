@@ -214,6 +214,7 @@ window.translations = {
     smartStore: 'Naver Smart Store',
     terms: '이용약관',
     privacy: '개인정보 처리방침',
+    authPolicyView: '보기',
 
     // Landing(제품/세미나 소개, 인트로)
     offerProductTitle: '이어테라피를 위한 제품',
@@ -661,6 +662,7 @@ window.translations = {
     smartStore: 'Naver Smart Store',
     terms: 'Terms of Use',
     privacy: 'Privacy Policy',
+    authPolicyView: 'View',
 
     // Landing (offer/intro)
     offerProductTitle: 'Products for Ear Therapy',
