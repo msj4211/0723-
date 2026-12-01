@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<base href="/">
+<!-- tools/build-seo-pages.js가 만든 검색용 페이지 (손으로 고치지 말 것) -->
+<script>window.SEO_ROUTE = "recommend/sleep";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>편안한 수면을 위한 이어포인트 | 730스킨이어테라피</title>
+<meta name="description" content="잠들기 어렵거나 자주 깨는 날 활용할 수 있는 이어테라피 셀프케어 정보">
+<meta name="google-site-verification" content="J8-i2vxo_SzxTFxVN3oAbl6zJv9z53-U31_HqCOhXEs">
+<link rel="canonical" href="https://730skineartherapy.com/recommend/sleep/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="730스킨이어테라피">
+<meta property="og:title" content="편안한 수면을 위한 이어포인트 | 730스킨이어테라피">
+<meta property="og:description" content="잠들기 어렵거나 자주 깨는 날 활용할 수 있는 이어테라피 셀프케어 정보">
+<meta property="og:url" content="https://730skineartherapy.com/recommend/sleep/">
+<meta property="og:image" content="https://730skineartherapy.com/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=20261201d">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <h1 class="logo">
+        <a href="#/" class="brand-logo" data-route="home" aria-label="730 스킨이어테라피 홈으로 이동" data-i18n-aria-label="brandAriaLabel">
+          <span class="brand-logo-line">730SKIN</span>
+          <span class="brand-logo-line">EARTHERAPY</span>
+        </a>
+      </h1>
+
+      <div class="header-top-right">
+        <div class="search-area" role="search">
+          <button type="button" class="search-btn" id="header-search-btn" aria-label="검색 실행" data-i18n-aria-label="searchBtnAriaLabel">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <line x1="16.65" y1="16.65" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </button>
+          <input
+            type="text"
+            class="search-box"
+            id="header-search-input"
+            placeholder="증상, 혈자리, 상품 검색"
+            aria-label="검색어 입력. 이어포인트, 증상, 상품, 세미나를 검색할 수 있습니다"
+            data-i18n-placeholder="searchPlaceholder"
+            data-i18n-aria-label="searchInputAriaLabel"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="header-search-suggestions"
+            aria-autocomplete="list"
+          >
+          <div class="search-suggestions" id="header-search-suggestions" role="listbox" hidden></div>
+        </div>
+
+        <a
+          href="https://www.instagram.com/730_skin/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header-instagram-link"
+          aria-label="730스킨 인스타그램 새 창에서 열기"
+          data-i18n-aria-label="instagramAriaLabel"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="header-instagram-label" data-i18n="instagram">Instagram</span>
+        </a>
+
+        <div class="auth-area" id="auth-area">
+          <button type="button" class="auth-login-btn" id="auth-login-btn" data-i18n="login">로그인</button>
+          <div class="auth-user" id="auth-user">
+            <a href="#/mypage" class="auth-user-email" id="auth-user-email" title="마이페이지" hidden></a>
+            <button type="button" class="auth-profile-btn" id="auth-profile-btn" data-i18n="profileBtn" hidden>내 프로필</button>
+            <a href="#/favorites" class="auth-profile-btn" id="auth-favorites-link" data-i18n="navFavorites" hidden>관심 이어포인트</a>
+            <button type="button" class="auth-logout-btn" id="auth-logout-btn" data-i18n="logout" hidden>로그아웃</button>
+          </div>
+        </div>
+
+        <div class="header-language-switcher" role="group" aria-label="언어 선택">
+          <button type="button" class="header-language-button is-active" data-lang="ko" aria-pressed="true">한국어</button>
+          <span class="header-language-divider" aria-hidden="true">|</span>
+          <button type="button" class="header-language-button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" class="hamburger-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-nav" data-i18n-aria-label="hamburgerOpen">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="main-nav" aria-label="주요 메뉴">
+      <!-- 메뉴 항목은 로그인/승인 상태에 따라 달라진다. 각 항목의
+           data-access-state에 나열된 상태일 때만 보이도록 js/header.js가
+           토글하며, 상태가 확인되기 전까지는 전부 hidden으로 시작해
+           잘못된 메뉴가 잠깐 보이는 현상을 막는다. -->
+      <ul>
+        <li><a href="#/" data-route="home" data-i18n="navHome" data-access-state="loggedOut pending suspended" hidden>홈</a></li>
+        <li><a href="#/" data-route="home" data-i18n="navEduInfo" data-access-state="loggedOut pending suspended" hidden>교육 안내</a></li>
+        <li><a href="#/seminar" data-route="seminar" data-i18n="navSeminarSignupState" data-access-state="loggedOut pending" hidden>세미나 신청</a></li>
+        <li><a href="#/products" data-route="products" data-i18n="navProducts" data-access-state="loggedOut pending" hidden>상품</a></li>
+        <li><span class="nav-pending-pill" data-i18n="navPendingPill" data-access-state="pending" hidden>승인 대기</span></li>
+        <li><a href="https://www.instagram.com/730_skin/" target="_blank" rel="noopener noreferrer" data-i18n="navContact" data-access-state="suspended" hidden>문의</a></li>
+
+        <!-- 승인 회원 메뉴는 쓰임새대로 두 묶음(고객 관리 · 이어테라피)으로 모았다.
+             데스크톱은 묶음 버튼을 누르거나 올리면 아래로 펼쳐지고,
+             모바일 드로어에서는 묶음 이름 아래에 항목이 그대로 나열된다. -->
+        <li class="nav-group" data-access-state="approved" hidden>
+          <button type="button" class="nav-group-btn" aria-expanded="false"><span data-i18n="navGroupClients">고객 관리</span><span class="nav-group-caret" aria-hidden="true"></span></button>
+          <ul class="nav-sub">
+            <li><a href="#/consent" data-route="consent" data-i18n="navConsent">고객 동의서</a></li>
+            <li><a href="#/ear-check" data-route="ear-check" data-i18n="navEarCheck">자가 컨디션 체크</a></li>
+            <li><a href="#/diary" data-route="diary" data-i18n="navDiary">PMS 다이어리</a></li>
+            <li><a href="#/trouble" data-route="trouble" data-i18n="navTrouble">트러블 다이어리</a></li>
+          </ul>
+        </li>
+        <li class="nav-group" data-access-state="approved" hidden>
+          <button type="button" class="nav-group-btn" aria-expanded="false"><span data-i18n="navGroupEar">이어테라피</span><span class="nav-group-caret" aria-hidden="true"></span></button>
+          <ul class="nav-sub">
+            <li><a href="#/ear-point" data-route="ear-point" data-i18n="navEarPoints">이어포인트</a></li>
+            <li><a href="#/ear-reading" data-route="ear-reading" data-i18n="navEarReading">이어 리딩 가이드 (전문가용)</a></li>
+            <li><a href="#/videos" data-route="videos">교육 영상</a></li>
+            <li><a href="#/files" data-route="files">자료실</a></li>
+          </ul>
+        </li>
+        <!-- 관심 혈자리 메뉴는 숨김: 이름 → 마이페이지 → 관심 혈자리 로 들어간다 -->
+        <li><a href="#/seminar" data-route="seminar" data-i18n="navSeminarShort" data-access-state="approved" hidden>세미나</a></li>
+        <li><a href="#/shop" data-route="shop" data-i18n="navShop" data-access-state="approved" hidden>파트너 전용몰</a></li>
+        <li><a href="#/certified" data-route="certified" data-access-state="loggedOut pending suspended approved" hidden>공식 인증점</a></li>
+        <!-- 마이페이지 메뉴는 숨김: 오른쪽 위 이름(별명)을 누르면 마이페이지로 간다 -->
+      </ul>
+
+      <!-- 모바일 화면에서만 header.js가 로그인/프로필/인스타그램/언어선택/로그아웃
+           요소를 이 안으로 옮겨 담는다(요소를 복제하지 않고 실제 DOM 노드를 이동). -->
+      <div class="mobile-account-section" id="mobile-account-section"></div>
+    </nav>
+  </div>
+</header>
+
+<div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+
+<div class="mobile-search-overlay" id="mobile-search-overlay" hidden>
+  <div class="mobile-search-top">
+    <button type="button" class="mobile-search-close" id="mobile-search-close" aria-label="검색 닫기" data-i18n-aria-label="searchMobileClose">
+      <span aria-hidden="true">‹</span>
+    </button>
+    <div class="mobile-search-input-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <line x1="16.65" y1="16.65" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      </svg>
+      <input
+        type="text"
+        class="mobile-search-input"
+        id="mobile-search-input"
+        placeholder="증상, 혈자리, 상품 검색"
+        aria-label="검색어 입력. 이어포인트, 증상, 상품, 세미나를 검색할 수 있습니다"
+        data-i18n-placeholder="searchPlaceholder"
+        data-i18n-aria-label="searchInputAriaLabel"
+        autocomplete="off"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="mobile-search-suggestions"
+        aria-autocomplete="list"
+      >
+    </div>
+  </div>
+  <div class="mobile-search-body">
+    <div class="search-suggestions mobile-search-suggestions" id="mobile-search-suggestions" role="listbox" hidden></div>
+    <div class="mobile-search-panels" id="mobile-search-panels"></div>
+  </div>
+</div>
+
+<main id="app"><section class="seo-fallback"><h1>편안한 수면을 위한 이어포인트</h1><p>잠들기 어렵거나 자주 깨는 날 활용할 수 있는 셀프케어 정보를 확인해 보세요</p><p><a href="/#/recommend/sleep">편안한 수면을 위한 이어포인트 보기</a></p></section></main>
+
+<footer class="site-footer"></footer>
+
+<button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="맨 위로 이동" data-i18n-aria-label="scrollTopAriaLabel">
+  <svg class="scroll-top-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</button>
+
+<div class="auth-modal" id="auth-modal" hidden>
+  <div class="auth-modal-backdrop" id="auth-modal-backdrop"></div>
+  <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="닫기" data-i18n-aria-label="close">×</button>
+
+    <div class="auth-modal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12.5 3C9 3 6.5 6 6.5 9.7c0 2.2.9 3.3 1.4 4.9.4 1.2.3 2 .3 2.9 0 1.9 1.4 3.5 3.4 3.5 1 0 1.7-.6 1.7-1.5 0-.8-.6-1.1-.6-2 0-.7.6-1.1 1.3-1.2 2.3-.4 3.9-2.5 3.9-5.7C18.9 6.4 16.3 3 12.5 3Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 9.3c1 0 1.8.9 1.8 2.1 0 .9-.5 1.4-1 1.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h2 class="auth-modal-title" id="auth-modal-title">730SKIN</h2>
+    <p class="auth-modal-desc" id="auth-modal-desc">이어포인트를 저장하고<br>세미나를 더욱 편리하게 이용하세요.</p>
+
+    <form class="auth-form" id="auth-form">
+      <div class="auth-field auth-signup-only" id="auth-name-field" hidden>
+        <label for="auth-name" data-i18n="authNameLabel">이름</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M5 19c1.2-3.4 4-5 7-5s5.8 1.6 7 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="text" id="auth-name" name="name" autocomplete="name" placeholder="이름" data-i18n-placeholder="authNameLabel">
+        </div>
+      </div>
+
+      <div class="auth-field auth-signup-only" id="auth-shop-field" hidden>
+        <label for="auth-shop" data-i18n="authShopLabel">운영하는 샵 상호명 (선택)</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v9.5H4z M3.5 10l1.8-5h13.4l1.8 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/><path d="M10 19.5v-5h4v5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+          <input type="text" id="auth-shop" name="shop_name" autocomplete="organization" maxlength="40" placeholder="예: 730스킨" data-i18n-placeholder="authShopPlaceholder">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="auth-email" data-i18n="authEmailLabel">이메일</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v11h-15z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M4.5 7.2l7.5 5.6 7.5-5.6" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input type="email" id="auth-email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+      </div>
+
+      <div class="auth-field auth-signup-only" id="auth-phone-field" hidden>
+        <label for="auth-phone" data-i18n="authPhoneLabel">휴대폰 번호</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10.5 17.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="tel" id="auth-phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="auth-password" data-i18n="authPasswordLabel">비밀번호</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="password" id="auth-password" name="password" autocomplete="current-password" placeholder="••••••••" required minlength="6">
+          <button type="button" class="auth-toggle-password" id="auth-toggle-password" aria-label="비밀번호 표시" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12Z" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+          </button>
+        </div>
+        <p class="auth-field-hint auth-signup-only" id="auth-password-hint" hidden data-i18n="authPasswordHint">영문과 숫자를 포함해 8자 이상 입력해주세요.</p>
+        <button type="button" class="auth-forgot-link" id="auth-forgot-link" data-i18n="authForgotPassword">비밀번호를 잊으셨나요?</button>
+      </div>
+
+      <div class="auth-field auth-signup-only" id="auth-password-confirm-field" hidden>
+        <label for="auth-password-confirm" data-i18n="authPasswordConfirmLabel">비밀번호 확인</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="password" id="auth-password-confirm" name="password_confirm" autocomplete="new-password" placeholder="••••••••">
+        </div>
+        <p class="auth-field-error" id="auth-password-confirm-error" hidden data-i18n="authPasswordConfirmError">비밀번호가 일치하지 않습니다.</p>
+      </div>
+
+      <label class="auth-checkbox-field auth-signup-only" id="auth-privacy-field" hidden>
+        <input type="checkbox" id="auth-privacy-agree">
+        <span><span data-i18n="authPrivacyAgree">개인정보 처리방침에 동의합니다.</span> <span class="auth-required" data-i18n="authRequired">(필수)</span></span>
+      </label>
+
+      <label class="auth-checkbox-field auth-signup-only" id="auth-marketing-field" hidden>
+        <input type="checkbox" id="auth-marketing-agree">
+        <span><span data-i18n="authMarketingAgree">이벤트 · 교육 · 신제품 안내 수신에 동의합니다.</span> <span class="auth-optional" data-i18n="authOptional">(선택)</span></span>
+      </label>
+
+      <p class="auth-error" id="auth-error" hidden></p>
+      <p class="auth-notice" id="auth-notice" hidden></p>
+      <button type="button" class="auth-resend-btn" id="auth-resend-btn" hidden>인증메일 다시 보내기</button>
+      <button type="button" class="auth-resend-btn" id="auth-goto-login-btn" hidden data-i18n="authGotoLogin">로그인하기</button>
+
+      <button type="submit" class="auth-submit-btn" id="auth-submit-btn">로그인</button>
+    </form>
+
+    <p class="auth-switch-mode">
+      <span id="auth-switch-text">아직 회원이 아니신가요?</span>
+      <button type="button" class="auth-switch-link" id="auth-switch-link">회원가입 →</button>
+    </p>
+  </div>
+</div>
+
+<div class="auth-modal" id="profile-modal" hidden>
+  <div class="auth-modal-backdrop" id="profile-modal-backdrop"></div>
+  <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <button type="button" class="auth-modal-close" id="profile-modal-close" aria-label="닫기" data-i18n-aria-label="close">×</button>
+
+    <div class="auth-modal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 20c1.4-4 4.5-6 7.5-6s6.1 2 7.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </div>
+
+    <h2 class="auth-modal-title" id="profile-modal-title" data-i18n="profileModalTitle">내 프로필</h2>
+    <p class="auth-modal-desc" data-i18n="profileModalDesc">몇 가지 정보를 더 알려주시면<br>더 편리하게 이용하실 수 있어요.</p>
+
+    <form class="auth-form" id="profile-form">
+      <div class="auth-field">
+        <label for="profile-nickname" data-i18n="profileNicknameLabel">별명 (화면 오른쪽 위에 보이는 이름)</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V20h1.5L16 9.5 14.5 8 4 18.5z M14.5 8 16 6.5 17.5 8 16 9.5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg>
+          <input type="text" id="profile-nickname" name="nickname" maxlength="12" placeholder="예: 문원장" data-i18n-placeholder="profileNicknamePlaceholder">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profile-name" data-i18n="profileNameLabel">이름</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M5 19c1.2-3.4 4-5 7-5s5.8 1.6 7 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="text" id="profile-name" name="name" placeholder="이름" data-i18n-placeholder="profileNameLabel">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profile-shop" data-i18n="authShopLabel">운영하는 샵 상호명 (선택)</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v9.5H4z M3.5 10l1.8-5h13.4l1.8 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/><path d="M10 19.5v-5h4v5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+          <input type="text" id="profile-shop" name="shop_name" maxlength="40" placeholder="예: 730스킨" data-i18n-placeholder="authShopPlaceholder">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profile-phone" data-i18n="profilePhoneLabel">휴대폰 번호</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10.5 17.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="tel" id="profile-phone" name="phone" placeholder="010-0000-0000">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profile-gender" data-i18n="profileGenderLabel">성별</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M14 10l5.5-5.5M19.5 4.5h-4M19.5 4.5v4" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <select id="profile-gender" name="gender">
+            <option value="" data-i18n="profileGenderNone">선택 안 함</option>
+            <option value="female" data-i18n="profileGenderFemale">여성</option>
+            <option value="male" data-i18n="profileGenderMale">남성</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profile-age" data-i18n="profileAgeLabel">나이</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M4 9.5h16M8 3v3M16 3v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="number" id="profile-age" name="age" placeholder="나이" min="1" max="120" data-i18n-placeholder="profileAgeLabel">
+        </div>
+      </div>
+
+      <label class="auth-checkbox-field" id="profile-marketing-field">
+        <input type="checkbox" id="profile-marketing-agree">
+        <span data-i18n="profileMarketingAgree">이벤트 · 교육 · 신제품 안내 수신에 동의합니다.</span>
+      </label>
+
+      <p class="auth-error" id="profile-error" hidden></p>
+
+      <button type="submit" class="auth-submit-btn" id="profile-submit-btn">저장</button>
+    </form>
+  </div>
+</div>
+
+<!-- 비밀번호 찾기: 가입한 이메일로 재설정 링크 보내기 -->
+<div class="auth-modal" id="forgot-modal" hidden>
+  <div class="auth-modal-backdrop" id="forgot-modal-backdrop"></div>
+  <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="forgot-modal-title">
+    <button type="button" class="auth-modal-close" id="forgot-modal-close" aria-label="닫기" data-i18n-aria-label="close">×</button>
+    <h2 class="auth-modal-title" id="forgot-modal-title" data-i18n="forgotTitle">비밀번호 찾기</h2>
+    <p class="auth-modal-desc" data-i18n="forgotDesc">가입한 이메일을 적어 주시면<br>새 비밀번호를 정할 수 있는 링크를 보내드려요.</p>
+    <form class="auth-form" id="forgot-form">
+      <div class="auth-field">
+        <label for="forgot-email" data-i18n="authEmailLabel">이메일</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v11h-15z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M4.5 7.2l7.5 5.6 7.5-5.6" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input type="email" id="forgot-email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+      </div>
+      <p class="auth-error" id="forgot-error" hidden></p>
+      <p class="auth-notice" id="forgot-notice" hidden></p>
+      <button type="submit" class="auth-submit-btn" id="forgot-submit" data-i18n="forgotSubmit">재설정 메일 보내기</button>
+    </form>
+    <p class="auth-switch-mode">
+      <button type="button" class="auth-switch-link" id="forgot-back" data-i18n="forgotBack">← 로그인으로 돌아가기</button>
+    </p>
+  </div>
+</div>
+
+<!-- 새 비밀번호 설정 (비밀번호 찾기 메일 링크로 들어왔을 때, 마이페이지 '비밀번호 변경') -->
+<div class="auth-modal" id="password-modal" hidden>
+  <div class="auth-modal-backdrop" id="password-modal-backdrop"></div>
+  <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <button type="button" class="auth-modal-close" id="password-modal-close" aria-label="닫기" data-i18n-aria-label="close">×</button>
+    <h2 class="auth-modal-title" id="password-modal-title" data-i18n="pwModalTitle">새 비밀번호 설정</h2>
+    <p class="auth-modal-desc" data-i18n="pwModalDesc">앞으로 로그인할 때 쓸 새 비밀번호를 입력해 주세요.</p>
+    <form class="auth-form" id="password-form">
+      <div class="auth-field">
+        <label for="pw-new" data-i18n="pwNewLabel">새 비밀번호</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="password" id="pw-new" autocomplete="new-password" placeholder="••••••••" required>
+        </div>
+        <p class="auth-field-hint" data-i18n="authPasswordHint">영문과 숫자를 포함해 8자 이상 입력해주세요.</p>
+      </div>
+      <div class="auth-field">
+        <label for="pw-confirm" data-i18n="pwConfirmLabel">새 비밀번호 확인</label>
+        <div class="auth-input-wrap">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <input type="password" id="pw-confirm" autocomplete="new-password" placeholder="••••••••" required>
+        </div>
+      </div>
+      <p class="auth-error" id="pw-error" hidden></p>
+      <p class="auth-notice" id="pw-notice" hidden></p>
+      <button type="submit" class="auth-submit-btn" id="pw-submit" data-i18n="pwSave">비밀번호 저장</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/jquery-4.0.0.min.js"></script>
+<script src="js/translations.js?v=20261201a"></script>
+<script src="js/i18n.js"></script>
+<script src="js/auto-translate-extra.js?v=20261201b"></script>
+<script src="js/auto-translate.js?v=20261130b"></script>
+<script src="js/search-data.js"></script>
+<script src="js/header.js?v=20261120t"></script>
+<script src="js/header-scroll.js"></script>
+<script src="js/scroll-top.js"></script>
+<!-- Firebase(Firestore): Supabase 전환 테스트가 끝날 때까지 임시로 함께 로드해둔다. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js?v=20261120h"></script>
+<script src="js/single-session.js?v=20261120m"></script>
+<script src="js/access-control.js?v=20261201a"></script>
+<script src="js/ear-points-data.js?v=20261120p"></script>
+<script src="js/ear-point-detail-data.js?v=20261120p"></script>
+<script src="js/seminar-data.js"></script>
+<script src="js/search-engine.js"></script>
+<script src="js/search-ui.js"></script>
+<script src="js/auth.js?v=20261201a"></script>
+<script src="js/password.js?v=20261120l"></script>
+<script src="js/ear-point-likes.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/team-apply.js?v=20261130a"></script>
+<script src="js/map-config.js?v=20261124b"></script>
+<script src="js/certified.js?v=20261130a"></script>
+<script src="js/edu-videos.js?v=20261130a"></script>
+<script src="js/edu-files.js?v=20261130d"></script>
+<script src="js/admin-activity.js?v=20261201a"></script>
+<script src="js/care-pages-data.js?v=20261127c"></script>
+<script src="js/pages.js?v=20261201a"></script>
+<script src="js/router.js?v=20261201d"></script>
+<script src="js/analytics-config.js?v=20261127b"></script>
+<script src="js/activity.js?v=20261201a"></script>
+<script src="js/content-protect.js?v=20261130a"></script>
+<script src="js/update-check.js?v=20261126b"></script>
+</body>
+</html>

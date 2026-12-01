@@ -52,7 +52,8 @@
   // 같은 상세페이지 주소는 routeName을 'ear-point-detail'로 정규화하고
   // id를 pointId로 따로 돌려준다.
   function parseHash() {
-    var raw = window.location.hash.replace(/^#\/?/, '');
+    // 검색용 페이지(/certified/ 등)에서 # 없이 열면 그 페이지의 라우트로 시작한다
+    var raw = window.location.hash ? window.location.hash.replace(/^#\/?/, '') : (window.SEO_ROUTE || '');
     var qIndex = raw.indexOf('?');
     var routeName = qIndex === -1 ? raw : raw.slice(0, qIndex);
     var queryString = qIndex === -1 ? '' : raw.slice(qIndex + 1);

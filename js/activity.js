@@ -8,7 +8,7 @@
 //    - 회원 이름이나 이메일은 보내지 않는다
 window.Activity = (function () {
   function currentPath() {
-    var raw = (window.location.hash || '').replace(/^#\/?/, '');
+    var raw = window.location.hash ? window.location.hash.replace(/^#\/?/, '') : (window.SEO_ROUTE || '');
     var q = raw.indexOf('?');
     return (q === -1 ? raw : raw.slice(0, q)).slice(0, 200);
   }
