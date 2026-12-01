@@ -56,7 +56,7 @@ window.translations = {
     welcomePopupSub: "팀 멤버가 되면 사이트에서 이런 걸 볼 수 있어요",
     welcomePopupSignup: "팀 알아보기·신청하기",
     welcomePopupLater: "먼저 둘러볼게요",
-    welcomePopupHideToday: "오늘 하루 보지 않기",
+    welcomePopupHideToday: "오늘 하루 그만 보기",
     welcomePopupClose: "닫기",
     epIntro: "지금은 이어포인트 2개를 맛보기로 볼 수 있어요<br>회원이 되면 증상별 이어포인트 전체와 자세한 설명을 볼 수 있어요",
     epPreviewBadge: "맛보기",

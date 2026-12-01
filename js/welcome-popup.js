@@ -1,12 +1,11 @@
 // 메인 화면 가입 안내 팝업(2026-12-01).
 // - 로그인하지 않은 방문자가 메인(#/)에 들어오면 한 번 띄운다.
-// - 같은 탭에서는 한 번만 뜨고(sessionStorage), '오늘 하루 보지 않기'를 누르면
-//   그날 밤 12시까지 다시 뜨지 않는다(localStorage).
+// - 메인에 들어올 때마다(새로고침·다른 페이지에서 메인으로 돌아올 때 포함) 뜬다.
+//   '오늘 하루 그만 보기'에 체크하고 닫으면 그날 밤 12시까지 다시 뜨지 않는다(localStorage).
 // - 문구는 js/translations.js 의 welcomePopup* / accessBenefit* 키를 쓴다.
 // - 사이트 콘텐츠는 730스킨이어테라피 팀(유료 가맹) 멤버 전용이라는 것을 함께 알린다.
 (function () {
   var HIDE_UNTIL_KEY = 'welcomePopupHideUntil';
-  var SHOWN_KEY = 'welcomePopupShown';
   var timer = null;
   var overlay = null;
 
@@ -32,26 +31,28 @@
   }
 
   function shouldShow() {
-    return isHome() && isLoggedOut() && !hiddenToday() && !storageGet('sessionStorage', SHOWN_KEY) && !overlay;
+    return isHome() && isLoggedOut() && !hiddenToday() && !overlay;
   }
 
+  var hideTodayBox = null;
+
+  // 닫을 때 '오늘 하루 그만 보기'가 체크돼 있으면 그날 자정까지 숨긴다.
   function close() {
     if (!overlay) return;
+    if (hideTodayBox && hideTodayBox.checked) {
+      var end = new Date();
+      end.setHours(24, 0, 0, 0);
+      storageSet('localStorage', HIDE_UNTIL_KEY, String(end.getTime()));
+    }
     overlay.remove();
     overlay = null;
+    hideTodayBox = null;
     document.body.classList.remove('no-scroll');
     document.removeEventListener('keydown', onKey);
   }
 
   function onKey(e) {
     if (e.key === 'Escape') close();
-  }
-
-  function hideForToday() {
-    var end = new Date();
-    end.setHours(24, 0, 0, 0);
-    storageSet('localStorage', HIDE_UNTIL_KEY, String(end.getTime()));
-    close();
   }
 
   function el(tag, className, text) {
@@ -63,7 +64,6 @@
 
   function show() {
     if (!shouldShow()) return;
-    storageSet('sessionStorage', SHOWN_KEY, '1');
     var t = window.t;
 
     overlay = el('div', 'welcome-popup-overlay');
@@ -112,14 +112,16 @@
     box.appendChild(actions);
 
     var footer = el('div', 'welcome-popup-footer');
-    var later = el('button', 'welcome-popup-today', t('welcomePopupLater'));
-    later.type = 'button';
-    later.addEventListener('click', close);
-    var today = el('button', 'welcome-popup-today', t('welcomePopupHideToday'));
-    today.type = 'button';
-    today.addEventListener('click', hideForToday);
-    footer.appendChild(later);
-    footer.appendChild(today);
+    var label = el('label', 'welcome-popup-check');
+    hideTodayBox = document.createElement('input');
+    hideTodayBox.type = 'checkbox';
+    label.appendChild(hideTodayBox);
+    label.appendChild(el('span', null, t('welcomePopupHideToday')));
+    var closeText = el('button', 'welcome-popup-close-text', t('welcomePopupClose'));
+    closeText.type = 'button';
+    closeText.addEventListener('click', close);
+    footer.appendChild(label);
+    footer.appendChild(closeText);
     box.appendChild(footer);
 
     overlay.appendChild(box);
