@@ -3,12 +3,13 @@
 // 법적 문서라 공개 전에 전문가에게 한 번 확인받는 것을 권한다.
 window.PrivacyPolicy = (function () {
   var INFO = {
-    operator: '{{상호}}',            // 예: 730스킨
-    ceo: '{{대표자}}',
+    operator: '730스킨',
+    ceo: '문수지',
     address: '대구광역시 북구 중앙대로 513, 오페라클래시아 3차 205호',
-    officer: '{{보호책임자 이름}}',
-    contact: '{{문의 이메일 또는 전화}}',
-    supabaseRegion: '{{Supabase 서버 국가}}',
+    officer: '문수지',
+    contact: 'msj4211@naver.com',
+    supabaseRegion: '대한민국 (서울)',
+    supabaseRegionEn: 'Korea (Seoul)',
     effective: '2026년 12월 1일',
     effectiveEn: 'December 1, 2026'
   };
@@ -52,7 +53,7 @@ window.PrivacyPolicy = (function () {
     '<p>운영자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 이용자가 따로 동의했거나 법률에 특별한 규정이 있는 경우에는 예외로 합니다.</p>' +
 
     '<h3>5. 개인정보 처리 위탁과 국외 이전</h3>' +
-    '<p>원활한 서비스를 위해 아래 업체에 개인정보 처리 업무를 맡기고 있습니다. 일부 업체는 서버가 국외에 있어 개인정보가 국외로 이전됩니다. 이전은 서비스 이용 시 인터넷망을 통해 이루어지며, 보유 기간은 위 2번과 같거나 위탁 계약이 끝날 때까지입니다.</p>' +
+    '<p>원활한 서비스를 위해 아래 업체에 개인정보 처리 업무를 맡기고 있습니다. 회원 정보와 신청·주문 정보는 서울에 있는 서버에 저장되고, 메일 발송·방문 통계·사이트 호스팅을 맡은 업체는 서버가 국외(미국)에 있어 해당 항목이 국외로 이전됩니다. 이전은 서비스 이용 시 인터넷망을 통해 이루어지며, 보유 기간은 위 2번과 같거나 위탁 계약이 끝날 때까지입니다.</p>' +
     '<table class="pp-table"><thead><tr><th>맡긴 곳</th><th>맡긴 업무</th><th>이전되는 항목</th><th>서버 국가</th></tr></thead><tbody>' +
     '<tr><td>Supabase Inc.</td><td>회원 로그인, 데이터·파일 보관</td><td>위 2번의 서버 저장 항목</td><td>{supabaseRegion}</td></tr>' +
     '<tr><td>Resend, Inc.</td><td>회원 가입·비밀번호 재설정 메일 발송</td><td>이메일 주소</td><td>미국</td></tr>' +
@@ -99,7 +100,7 @@ window.PrivacyPolicy = (function () {
     '<p>이 처리방침은 {effective}부터 적용됩니다. 내용이 바뀌면 시행 7일 전에 이 페이지로 알립니다.</p>';
 
   var EN = '' +
-    '<p class="pp-lead">{operator} (the "Operator") values the personal information of everyone who uses the 730 Skin Ear Therapy website (730skineartherapy.com) and publishes this Privacy Policy under Article 30 of the Korean Personal Information Protection Act.</p>' +
+    '<p class="pp-lead">730 Skin (the "Operator") values the personal information of everyone who uses the 730 Skin Ear Therapy website (730skineartherapy.com) and publishes this Privacy Policy under Article 30 of the Korean Personal Information Protection Act.</p>' +
 
     '<h3>1. Why we process personal information</h3>' +
     '<ul>' +
@@ -133,9 +134,9 @@ window.PrivacyPolicy = (function () {
     '<p>We do not share your personal information with third parties, unless you separately agree or the law specifically requires it.</p>' +
 
     '<h3>5. Outsourcing and transfers abroad</h3>' +
-    '<p>We use the companies below to run the service. Some of their servers are outside Korea, so your information is transferred abroad over the internet when you use the service, and kept for the periods in section 2 or until the contract ends.</p>' +
+    '<p>We use the companies below to run the service. Member, application and order data are stored on servers in Seoul. The companies handling email, visit statistics and website hosting have servers in the USA, so those items are transferred abroad over the internet when you use the service, and kept for the periods in section 2 or until the contract ends.</p>' +
     '<table class="pp-table"><thead><tr><th>Company</th><th>Task</th><th>Items transferred</th><th>Server country</th></tr></thead><tbody>' +
-    '<tr><td>Supabase Inc.</td><td>Login, data and file storage</td><td>Server-stored items in section 2</td><td>{supabaseRegion}</td></tr>' +
+    '<tr><td>Supabase Inc.</td><td>Login, data and file storage</td><td>Server-stored items in section 2</td><td>{supabaseRegionEn}</td></tr>' +
     '<tr><td>Resend, Inc.</td><td>Sign-up and password reset emails</td><td>Email address</td><td>USA</td></tr>' +
     '<tr><td>Google LLC</td><td>Visit statistics (Google Analytics)</td><td>Device and browser information, access logs, cookies</td><td>USA</td></tr>' +
     '<tr><td>GitHub, Inc.</td><td>Website hosting</td><td>Access logs (such as IP address)</td><td>USA</td></tr>' +
@@ -161,9 +162,9 @@ window.PrivacyPolicy = (function () {
 
     '<h3>10. Privacy officer</h3>' +
     '<table class="pp-table pp-table--kv"><tbody>' +
-    '<tr><th>Operator</th><td>{operator} (CEO {ceo})</td></tr>' +
-    '<tr><th>Address</th><td>{address}</td></tr>' +
-    '<tr><th>Privacy officer</th><td>{officer}</td></tr>' +
+    '<tr><th>Operator</th><td>730 Skin (CEO Moon Suji)</td></tr>' +
+    '<tr><th>Address</th><td>Room 205, Opera Classia 3rd, 513 Jungang-daero, Buk-gu, Daegu, Korea</td></tr>' +
+    '<tr><th>Privacy officer</th><td>Moon Suji</td></tr>' +
     '<tr><th>Contact</th><td>{contact}</td></tr>' +
     '</tbody></table>' +
 
