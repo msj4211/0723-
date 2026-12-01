@@ -228,7 +228,10 @@
 
   // 보호된 페이지가 공통으로 호출하는 진입점.
   // renderApproved(container, session, profile)는 승인된 사용자에게만 호출된다.
-  function checkEducationAccess(container, renderApproved) {
+  // options.renderPreview(container, reason)를 넘기면, 비로그인('loggedOut')이나
+  // 승인 대기('pending') 사용자에게 안내 화면 대신 맛보기 화면을 보여준다(2026-12-01).
+  function checkEducationAccess(container, renderApproved, options) {
+    var renderPreview = options && options.renderPreview;
     if (!client()) {
       renderErrorState(container, 'accessStatusCheckFailed');
       return;
@@ -249,7 +252,8 @@
       var session = res.data.session;
 
       if (!session) {
-        renderLoginRequired(container);
+        if (renderPreview) { stashRedirect(window.location.hash || '#/'); renderPreview(container, 'loggedOut'); }
+        else renderLoginRequired(container);
         return;
       }
 
@@ -282,7 +286,8 @@
           return;
         }
         if (status !== 'approved') {
-          renderPending(container);
+          if (renderPreview) renderPreview(container, 'pending');
+          else renderPending(container);
           return;
         }
 
