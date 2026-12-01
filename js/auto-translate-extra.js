@@ -128,6 +128,19 @@ window.AUTO_TRANSLATE_EXTRA = {
 
     // ===== 방문 기록 =====
     '회원 방문 기록': 'Member visits',
+    '알림 문자 기록': 'Text message log',
+    '아직 보낸 문자가 없어요': 'No text messages sent yet',
+    '새 회원 가입': 'New sign-up',
+    '세미나 신청': 'Seminar application',
+    '전용몰 주문': 'Partner shop order',
+    '승인 안내': 'Approval notice',
+    '안 보냄': 'Not sent',
+    '오류': 'Error',
+    '보내는 중': 'Sending',
+    '보냄': 'Sent',
+    '솔라피 비밀값이 아직 없음': 'Solapi keys not set yet',
+    '알림 받을 번호가 아직 없음': 'Notification phone not set yet',
+    '받는 번호가 올바르지 않음': 'Invalid recipient number',
     '방금': 'Just now',
     '기간': 'Period',
     '최근 7일': 'Last 7 days',
@@ -386,6 +399,7 @@ window.AUTO_TRANSLATE_EXTRA = {
     [/^지우지 못했어요: (.*)$/, 'Could not delete: $1'],
     [/^(.+) · 730스킨이어테라피 · ([\d.]+)$/, '$1 · 730 Skin Ear Therapy · $2'],
     // 방문 기록
+    [/^실패 (\d+)$/, 'Failed $1'],
     [/^(\d+)분 전$/, '$1 min ago'],
     [/^(\d+)시간 전$/, '$1 h ago'],
     [/^(\d+)일 전$/, '$1 d ago'],
