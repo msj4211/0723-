@@ -3400,9 +3400,8 @@ body.no-scroll {
 
 .auth-required,
 .auth-optional {
-  color: #F4C6B2;
+  color: #111111;
   font-weight: 700;
-  text-shadow: 0 0 8px rgba(244, 198, 178, 0.45);
 }
 
 .auth-field-hint {
