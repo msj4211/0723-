@@ -104,7 +104,23 @@ window.EduVideos = (function () {
       '<div class="vid-list"><p class="admin-loading">불러오는 중…</p></div>';
     var listEl = container.querySelector('.vid-list');
 
-    client.rpc('list_my_videos').then(function (r) {
+    var progress = {};
+    function clock(sec) {
+      sec = Math.floor(sec || 0);
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), ss = sec % 60;
+      return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+    }
+    // 이어볼 만한 위치: 30초 넘게 봤고, 끝나기 30초 전보다 앞일 때
+    function resumeAt(id) {
+      var p = progress[id];
+      if (!p || !p.watched_seconds || p.watched_seconds < 30) return 0;
+      if (p.duration_seconds && p.watched_seconds > p.duration_seconds - 30) return 0;
+      return p.watched_seconds;
+    }
+
+    Promise.all([client.rpc('list_my_videos'), client.rpc('my_video_progress')]).then(function (rs) {
+      var r = rs[0];
+      ((rs[1] && rs[1].data) || []).forEach(function (x) { progress[x.video_id] = x; });
       if (!listEl.isConnected) return;
       if (r.error) { listEl.innerHTML = '<p class="admin-empty">영상을 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요</p>'; return; }
       var list = r.data || [];
@@ -123,7 +139,8 @@ window.EduVideos = (function () {
           (v.month_label ? '<p class="vid-month">' + esc(v.month_label) + '</p>' : '') +
           '<h3 class="vid-title">' + esc(v.title) + '</h3>' +
           (v.description ? '<p class="vid-desc">' + esc(v.description).replace(/\n/g, '<br>') + '</p>' : '') +
-          '<div class="vid-player"><button type="button" class="vid-play-btn" data-play="' + esc(v.id) + '">▶ 영상 보기</button></div>' +
+          (resumeAt(v.id) ? '<p class="vid-resume-note">지난번 ' + clock(resumeAt(v.id)) + '까지 봤어요</p>' : '') +
+          '<div class="vid-player"><button type="button" class="vid-play-btn" data-play="' + esc(v.id) + '">' + (resumeAt(v.id) ? '▶ 이어서 보기' : '▶ 영상 보기') + '</button></div>' +
           '</article>';
       }
       listEl.innerHTML = groups.map(function (c) {
@@ -147,9 +164,31 @@ window.EduVideos = (function () {
             btn.insertAdjacentHTML('afterend', '<p class="admin-empty">영상을 열지 못했어요. 볼 수 있는 기간이 끝났거나 권한이 바뀌었을 수 있어요</p>');
             return;
           }
-          var video = mountPlayer(btn.parentNode, s.data.signedUrl, name, function (pos, dur) {
+          var start = resumeAt(v.id);
+          var box = btn.parentNode;
+          var video = mountPlayer(box, s.data.signedUrl, name, function (pos, dur) {
+            var p = progress[v.id] || (progress[v.id] = { watched_seconds: 0 });
+            p.watched_seconds = Math.max(p.watched_seconds || 0, Math.floor(pos));
+            p.duration_seconds = Math.floor(dur);
             client.rpc('log_video_progress', { p_video_id: v.id, p_position: pos, p_duration: dur }).then(function () {}, function () {});
           });
+          if (start) {
+            // 지난번 본 곳부터 이어서 재생하고, 처음부터 볼 수 있는 버튼을 잠깐 보여 준다
+            video.addEventListener('loadedmetadata', function once() {
+              video.removeEventListener('loadedmetadata', once);
+              try { video.currentTime = start; } catch (e) {}
+            });
+            var bar = document.createElement('div');
+            bar.className = 'vid-resume-bar';
+            bar.innerHTML = '<span>' + clock(start) + '부터 이어서 재생해요</span><button type="button">처음부터 보기</button>';
+            box.appendChild(bar);
+            bar.querySelector('button').addEventListener('click', function () {
+              try { video.currentTime = 0; } catch (e) {}
+              video.play().catch(function () {});
+              bar.remove();
+            });
+            setTimeout(function () { if (bar.isConnected) bar.remove(); }, 15000);
+          }
           video.play().catch(function () {});
         });
       });
