@@ -2758,6 +2758,8 @@ window.Pages = (function () {
     var client = window.supabaseClient;
     var filter = 'pending';
     var members = [];
+    var adminIds = {};
+    var editingName = null;
 
     container.innerHTML =
       '<section class="page-section admin-page">' +
@@ -2787,6 +2789,7 @@ window.Pages = (function () {
       } else {
         html += '<ul class="admin-list">' + list.map(function (m) {
           var me = m.id === session.user.id;
+          var isAdmin = !!adminIds[m.id];
           var btns = '';
           if (me) {
             btns = '<span class="admin-me">내 계정</span>';
@@ -2795,6 +2798,13 @@ window.Pages = (function () {
             if (m.education_status !== 'suspended') btns += '<button type="button" class="admin-btn" data-id="' + m.id + '" data-status="suspended">정지</button>';
             if (m.education_status !== 'pending') btns += '<button type="button" class="admin-btn" data-id="' + m.id + '" data-status="pending">대기로</button>';
           }
+          // 이름 고치기 · 관리자 지정 (SQL 없이)
+          var tools = '<button type="button" class="admin-btn admin-btn--sub" data-name-edit="' + m.id + '">' + (m.name ? '이름 수정' : '이름 넣기') + '</button>';
+          if (!me) tools += '<button type="button" class="admin-btn admin-btn--sub" data-admin-toggle="' + m.id + '">' + (isAdmin ? '관리자 해제' : '관리자로 지정') + '</button>';
+          btns += '<div class="admin-tools">' + tools + '</div>';
+          var nameForm = editingName === m.id ?
+            '<form class="admin-name-form" data-name-form="' + m.id + '"><input name="name" maxlength="40" value="' + adminEsc(m.name || '') + '" placeholder="이름"> ' +
+            '<button type="submit" class="admin-btn admin-btn--approve">저장</button> <button type="button" class="admin-btn" data-name-cancel>취소</button></form>' : '';
           return '<li class="admin-item">' +
             '<div class="admin-info">' +
             '<p class="admin-name">' + (m.name ? adminEsc(m.name) + (m.nickname ? ' <span class="admin-who">(' + adminEsc(m.nickname) + ')</span>' : '') : '<span class="admin-noname">이름 미입력</span>') +
@@ -2803,22 +2813,26 @@ window.Pages = (function () {
             '<p class="admin-email">' + adminEsc(m.email) + '</p>' +
             '<p class="admin-meta">' +
             '<span class="admin-status admin-status--' + m.education_status + '">' + ADMIN_STATUS_LABEL[m.education_status] + '</span>' +
+            (isAdmin ? '<span class="admin-status admin-status--admin">관리자</span>' : '') +
             '가입 ' + adminDate(m.created_at) +
             (m.email_confirmed_at === null ? ' · <span class="admin-warn">이메일 인증 안 함</span>' : '') +
             (m.last_sign_in_at ? '' : ' · <span class="admin-warn">로그인 기록 없음</span>') +
             (m.approved_at ? ' · 승인 ' + adminDate(m.approved_at) : '') +
-            '</p>' +
+            '</p>' + nameForm +
             '</div>' +
             '<div class="admin-actions">' + btns + '</div>' +
             '</li>';
         }).join('') + '</ul>';
       }
-      html += '<p class="admin-note">이름이 비어 있는 회원은 예전 방식으로 가입해 이름이 저장되지 않은 경우예요. 누구인지 모르면 승인하지 말고, 회원이 로그인해 내 프로필을 채우면 이름이 보여요.</p>';
+      html += '<p class="admin-note">이름이 비어 있는 회원은 예전 방식으로 가입해 이름이 저장되지 않은 경우예요. 누구인지 알면 "이름 넣기"로 바로 적을 수 있어요. 관리자로 지정한 회원은 이 화면을 포함한 모든 관리자 메뉴를 쓸 수 있어요.</p>';
       card.innerHTML = html;
     }
 
     function load() {
-      return client.rpc('admin_list_members').then(function (res) {
+      return Promise.all([client.rpc('admin_list_members'), client.rpc('admin_list_site_admin_ids')]).then(function (rs) {
+        var res = rs[0];
+        adminIds = {};
+        ((rs[1] && rs[1].data) || []).forEach(function (row) { adminIds[typeof row === 'string' ? row : (row.admin_list_site_admin_ids || row)] = true; });
         if (!container.isConnected) return;
         if (res.error) {
           card.innerHTML = '<p class="admin-empty">회원 목록을 불러오지 못했어요. 관리자 계정으로 로그인했는지 확인해 주세요.</p>';
@@ -2832,11 +2846,49 @@ window.Pages = (function () {
       });
     }
 
+    card.addEventListener('submit', function (e) {
+      var f = e.target.closest('[data-name-form]');
+      if (!f) return;
+      e.preventDefault();
+      var name = f.elements.name.value.trim();
+      if (!name) { f.elements.name.focus(); return; }
+      var sb = f.querySelector('button[type="submit"]');
+      sb.disabled = true;
+      client.rpc('admin_set_member_name', { p_user_id: f.getAttribute('data-name-form'), p_name: name }).then(function (res) {
+        sb.disabled = false;
+        if (res.error) { window.alert('이름을 바꾸지 못했어요: ' + res.error.message); return; }
+        editingName = null;
+        load();
+      });
+    });
+
     card.addEventListener('click', function (e) {
       var tab = e.target.closest('.admin-tab');
       if (tab) { filter = tab.dataset.filter; draw(); return; }
+      var t;
+      if ((t = e.target.closest('[data-name-edit]'))) {
+        editingName = editingName === t.getAttribute('data-name-edit') ? null : t.getAttribute('data-name-edit');
+        draw();
+        var inp = card.querySelector('[data-name-form] input');
+        if (inp) inp.focus();
+        return;
+      }
+      if (e.target.closest('[data-name-cancel]')) { editingName = null; draw(); return; }
+      if ((t = e.target.closest('[data-admin-toggle]'))) {
+        var who = members.filter(function (x) { return x.id === t.getAttribute('data-admin-toggle'); })[0];
+        if (!who) return;
+        var on = !adminIds[who.id];
+        var label = who.name || who.email;
+        if (!window.confirm(on ? label + ' 님을 관리자로 지정할까요? 회원 승인, 주문, 교육 영상, 자료실 등 모든 관리자 메뉴를 쓸 수 있게 돼요.' : label + ' 님을 관리자에서 뺄까요?')) return;
+        t.disabled = true;
+        client.rpc('admin_set_site_admin', { p_user_id: who.id, p_on: on }).then(function (res) {
+          if (res.error) { t.disabled = false; window.alert('바꾸지 못했어요: ' + res.error.message); return; }
+          load();
+        });
+        return;
+      }
       var btn = e.target.closest('.admin-btn');
-      if (!btn) return;
+      if (!btn || !btn.dataset.status) return;
       var status = btn.dataset.status;
       var m = members.filter(function (x) { return x.id === btn.dataset.id; })[0];
       if (!m) return;

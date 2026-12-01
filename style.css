@@ -5498,3 +5498,10 @@ body.file-viewer-open { overflow: hidden; }
 .act-sms-state.bad { color: #B0563A; }
 .act-sms li small { flex-basis: 100%; color: #8A8276; font-size: 0.75rem; word-break: break-all; }
 .act-sms li { flex-wrap: wrap; }
+
+/* ===== 회원 이름 수정 · 관리자 지정 (2026-12-01) ===== */
+.admin-tools { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; justify-content: flex-end; margin-top: 4px; }
+.admin-btn--sub { font-size: 0.75rem; padding: 0.25rem 0.6rem; color: #6B6458; }
+.admin-status--admin { margin-left: 4px; color: #FFFFFF; background: #2B2722; }
+.admin-name-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 0.5rem; }
+.admin-name-form input { flex: 1 1 140px; padding: 0.45rem 0.6rem; border: 1px solid #DDD6C8; border-radius: 8px; font: inherit; }
