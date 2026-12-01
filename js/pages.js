@@ -1276,12 +1276,28 @@ window.Pages = (function () {
       data.points.forEach(function (p, i) { if (p.id === wanted || p.name === wanted) activeIndex = i; });
     }
 
+    function isApproved() {
+      return !!(window.AccessControl && window.AccessControl.getCurrentState() === 'approved');
+    }
+
     function draw() {
-      var tabsHtml = data.points.map(function (p, i) {
+      // 비회원에게는 첫 번째 혈자리만 맛보기로 보여 준다.
+      var allPoints = data.points;
+      var shown = isApproved() ? allPoints : allPoints.slice(0, 1);
+      var hiddenCount = allPoints.length - shown.length;
+      if (activeIndex >= shown.length) activeIndex = 0;
+      var points = shown;
+      var lockedHtml = hiddenCount > 0
+        ? '<div class="cr-locked">' +
+            '<p>' + escapeHtml(t('crLockedMore').replace('{n}', hiddenCount)) + '</p>' +
+            '<button type="button" class="access-state-btn cr-locked-btn">' + escapeHtml(t('crLockedBtn')) + '</button>' +
+          '</div>'
+        : '';
+      var tabsHtml = points.map(function (p, i) {
         return '<button class="sd-point-tab' + (i === activeIndex ? ' sd-is-active' : '') + '" type="button" data-index="' + i + '">' + escapeHtml(nameOf(p)) + '</button>';
       }).join('');
 
-      var itemsHtml = data.points.map(function (p, i) {
+      var itemsHtml = points.map(function (p, i) {
         return '<article class="sd-point-item' + (i === activeIndex ? ' sd-is-active' : '') + '" data-index="' + i + '">' +
           '<div class="sd-point-heading"><span class="sd-point-dot" aria-hidden="true"></span>' +
           '<h3>' + escapeHtml(nameOf(p)) + '</h3></div>' +
@@ -1289,7 +1305,7 @@ window.Pages = (function () {
           '</article>';
       }).join('');
 
-      var alt = (isEn() ? 'Ear point map: ' : '귀 혈자리 이미지: ') + data.points.map(nameOf).join(', ');
+      var alt = (isEn() ? 'Ear point map: ' : '귀 혈자리 이미지: ') + points.map(nameOf).join(', ');
       var P = txt.signs || txt.title.replace('HeroTitle', '');
       var signsHtml =
         '<section class="cr-signs" aria-labelledby="cr-signs-title">' +
@@ -1316,7 +1332,7 @@ window.Pages = (function () {
               '<div class="sd-point-tabs sd-point-tabs--chips" role="tablist" aria-label="' + escapeHtml(t('sdSectionTitle')) + '">' + tabsHtml + '</div>' +
               '<div class="sd-map-section sd-map-section--care">' +
                 (data.image ? '<div class="sd-map-image-wrap"><img class="sd-map-image" src="' + escapeHtml(data.image) + '" alt="' + escapeHtml(alt) + '"></div>' : '') +
-                '<div class="sd-point-list">' + itemsHtml + '</div>' +
+                '<div class="sd-point-list">' + itemsHtml + lockedHtml + '</div>' +
               '</div>' +
             '</section>'
             ) : '<p class="cr-coming-soon">' + t('crComingSoon') + '</p>') +
@@ -1332,6 +1348,11 @@ window.Pages = (function () {
 
       var backBtn = container.querySelector('.sd-back-button');
       if (backBtn) backBtn.addEventListener('click', function () { window.history.back(); });
+
+      var lockedBtn = container.querySelector('.cr-locked-btn');
+      if (lockedBtn) lockedBtn.addEventListener('click', function () {
+        if (window.Auth) window.Auth.openModal('signup');
+      });
 
       var tabs = container.querySelectorAll('.sd-point-tab');
       var items = container.querySelectorAll('.sd-point-item');
@@ -1363,6 +1384,14 @@ window.Pages = (function () {
       draw();
     };
     if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__careLanguageHook);
+
+    // 로그인·승인 상태가 바뀌면(로그인 직후 등) 맛보기/전체 보기를 다시 그린다.
+    if (!window.__careStateHookRegistered && window.AccessControl && window.AccessControl.onStateChange) {
+      window.__careStateHookRegistered = true;
+      window.AccessControl.onStateChange(function () {
+        if (window.__careLanguageHook) window.__careLanguageHook();
+      });
+    }
   }
 
   // 개인정보 수집·이용 동의 버전. 동의 문구(seminarPrivacyConsentText 번역
@@ -3064,17 +3093,16 @@ window.Pages = (function () {
 
     products: renderProductsList,
 
-    recommendSleep: function (container, queryString) {
-      window.AccessControl.checkEducationAccess(container, function (c) {
-        renderCareDetail(c, queryString, 'sleep');
-      });
-    },
+    // 버튼 페이지(#/recommend/...)는 비회원도 맛보기로 볼 수 있게 열어 두었다(2026-12-01).
+    // 혈자리를 넣으면 비회원에게는 첫 번째 혈자리만 보이고 나머지는 회원가입 안내로 가린다
+    // (renderCareDetail 안의 isApproved 참고).
+    recommendSleep: function (container, queryString) { renderCareDetail(container, queryString, 'sleep'); },
 
-    recommendCalm: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'calm'); }); },
-    recommendDigest: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'digest'); }); },
-    recommendFatigue: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'fatigue'); }); },
-    recommendShoulder: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'shoulder'); }); },
-    recommendWomen: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'women'); }); },
+    recommendCalm: function (c, q) { renderCareDetail(c, q, 'calm'); },
+    recommendDigest: function (c, q) { renderCareDetail(c, q, 'digest'); },
+    recommendFatigue: function (c, q) { renderCareDetail(c, q, 'fatigue'); },
+    recommendShoulder: function (c, q) { renderCareDetail(c, q, 'shoulder'); },
+    recommendWomen: function (c, q) { renderCareDetail(c, q, 'women'); },
 
     search: renderSearchResults,
 
