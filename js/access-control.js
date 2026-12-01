@@ -175,8 +175,10 @@
   function renderLoginRequired(container) {
     stashRedirect(window.location.hash || '#/');
     renderMessageState(container, 'access-state--login', 'accessLoginTitle', ['accessLoginDesc'], [
+      { label: window.t('accessTeamBtn'), href: '#/apply' },
       {
         label: window.t('accessSignupBtn'),
+        secondary: true,
         onClick: function () {
           if (window.Auth) window.Auth.openModal('signup');
         }

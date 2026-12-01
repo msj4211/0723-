@@ -532,7 +532,8 @@ window.Pages = (function () {
       ? '<p class="ep-cta-text">' + t('epPendingText') + '</p>'
       : '<p class="ep-cta-text">' + t('epCtaText') + '</p>' +
         '<div class="ep-cta-actions">' +
-          '<button type="button" class="access-state-btn ep-signup">' + escapeHtml(t('accessSignupBtn')) + '</button>' +
+          '<a class="access-state-btn" href="#/apply">' + escapeHtml(t('accessTeamBtn')) + '</a>' +
+          '<button type="button" class="access-state-btn access-state-btn--secondary ep-signup">' + escapeHtml(t('accessSignupBtn')) + '</button>' +
           '<button type="button" class="access-state-btn access-state-btn--secondary ep-login">' + escapeHtml(t('accessLoginBtn')) + '</button>' +
         '</div>';
 
@@ -553,7 +554,7 @@ window.Pages = (function () {
           var cta = container.querySelector('.ep-cta');
           if (cta) cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-          openSignup();
+          window.location.hash = '#/apply';
         }
       });
     });
@@ -1443,7 +1444,7 @@ window.Pages = (function () {
 
       var lockedBtn = container.querySelector('.cr-locked-btn');
       if (lockedBtn) lockedBtn.addEventListener('click', function () {
-        if (window.Auth) window.Auth.openModal('signup');
+        window.location.hash = '#/apply';
       });
 
       var tabs = container.querySelectorAll('.sd-point-tab');

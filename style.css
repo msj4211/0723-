@@ -5719,6 +5719,7 @@ body.file-viewer-open { overflow: hidden; }
 
 .welcome-popup-sub {
   margin: 0.75rem 0 0;
+  word-break: keep-all;
   color: #66615D;
   font-size: 0.95rem;
 }
@@ -5791,8 +5792,42 @@ body.file-viewer-open { overflow: hidden; }
   color: #292929;
 }
 
+.welcome-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #EFEAE3;
+}
+
+.welcome-popup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: #66615D;
+  cursor: pointer;
+}
+
+.welcome-popup-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #171717;
+}
+
+.welcome-popup-close-text {
+  padding: 0.4rem 0.2rem;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #292929;
+  cursor: pointer;
+}
+
 .welcome-popup-today {
-  margin-top: 0.9rem;
   padding: 0.4rem;
   border: none;
   background: none;
