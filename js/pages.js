@@ -1276,12 +1276,28 @@ window.Pages = (function () {
       data.points.forEach(function (p, i) { if (p.id === wanted || p.name === wanted) activeIndex = i; });
     }
 
+    function isApproved() {
+      return !!(window.AccessControl && window.AccessControl.getCurrentState() === 'approved');
+    }
+
     function draw() {
-      var tabsHtml = data.points.map(function (p, i) {
+      // 비회원에게는 첫 번째 혈자리만 맛보기로 보여 준다.
+      var allPoints = data.points;
+      var shown = isApproved() ? allPoints : allPoints.slice(0, 1);
+      var hiddenCount = allPoints.length - shown.length;
+      if (activeIndex >= shown.length) activeIndex = 0;
+      var points = shown;
+      var lockedHtml = hiddenCount > 0
+        ? '<div class="cr-locked">' +
+            '<p>' + escapeHtml(t('crLockedMore').replace('{n}', hiddenCount)) + '</p>' +
+            '<button type="button" class="access-state-btn cr-locked-btn">' + escapeHtml(t('crLockedBtn')) + '</button>' +
+          '</div>'
+        : '';
+      var tabsHtml = points.map(function (p, i) {
         return '<button class="sd-point-tab' + (i === activeIndex ? ' sd-is-active' : '') + '" type="button" data-index="' + i + '">' + escapeHtml(nameOf(p)) + '</button>';
       }).join('');
 
-      var itemsHtml = data.points.map(function (p, i) {
+      var itemsHtml = points.map(function (p, i) {
         return '<article class="sd-point-item' + (i === activeIndex ? ' sd-is-active' : '') + '" data-index="' + i + '">' +
           '<div class="sd-point-heading"><span class="sd-point-dot" aria-hidden="true"></span>' +
           '<h3>' + escapeHtml(nameOf(p)) + '</h3></div>' +
@@ -1289,7 +1305,7 @@ window.Pages = (function () {
           '</article>';
       }).join('');
 
-      var alt = (isEn() ? 'Ear point map: ' : '귀 혈자리 이미지: ') + data.points.map(nameOf).join(', ');
+      var alt = (isEn() ? 'Ear point map: ' : '귀 혈자리 이미지: ') + points.map(nameOf).join(', ');
       var P = txt.signs || txt.title.replace('HeroTitle', '');
       var signsHtml =
         '<section class="cr-signs" aria-labelledby="cr-signs-title">' +
@@ -1316,7 +1332,7 @@ window.Pages = (function () {
               '<div class="sd-point-tabs sd-point-tabs--chips" role="tablist" aria-label="' + escapeHtml(t('sdSectionTitle')) + '">' + tabsHtml + '</div>' +
               '<div class="sd-map-section sd-map-section--care">' +
                 (data.image ? '<div class="sd-map-image-wrap"><img class="sd-map-image" src="' + escapeHtml(data.image) + '" alt="' + escapeHtml(alt) + '"></div>' : '') +
-                '<div class="sd-point-list">' + itemsHtml + '</div>' +
+                '<div class="sd-point-list">' + itemsHtml + lockedHtml + '</div>' +
               '</div>' +
             '</section>'
             ) : '<p class="cr-coming-soon">' + t('crComingSoon') + '</p>') +
@@ -1332,6 +1348,11 @@ window.Pages = (function () {
 
       var backBtn = container.querySelector('.sd-back-button');
       if (backBtn) backBtn.addEventListener('click', function () { window.history.back(); });
+
+      var lockedBtn = container.querySelector('.cr-locked-btn');
+      if (lockedBtn) lockedBtn.addEventListener('click', function () {
+        if (window.Auth) window.Auth.openModal('signup');
+      });
 
       var tabs = container.querySelectorAll('.sd-point-tab');
       var items = container.querySelectorAll('.sd-point-item');
@@ -1363,6 +1384,14 @@ window.Pages = (function () {
       draw();
     };
     if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__careLanguageHook);
+
+    // 로그인·승인 상태가 바뀌면(로그인 직후 등) 맛보기/전체 보기를 다시 그린다.
+    if (!window.__careStateHookRegistered && window.AccessControl && window.AccessControl.onStateChange) {
+      window.__careStateHookRegistered = true;
+      window.AccessControl.onStateChange(function () {
+        if (window.__careLanguageHook) window.__careLanguageHook();
+      });
+    }
   }
 
   // 개인정보 수집·이용 동의 버전. 동의 문구(seminarPrivacyConsentText 번역
@@ -2729,6 +2758,8 @@ window.Pages = (function () {
     var client = window.supabaseClient;
     var filter = 'pending';
     var members = [];
+    var adminIds = {};
+    var editingName = null;
 
     container.innerHTML =
       '<section class="page-section admin-page">' +
@@ -2758,6 +2789,7 @@ window.Pages = (function () {
       } else {
         html += '<ul class="admin-list">' + list.map(function (m) {
           var me = m.id === session.user.id;
+          var isAdmin = !!adminIds[m.id];
           var btns = '';
           if (me) {
             btns = '<span class="admin-me">내 계정</span>';
@@ -2766,6 +2798,13 @@ window.Pages = (function () {
             if (m.education_status !== 'suspended') btns += '<button type="button" class="admin-btn" data-id="' + m.id + '" data-status="suspended">정지</button>';
             if (m.education_status !== 'pending') btns += '<button type="button" class="admin-btn" data-id="' + m.id + '" data-status="pending">대기로</button>';
           }
+          // 이름 고치기 · 관리자 지정 (SQL 없이)
+          var tools = '<button type="button" class="admin-btn admin-btn--sub" data-name-edit="' + m.id + '">' + (m.name ? '이름 수정' : '이름 넣기') + '</button>';
+          if (!me) tools += '<button type="button" class="admin-btn admin-btn--sub" data-admin-toggle="' + m.id + '">' + (isAdmin ? '관리자 해제' : '관리자로 지정') + '</button>';
+          btns += '<div class="admin-tools">' + tools + '</div>';
+          var nameForm = editingName === m.id ?
+            '<form class="admin-name-form" data-name-form="' + m.id + '"><input name="name" maxlength="40" value="' + adminEsc(m.name || '') + '" placeholder="이름"> ' +
+            '<button type="submit" class="admin-btn admin-btn--approve">저장</button> <button type="button" class="admin-btn" data-name-cancel>취소</button></form>' : '';
           return '<li class="admin-item">' +
             '<div class="admin-info">' +
             '<p class="admin-name">' + (m.name ? adminEsc(m.name) + (m.nickname ? ' <span class="admin-who">(' + adminEsc(m.nickname) + ')</span>' : '') : '<span class="admin-noname">이름 미입력</span>') +
@@ -2774,22 +2813,26 @@ window.Pages = (function () {
             '<p class="admin-email">' + adminEsc(m.email) + '</p>' +
             '<p class="admin-meta">' +
             '<span class="admin-status admin-status--' + m.education_status + '">' + ADMIN_STATUS_LABEL[m.education_status] + '</span>' +
+            (isAdmin ? '<span class="admin-status admin-status--admin">관리자</span>' : '') +
             '가입 ' + adminDate(m.created_at) +
             (m.email_confirmed_at === null ? ' · <span class="admin-warn">이메일 인증 안 함</span>' : '') +
             (m.last_sign_in_at ? '' : ' · <span class="admin-warn">로그인 기록 없음</span>') +
             (m.approved_at ? ' · 승인 ' + adminDate(m.approved_at) : '') +
-            '</p>' +
+            '</p>' + nameForm +
             '</div>' +
             '<div class="admin-actions">' + btns + '</div>' +
             '</li>';
         }).join('') + '</ul>';
       }
-      html += '<p class="admin-note">이름이 비어 있는 회원은 예전 방식으로 가입해 이름이 저장되지 않은 경우예요. 누구인지 모르면 승인하지 말고, 회원이 로그인해 내 프로필을 채우면 이름이 보여요.</p>';
+      html += '<p class="admin-note">이름이 비어 있는 회원은 예전 방식으로 가입해 이름이 저장되지 않은 경우예요. 누구인지 알면 "이름 넣기"로 바로 적을 수 있어요. 관리자로 지정한 회원은 이 화면을 포함한 모든 관리자 메뉴를 쓸 수 있어요.</p>';
       card.innerHTML = html;
     }
 
     function load() {
-      return client.rpc('admin_list_members').then(function (res) {
+      return Promise.all([client.rpc('admin_list_members'), client.rpc('admin_list_site_admin_ids')]).then(function (rs) {
+        var res = rs[0];
+        adminIds = {};
+        ((rs[1] && rs[1].data) || []).forEach(function (row) { adminIds[typeof row === 'string' ? row : (row.admin_list_site_admin_ids || row)] = true; });
         if (!container.isConnected) return;
         if (res.error) {
           card.innerHTML = '<p class="admin-empty">회원 목록을 불러오지 못했어요. 관리자 계정으로 로그인했는지 확인해 주세요.</p>';
@@ -2803,11 +2846,49 @@ window.Pages = (function () {
       });
     }
 
+    card.addEventListener('submit', function (e) {
+      var f = e.target.closest('[data-name-form]');
+      if (!f) return;
+      e.preventDefault();
+      var name = f.elements.name.value.trim();
+      if (!name) { f.elements.name.focus(); return; }
+      var sb = f.querySelector('button[type="submit"]');
+      sb.disabled = true;
+      client.rpc('admin_set_member_name', { p_user_id: f.getAttribute('data-name-form'), p_name: name }).then(function (res) {
+        sb.disabled = false;
+        if (res.error) { window.alert('이름을 바꾸지 못했어요: ' + res.error.message); return; }
+        editingName = null;
+        load();
+      });
+    });
+
     card.addEventListener('click', function (e) {
       var tab = e.target.closest('.admin-tab');
       if (tab) { filter = tab.dataset.filter; draw(); return; }
+      var t;
+      if ((t = e.target.closest('[data-name-edit]'))) {
+        editingName = editingName === t.getAttribute('data-name-edit') ? null : t.getAttribute('data-name-edit');
+        draw();
+        var inp = card.querySelector('[data-name-form] input');
+        if (inp) inp.focus();
+        return;
+      }
+      if (e.target.closest('[data-name-cancel]')) { editingName = null; draw(); return; }
+      if ((t = e.target.closest('[data-admin-toggle]'))) {
+        var who = members.filter(function (x) { return x.id === t.getAttribute('data-admin-toggle'); })[0];
+        if (!who) return;
+        var on = !adminIds[who.id];
+        var label = who.name || who.email;
+        if (!window.confirm(on ? label + ' 님을 관리자로 지정할까요? 회원 승인, 주문, 교육 영상, 자료실 등 모든 관리자 메뉴를 쓸 수 있게 돼요.' : label + ' 님을 관리자에서 뺄까요?')) return;
+        t.disabled = true;
+        client.rpc('admin_set_site_admin', { p_user_id: who.id, p_on: on }).then(function (res) {
+          if (res.error) { t.disabled = false; window.alert('바꾸지 못했어요: ' + res.error.message); return; }
+          load();
+        });
+        return;
+      }
       var btn = e.target.closest('.admin-btn');
-      if (!btn) return;
+      if (!btn || !btn.dataset.status) return;
       var status = btn.dataset.status;
       var m = members.filter(function (x) { return x.id === btn.dataset.id; })[0];
       if (!m) return;
@@ -3064,17 +3145,16 @@ window.Pages = (function () {
 
     products: renderProductsList,
 
-    recommendSleep: function (container, queryString) {
-      window.AccessControl.checkEducationAccess(container, function (c) {
-        renderCareDetail(c, queryString, 'sleep');
-      });
-    },
+    // 버튼 페이지(#/recommend/...)는 비회원도 맛보기로 볼 수 있게 열어 두었다(2026-12-01).
+    // 혈자리를 넣으면 비회원에게는 첫 번째 혈자리만 보이고 나머지는 회원가입 안내로 가린다
+    // (renderCareDetail 안의 isApproved 참고).
+    recommendSleep: function (container, queryString) { renderCareDetail(container, queryString, 'sleep'); },
 
-    recommendCalm: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'calm'); }); },
-    recommendDigest: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'digest'); }); },
-    recommendFatigue: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'fatigue'); }); },
-    recommendShoulder: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'shoulder'); }); },
-    recommendWomen: function (c0, q) { window.AccessControl.checkEducationAccess(c0, function (c) { renderCareDetail(c, q, 'women'); }); },
+    recommendCalm: function (c, q) { renderCareDetail(c, q, 'calm'); },
+    recommendDigest: function (c, q) { renderCareDetail(c, q, 'digest'); },
+    recommendFatigue: function (c, q) { renderCareDetail(c, q, 'fatigue'); },
+    recommendShoulder: function (c, q) { renderCareDetail(c, q, 'shoulder'); },
+    recommendWomen: function (c, q) { renderCareDetail(c, q, 'women'); },
 
     search: renderSearchResults,
 

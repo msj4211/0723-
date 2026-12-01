@@ -170,16 +170,41 @@
     });
   }
 
+  // 비회원이 잠긴 페이지에 들어오면 로그인 창만 보여 주지 않고, 회원이 되면 볼 수 있는
+  // 것들을 먼저 소개한 뒤 가입·로그인 버튼을 보여 준다(2026-12-01 맛보기 작업).
   function renderLoginRequired(container) {
     stashRedirect(window.location.hash || '#/');
     renderMessageState(container, 'access-state--login', 'accessLoginTitle', ['accessLoginDesc'], [
       {
+        label: window.t('accessSignupBtn'),
+        onClick: function () {
+          if (window.Auth) window.Auth.openModal('signup');
+        }
+      },
+      {
         label: window.t('accessLoginBtn'),
+        secondary: true,
         onClick: function () {
           if (window.Auth) window.Auth.openModal();
         }
       }
     ]);
+    var box = container.querySelector('.access-state');
+    var actions = container.querySelector('.access-state-actions');
+    if (box && actions) {
+      var list = document.createElement('ul');
+      list.className = 'access-benefits';
+      ['accessBenefit1', 'accessBenefit2', 'accessBenefit3', 'accessBenefit4', 'accessBenefit5'].forEach(function (key) {
+        var li = document.createElement('li');
+        li.textContent = window.t(key);
+        list.appendChild(li);
+      });
+      box.insertBefore(list, actions);
+      var note = document.createElement('p');
+      note.className = 'access-benefits-note';
+      note.textContent = window.t('accessBenefitNote');
+      box.insertBefore(note, actions);
+    }
   }
 
   function renderPending(container) {

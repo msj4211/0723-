@@ -33,7 +33,26 @@ window.AdminActivity = (function () {
       '<div class="section-title"><h2>방문 기록</h2></div>' +
       '<div class="admin-card act-stats"><p class="admin-loading">불러오는 중…</p></div>' +
       '<h3 class="act-section">회원 방문 기록</h3>' +
-      '<div class="admin-card act-card"><p class="admin-loading">불러오는 중…</p></div>';
+      '<div class="admin-card act-card"><p class="admin-loading">불러오는 중…</p></div>' +
+      '<details class="act-sms"><summary class="act-section">알림 문자 기록</summary><div class="admin-card act-sms-box"><p class="admin-loading">불러오는 중…</p></div></details>';
+    var smsBox = container.querySelector('.act-sms-box');
+    var SMS_EVENT = { signup: '새 회원 가입', team_application: '팀 신청', seminar_application: '세미나 신청', order: '전용몰 주문', approved: '승인 안내' };
+    container.querySelector('.act-sms').addEventListener('toggle', function once(e) {
+      if (!e.target.open) return;
+      e.target.removeEventListener('toggle', once);
+      client.rpc('admin_list_sms_log').then(function (r) {
+        if (r.error) { smsBox.innerHTML = '<p class="admin-empty">불러오지 못했어요: ' + esc(r.error.message) + '</p>'; return; }
+        var rows = r.data || [];
+        if (!rows.length) { smsBox.innerHTML = '<p class="admin-empty">아직 보낸 문자가 없어요</p>'; return; }
+        smsBox.innerHTML = '<ul class="act-log">' + rows.map(function (x) {
+          var ok = x.status === 'queued' && (x.http_status === null || (x.http_status >= 200 && x.http_status < 300));
+          var state = x.status === 'skipped' ? '안 보냄' : (x.status === 'error' ? '오류' : (x.http_status === null ? '보내는 중' : (ok ? '보냄' : '실패 ' + x.http_status)));
+          return '<li><span class="act-time">' + esc(fmt(x.created_at)) + '</span><b>' + esc(SMS_EVENT[x.event] || x.event) + '</b>' +
+            '<span>' + esc(x.to_masked || '') + '</span><span class="act-sms-state' + (ok ? '' : ' bad') + '">' + esc(state) + '</span>' +
+            ((x.detail || (!ok && x.http_body)) ? '<small>' + esc(x.detail || x.http_body) + '</small>' : '') + '</li>';
+        }).join('') + '</ul>';
+      });
+    });
     var statsBox = container.querySelector('.act-stats');
     var statDays = 7;
 

@@ -283,8 +283,9 @@
     applyMode();
   }
 
-  function openModal() {
-    setMode('login');
+  // mode에 'signup'을 넘기면 회원가입 화면으로 연다(맛보기·회원 안내 화면의 가입 버튼용).
+  function openModal(mode) {
+    setMode(mode === 'signup' ? 'signup' : 'login');
     form.reset();
     passwordInput.type = 'password';
     togglePasswordBtn.setAttribute('aria-pressed', 'false');
