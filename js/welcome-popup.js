@@ -3,6 +3,7 @@
 // - 같은 탭에서는 한 번만 뜨고(sessionStorage), '오늘 하루 보지 않기'를 누르면
 //   그날 밤 12시까지 다시 뜨지 않는다(localStorage).
 // - 문구는 js/translations.js 의 welcomePopup* / accessBenefit* 키를 쓴다.
+// - 사이트 콘텐츠는 730스킨이어테라피 팀(유료 가맹) 멤버 전용이라는 것을 함께 알린다.
 (function () {
   var HIDE_UNTIL_KEY = 'welcomePopupHideUntil';
   var SHOWN_KEY = 'welcomePopupShown';
@@ -92,23 +93,34 @@
     box.appendChild(el('p', 'welcome-popup-note', t('accessBenefitNote')));
 
     var actions = el('div', 'welcome-popup-actions');
+    // 사이트 콘텐츠는 팀(유료 가맹) 멤버 전용이라, 처음 온 사람에게는 팀 안내·신청(#/apply)을
+    // 먼저 보여 주고, 이미 팀 멤버인 사람은 회원가입으로 가게 한다.
     var signup = el('button', 'welcome-popup-signup', t('welcomePopupSignup'));
     signup.type = 'button';
     signup.addEventListener('click', function () {
       close();
+      window.location.hash = '#/apply';
+    });
+    var memberSignup = el('button', 'welcome-popup-later', t('welcomePopupMemberSignup'));
+    memberSignup.type = 'button';
+    memberSignup.addEventListener('click', function () {
+      close();
       if (window.Auth) window.Auth.openModal('signup');
     });
-    var later = el('button', 'welcome-popup-later', t('welcomePopupLater'));
-    later.type = 'button';
-    later.addEventListener('click', close);
     actions.appendChild(signup);
-    actions.appendChild(later);
+    actions.appendChild(memberSignup);
     box.appendChild(actions);
 
+    var footer = el('div', 'welcome-popup-footer');
+    var later = el('button', 'welcome-popup-today', t('welcomePopupLater'));
+    later.type = 'button';
+    later.addEventListener('click', close);
     var today = el('button', 'welcome-popup-today', t('welcomePopupHideToday'));
     today.type = 'button';
     today.addEventListener('click', hideForToday);
-    box.appendChild(today);
+    footer.appendChild(later);
+    footer.appendChild(today);
+    box.appendChild(footer);
 
     overlay.appendChild(box);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
