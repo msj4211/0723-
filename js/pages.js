@@ -147,7 +147,7 @@ window.Pages = (function () {
         <div class="home-footer-bottom">
           <ul class="home-footer-legal">
             <li data-i18n="terms">이용약관</li>
-            <li data-i18n="privacy">개인정보 처리방침</li>
+            <li><a href="#/privacy" data-i18n="privacy">개인정보 처리방침</a></li>
           </ul>
           <p class="home-footer-copyright">© 2026 730 SKIN EAR THERAPY All rights reserved</p>
         </div>
@@ -482,6 +482,98 @@ window.Pages = (function () {
       return ia - ib;
     });
     return matched;
+  }
+
+  // ===== 이어포인트 맛보기(비회원·승인 대기) =====
+  // ear_points 테이블은 승인 회원만 읽을 수 있어서, 맛보기 카드 2개는 여기 직접 적어 둔다
+  // (이름·설명은 supabase/migrations의 처음 등록 문구와 같다). 공개 카드를 바꾸려면
+  // EAR_POINT_PREVIEW_OPEN을, 모자이크로 보일 카드 그림은 EAR_POINT_PREVIEW_BLURRED를 고치면 된다.
+  var EAR_POINT_PREVIEW_OPEN = [
+    { name: '숙면', name_en: 'Deep Sleep', desc: '깊고 편안한 수면을 돕는 이어포인트입니다', desc_en: 'An ear point that supports deep, restful sleep', image: 'images/충분한수면.PNG' },
+    { name: '생리통', name_en: 'Menstrual Pain', desc: '생리 기간의 아랫배 통증과 불편감 완화를 돕는 이어포인트입니다', desc_en: 'An ear point that helps ease lower abdominal pain and discomfort during periods', image: 'images/ear-points/menstrual-pain.jpg' }
+  ];
+  var EAR_POINT_PREVIEW_BLURRED = [
+    'images/ear-points/bloating.jpg', 'images/ear-points/anxiety.jpg', 'images/ear-points/abdominal-pain.jpg',
+    'images/ear-points/holiday-syndrome.jpg', 'images/ear-points/low-back-pain.jpg', 'images/ear-points/acne.jpg',
+    'images/ear-points/edema.jpg', 'images/ear-points/fibromyalgia.jpg', 'images/ear-points/allergy.jpg',
+    'images/ear-points/reflux-esophagitis.jpg'
+  ];
+
+  function renderEarPointPreview(container, reason) {
+    var t = window.t;
+    var en = window.currentLanguage === 'en';
+    var pending = reason === 'pending';
+
+    var openCards = EAR_POINT_PREVIEW_OPEN.map(function (p, i) {
+      var name = en ? p.name_en : p.name;
+      var desc = en ? p.desc_en : p.desc;
+      return '<div class="point-card point-card--preview">' +
+        '<button type="button" class="point-card-link ep-zoom" data-index="' + i + '" aria-label="' + escapeHtml(name) + '">' +
+          '<div class="point-media"><img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(name) + '">' +
+          '<span class="ep-badge">' + escapeHtml(t('epPreviewBadge')) + '</span></div>' +
+          '<p class="point-name">' + escapeHtml(name) + '</p>' +
+          '<p class="point-desc">' + escapeHtml(desc) + '</p>' +
+        '</button>' +
+      '</div>';
+    }).join('');
+
+    var blurredCards = EAR_POINT_PREVIEW_BLURRED.map(function (src) {
+      return '<div class="point-card point-card--locked">' +
+        '<button type="button" class="point-card-link ep-locked" aria-label="' + escapeHtml(t('epLockedAria')) + '">' +
+          '<div class="point-media"><img src="' + escapeHtml(src) + '" alt="" aria-hidden="true">' +
+          '<span class="ep-lock" aria-hidden="true">🔒</span></div>' +
+          '<p class="point-name"><span class="ep-bar ep-bar--name"></span></p>' +
+          '<p class="point-desc"><span class="ep-bar"></span><span class="ep-bar ep-bar--short"></span></p>' +
+        '</button>' +
+      '</div>';
+    }).join('');
+
+    var ctaHtml = pending
+      ? '<p class="ep-cta-text">' + t('epPendingText') + '</p>'
+      : '<p class="ep-cta-text">' + t('epCtaText') + '</p>' +
+        '<div class="ep-cta-actions">' +
+          '<button type="button" class="access-state-btn ep-signup">' + escapeHtml(t('accessSignupBtn')) + '</button>' +
+          '<button type="button" class="access-state-btn access-state-btn--secondary ep-login">' + escapeHtml(t('accessLoginBtn')) + '</button>' +
+        '</div>';
+
+    container.innerHTML =
+      '<section class="page-section ep-preview">' +
+        '<div class="section-title"><h2>' + escapeHtml(t('navEarPoints')) + '</h2>' +
+        '<p class="ep-intro">' + t('epIntro') + '</p></div>' +
+        '<div class="point-grid">' + openCards + blurredCards + '</div>' +
+        '<div class="ep-cta">' + ctaHtml + '</div>' +
+      '</section>' +
+      '<div class="ep-lightbox" hidden><button type="button" class="ep-lightbox-close" aria-label="close">×</button><img alt=""></div>';
+
+    function openSignup() { if (window.Auth) window.Auth.openModal(pending ? undefined : 'signup'); }
+
+    container.querySelectorAll('.ep-locked').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (pending) {
+          var cta = container.querySelector('.ep-cta');
+          if (cta) cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          openSignup();
+        }
+      });
+    });
+    var signupBtn = container.querySelector('.ep-signup');
+    if (signupBtn) signupBtn.addEventListener('click', openSignup);
+    var loginBtn = container.querySelector('.ep-login');
+    if (loginBtn) loginBtn.addEventListener('click', function () { if (window.Auth) window.Auth.openModal(); });
+
+    // 공개 카드는 눌러서 그림을 크게 볼 수 있다.
+    var box = container.querySelector('.ep-lightbox');
+    var boxImg = box.querySelector('img');
+    container.querySelectorAll('.ep-zoom').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = EAR_POINT_PREVIEW_OPEN[Number(b.dataset.index)];
+        boxImg.src = p.image;
+        boxImg.alt = en ? p.name_en : p.name;
+        box.hidden = false;
+      });
+    });
+    box.addEventListener('click', function () { box.hidden = true; });
   }
 
   function renderEarPointList(container, queryString) {
@@ -3122,10 +3214,11 @@ window.Pages = (function () {
       });
     },
 
+    // 비회원·승인 대기 회원에게는 맛보기(카드 2개 공개 + 나머지 모자이크)를 보여준다.
     earPoint: function (container, queryString) {
       window.AccessControl.checkEducationAccess(container, function (c) {
         renderEarPointList(c, queryString);
-      });
+      }, { renderPreview: renderEarPointPreview });
     },
 
     // "#/ear-point/sleep" 같은 상세페이지. checkEducationAccess()가 로그인
@@ -3216,6 +3309,19 @@ window.Pages = (function () {
       window.AccessControl.checkEducationAccess(container, withMyArea('admin-files', function (c) {
         window.EduFiles.renderAdmin(c);
       }));
+    },
+
+    privacy: function (container) {
+      window.PrivacyPolicy.render(container);
+      // 언어 버튼을 누르면 이 페이지에 있을 때만 다시 그린다
+      if (window.__privacyLangHook && window.i18nOnLanguageChange) {
+        var i = window.i18nOnLanguageChange.indexOf(window.__privacyLangHook);
+        if (i !== -1) window.i18nOnLanguageChange.splice(i, 1);
+      }
+      window.__privacyLangHook = function () {
+        if ((window.location.hash || '').indexOf('#/privacy') === 0 && container.isConnected) window.PrivacyPolicy.render(container);
+      };
+      if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__privacyLangHook);
     },
 
     adminActivity: function (container) {
