@@ -27,6 +27,7 @@
     'admin-certified': window.Pages.adminCertified,
     'videos': window.Pages.videos,
     'admin-videos': window.Pages.adminVideos,
+    'privacy': window.Pages.privacy,
     'files': window.Pages.files,
     'admin-files': window.Pages.adminFiles,
     'admin-activity': window.Pages.adminActivity,
