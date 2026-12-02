@@ -77,88 +77,387 @@ window.ToolResults = (function () {
     return d.age ? L('나이 ' + d.age, 'Age ' + d.age) : '';
   }
 
-  // 저장한 결과 페이지
-  function renderPage(container) {
-    var tab = 'ear-check';
-    try { tab = sessionStorage.getItem('recordsTab') || tab; } catch (e) {}
-    var rows = [], q = '';
+  // ---------- 고객 묶기 ----------
+  function clientKey(name) { return String(name || '').replace(/\s+/g, '').toLowerCase() || '_'; }
+  function clientNames() {
+    if (canSave() !== 'ok') return Promise.resolve([]);
+    return client().from('tool_results').select('client_name').order('created_at', { ascending: false }).then(function (r) {
+      if (r.error) return [];
+      var seen = {}, out = [];
+      (r.data || []).forEach(function (x) {
+        var k = clientKey(x.client_name);
+        if (k !== '_' && !seen[k]) { seen[k] = 1; out.push(String(x.client_name).trim()); }
+      });
+      return out;
+    });
+  }
+  // 날짜 정렬용: 관리일(care_date)이 있으면 그 날짜, 없으면 저장 시각
+  function when(r) { return r.care_date || String(r.created_at || '').slice(0, 10); }
+  function sortKey(r) { return when(r) + '|' + (r.created_at || ''); }
+
+  function parseQuery(qs) {
+    var o = {};
+    String(qs || '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i === -1 ? kv : kv.slice(0, i));
+      o[k] = i === -1 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+    });
+    return o;
+  }
+  function href(o) {
+    var parts = [];
+    Object.keys(o).forEach(function (k) { if (o[k]) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(o[k])); });
+    return '#/records' + (parts.length ? '?' + parts.join('&') : '');
+  }
+
+  // ---------- 비교 문구 (자가 컨디션 체크) ----------
+  var EC = {
+    domains: ['sleep', 'burden', 'recovery', 'tension', 'breathing', 'digestion', 'mind'],
+    ko: { sleep: '수면과 아침 컨디션', burden: '일상 스트레스 부담', recovery: '회복 리듬', tension: '몸의 긴장과 이완',
+      breathing: '호흡과 신체 반응', digestion: '식사와 속의 편안함', mind: '마음의 여유' },
+    en: { sleep: 'Sleep & Morning Condition', burden: 'Daily Stress Load', recovery: 'Recovery Rhythm', tension: 'Body Tension & Release',
+      breathing: 'Breathing & Physical Response', digestion: 'Digestion & Gut Comfort', mind: 'Peace of Mind' },
+    tiersKo: ['전반적으로 편안한 흐름', '가벼운 컨디션 점검', '회복 리듬을 살펴볼 시기', '휴식과 회복을 우선할 시기'],
+    tiersEn: ['Overall, Your Rhythm Feels Steady', 'A Light Check-in on Your Condition', 'Time to Look at Your Recovery Rhythm', 'Time to Prioritize Rest & Recovery'],
+    lifeKo: { rest: '충분히 자거나 쉬기', walk: '산책이나 가벼운 움직임', meals: '규칙적인 식사와 수분 섭취', hobby: '음악·독서·취미 활동',
+      talk: '가족이나 지인과 대화', alone: '혼자 조용히 쉬는 시간', stretch: '스트레칭·호흡·명상', none: '아직 나에게 맞는 방법을 찾지 못함', other: '기타' },
+    lifeEn: { rest: 'Getting enough sleep or rest', walk: 'Taking a walk or light movement', meals: 'Eating regularly and staying hydrated',
+      hobby: 'Music, reading, or a hobby', talk: 'Talking with family or friends', alone: 'Quiet time alone',
+      stretch: 'Stretching, breathing or meditation', none: "Haven't found what works yet", other: 'Other' },
+    cycleKo: { body: '몸의 무거움과 붓기', emotion: '감정과 마음의 변화', discomfort: '머리·아랫배·허리 주변의 불편감',
+      appetiteSkin: '식욕과 피부의 변화', fatigue: '피로와 회복', timing: '생리 주기의 변화' },
+    cycleEn: { body: 'Heaviness & Swelling', emotion: 'Emotional Changes', discomfort: 'Head, Lower Abdomen & Back Discomfort',
+      appetiteSkin: 'Appetite & Skin Changes', fatigue: 'Fatigue & Recovery', timing: 'Changes in Period Timing' }
+  };
+  function dName(k) { return en() ? EC.en[k] : EC.ko[k]; }
+  function pctOf(d, k) {
+    var r = (d.results || []).filter(function (x) { return x.domainKey === k; })[0];
+    return r ? Number(r.pct) || 0 : null;
+  }
+  function joinNames(list) { return list.join(en() ? ', ' : ', '); }
+
+  // 점수는 높을수록 휴식·회복이 더 필요한 쪽이다 (ear-check/index.html calculate 참고)
+  function compareEarCheck(a, b) {
+    var A = a.data || {}, B = b.data || {}, out = [];
+    var ta = Number(A.totalScore) || 0, tb = Number(B.totalScore) || 0, dt = tb - ta;
+    if (dt <= -3) out.push({ k: 'good', t: L('전체 점수가 ' + ta + '점에서 ' + tb + '점으로 ' + (-dt) + '점 낮아졌어요. 지난번보다 몸과 마음이 한결 가벼워진 흐름이에요',
+      'Total score went from ' + ta + ' to ' + tb + ' (' + dt + '). Things feel lighter than last time.') });
+    else if (dt >= 3) out.push({ k: 'bad', t: L('전체 점수가 ' + ta + '점에서 ' + tb + '점으로 ' + dt + '점 올랐어요. 지난번보다 휴식과 회복이 더 필요한 흐름이에요',
+      'Total score went from ' + ta + ' to ' + tb + ' (+' + dt + '). More rest and recovery may be needed than last time.') });
+    else out.push({ k: 'same', t: L('전체 점수는 ' + ta + '점에서 ' + tb + '점으로 비슷하게 유지되고 있어요',
+      'Total score stayed about the same (' + ta + ' → ' + tb + ').') });
+
+    var ia = A.overallTierIdx, ib = B.overallTierIdx, tiers = en() ? EC.tiersEn : EC.tiersKo;
+    if (ia != null && ib != null && ia !== ib) out.push({ k: ib < ia ? 'good' : 'bad',
+      t: L('전체 흐름이 "' + tiers[ia] + '"에서 "' + tiers[ib] + '"(으)로 바뀌었어요', 'Overall level changed from "' + tiers[ia] + '" to "' + tiers[ib] + '".') });
+
+    var better = [], worse = [];
+    EC.domains.forEach(function (k) {
+      var pa = pctOf(A, k), pb = pctOf(B, k);
+      if (pa == null || pb == null) return;
+      var d = Math.round(pb - pa);
+      if (d <= -10) better.push({ k: k, d: d }); else if (d >= 10) worse.push({ k: k, d: d });
+    });
+    better.sort(function (x, y) { return x.d - y.d; }); worse.sort(function (x, y) { return y.d - x.d; });
+    if (better.length) out.push({ k: 'good', t: L('좋아진 영역: ' + joinNames(better.map(function (x) { return dName(x.k) + ' (' + x.d + ')'; })),
+      'Improved: ' + joinNames(better.map(function (x) { return dName(x.k) + ' (' + x.d + ')'; }))) });
+    if (worse.length) out.push({ k: 'bad', t: L('더 살펴볼 영역: ' + joinNames(worse.map(function (x) { return dName(x.k) + ' (+' + x.d + ')'; })),
+      'Needs more attention: ' + joinNames(worse.map(function (x) { return dName(x.k) + ' (+' + x.d + ')'; }))) });
+    if (!better.length && !worse.length) out.push({ k: 'same', t: L('영역별로 10점 이상 크게 달라진 곳은 없어요', 'No area changed by 10 points or more.') });
+
+    var ha = (A.highlightDomains || []).map(dName), hb = (B.highlightDomains || []).map(dName);
+    if (hb.length && ha.join() !== hb.join()) out.push({ k: 'info', t: L('가장 먼저 살펴볼 영역이 ' + (ha.length ? joinNames(ha) : '없음') + ' → ' + joinNames(hb) + '(으)로 바뀌었어요',
+      'Top focus area changed: ' + (ha.length ? joinNames(ha) : 'none') + ' → ' + joinNames(hb) + '.') });
+
+    var la = A.lifestyleSelected || [], lb = B.lifestyleSelected || [], life = en() ? EC.lifeEn : EC.lifeKo;
+    var started = lb.filter(function (x) { return la.indexOf(x) === -1 && x !== 'none' && x !== 'other'; }).map(function (x) { return life[x] || x; });
+    var stopped = la.filter(function (x) { return lb.indexOf(x) === -1 && x !== 'none' && x !== 'other'; }).map(function (x) { return life[x] || x; });
+    if (started.length) out.push({ k: 'good', t: L('새로 챙기기 시작한 생활 관리: ' + joinNames(started), 'Started taking care with: ' + joinNames(started)) });
+    if (stopped.length) out.push({ k: 'info', t: L('이번에는 체크하지 않은 생활 관리: ' + joinNames(stopped), 'Not checked this time: ' + joinNames(stopped)) });
+
+    var ca = A.cycleCheck || {}, cb = B.cycleCheck || {};
+    if (ca.included && cb.included) {
+      var cyc = en() ? EC.cycleEn : EC.cycleKo, up = [], down = [];
+      Object.keys(cyc).forEach(function (k) {
+        var x = (ca.themeScores || {})[k] || 0, y = (cb.themeScores || {})[k] || 0;
+        if (y < x) down.push(cyc[k]); else if (y > x) up.push(cyc[k]);
+      });
+      if (down.length) out.push({ k: 'good', t: L('생리 전후 변화가 줄어든 부분: ' + joinNames(down), 'Period-related changes eased: ' + joinNames(down)) });
+      if (up.length) out.push({ k: 'bad', t: L('생리 전후 변화가 커진 부분: ' + joinNames(up), 'Period-related changes increased: ' + joinNames(up)) });
+    }
+
+    var focus = worse.length ? dName(worse[0].k) : (hb.length ? hb[0] : null);
+    if (focus) out.push({ k: 'next', t: L('다음 관리에서는 "' + focus + '" 영역을 먼저 이야기 나눠 보세요', 'Next session, start the conversation with "' + focus + '".') });
+    return out;
+  }
+
+  // ---------- 비교 문구 (이어 리딩 가이드) ----------
+  function compareEarReading(a, b) {
+    var A = a.data || {}, B = b.data || {}, out = [];
+    var sa = A.sym || [], sb = B.sym || [];
+    var newS = sb.filter(function (x) { return sa.indexOf(x) === -1; }), goneS = sa.filter(function (x) { return sb.indexOf(x) === -1; });
+    var keepS = sb.filter(function (x) { return sa.indexOf(x) !== -1; });
+    if (goneS.length) out.push({ k: 'good', t: L('이번에는 말하지 않은 불편함: ' + joinNames(goneS), 'No longer mentioned: ' + joinNames(goneS)) });
+    if (newS.length) out.push({ k: 'bad', t: L('새로 생긴 불편함: ' + joinNames(newS), 'New concerns: ' + joinNames(newS)) });
+    if (keepS.length) out.push({ k: 'info', t: L('계속 이어지는 불편함: ' + joinNames(keepS), 'Still present: ' + joinNames(keepS)) });
+
+    var pa = A.pts || {}, pb = B.pts || {}, all = {};
+    Object.keys(pa).concat(Object.keys(pb)).forEach(function (k) { all[k] = 1; });
+    var gone = [], neu = [], up = [], down = [];
+    Object.keys(all).forEach(function (k) {
+      var x = pa[k] || 0, y = pb[k] || 0;
+      if (x && !y) gone.push(k); else if (!x && y) neu.push(k + (y === 2 ? ' ◎' : ' ○'));
+      else if (y > x) up.push(k); else if (y < x) down.push(k);
+    });
+    if (gone.length) out.push({ k: 'good', t: L('반응이 사라진 혈자리: ' + joinNames(gone), 'Points that stopped reacting: ' + joinNames(gone)) });
+    if (down.length) out.push({ k: 'good', t: L('반응이 약해진 혈자리: ' + joinNames(down), 'Points reacting less: ' + joinNames(down)) });
+    if (up.length) out.push({ k: 'bad', t: L('반응이 강해진 혈자리: ' + joinNames(up), 'Points reacting more: ' + joinNames(up)) });
+    if (neu.length) out.push({ k: 'bad', t: L('새로 반응한 혈자리: ' + joinNames(neu), 'Newly reacting points: ' + joinNames(neu)) });
+
+    var ta = Object.keys(pa).reduce(function (s, k) { return s + pa[k]; }, 0), tb = Object.keys(pb).reduce(function (s, k) { return s + pb[k]; }, 0);
+    if (ta || tb) {
+      if (tb < ta) out.unshift({ k: 'good', t: L('반응 강도 합계가 ' + ta + '에서 ' + tb + '(으)로 줄었어요. 지난번보다 귀가 한결 편안해진 흐름이에요', 'Total reaction strength went down (' + ta + ' → ' + tb + ').') });
+      else if (tb > ta) out.unshift({ k: 'bad', t: L('반응 강도 합계가 ' + ta + '에서 ' + tb + '(으)로 늘었어요. 지난번보다 몸이 보내는 신호가 많아진 흐름이에요', 'Total reaction strength went up (' + ta + ' → ' + tb + ').') });
+      else out.unshift({ k: 'same', t: L('반응 강도 합계는 ' + ta + '(으)로 같아요', 'Total reaction strength is the same (' + ta + ').') });
+    }
+
+    var pna = (A.pat || []).map(function (x) { return x.name; }), pnb = (B.pat || []).map(function (x) { return x.name; });
+    if (pna[0] && pnb[0] && pna[0] !== pnb[0]) out.push({ k: 'info', t: L('가장 두드러진 흐름이 "' + pna[0] + '"에서 "' + pnb[0] + '"(으)로 바뀌었어요', 'Main pattern changed: "' + pna[0] + '" → "' + pnb[0] + '".') });
+    else if (pnb[0] && pna[0] === pnb[0]) out.push({ k: 'info', t: L('가장 두드러진 흐름은 지난번과 같은 "' + pnb[0] + '"이에요', 'Main pattern is still "' + pnb[0] + '".') });
+
+    var ra = A.rec || [], rb = B.rec || [];
+    var addR = rb.filter(function (x) { return ra.indexOf(x) === -1; }), dropR = ra.filter(function (x) { return rb.indexOf(x) === -1; });
+    if (addR.length) out.push({ k: 'next', t: L('이번에 새로 추천된 혈자리: ' + joinNames(addR), 'Newly recommended: ' + joinNames(addR)) });
+    if (dropR.length) out.push({ k: 'next', t: L('이번에는 빠진 추천 혈자리: ' + joinNames(dropR), 'No longer recommended: ' + joinNames(dropR)) });
+    if (!out.length) out.push({ k: 'same', t: L('두 기록 사이에 달라진 점이 없어요', 'No differences between the two records.') });
+    return out;
+  }
+
+  function changeHtml(items) {
+    var icon = { good: '▼', bad: '▲', same: '＝', info: '•', next: '→' };
+    return '<ul class="cmp-changes">' + items.map(function (x) {
+      return '<li class="is-' + x.k + '"><span class="cmp-ic" aria-hidden="true">' + icon[x.k] + '</span><span>' + esc(x.t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  // 이어 리딩 결과 카드 (비교 화면 좌우)
+  function readingCard(r, label) {
+    var d = r.data || {}, pts = d.pts || {};
+    var ptList = Object.keys(pts).sort(function (x, y) { return pts[y] - pts[x]; });
+    function chips(list, cls) {
+      return list.length ? '<div class="cmp-chips">' + list.map(function (t) { return '<span class="cmp-chip ' + (cls ? cls(t) : '') + '">' + esc(t) + '</span>'; }).join('') + '</div>'
+        : '<p class="cmp-none">' + L('없음', 'None') + '</p>';
+    }
+    return '<div class="cmp-card">' +
+      '<p class="cmp-card-label">' + esc(label) + '</p>' +
+      '<h4>' + esc(r.client_name || L('이름 없음', 'No name')) + ' <span>' + esc(when(r)) + '</span></h4>' +
+      '<h5>' + L('고객 이야기', 'Client concerns') + '</h5>' + chips(d.sym || []) +
+      (d.memo ? '<p class="cmp-memo">“' + esc(d.memo) + '”</p>' : '') +
+      '<h5>' + L('반응 혈자리', 'Reacting points') + ' <small>◎ ' + L('강한 반응', 'strong') + ' ○ ' + L('반응', 'reacted') + '</small></h5>' +
+      chips(ptList.map(function (k) { return (pts[k] === 2 ? '◎ ' : '○ ') + k; }), function (t) { return t.charAt(0) === '◎' ? 'is-strong' : ''; }) +
+      '<h5>' + L('조합 리딩', 'Patterns') + '</h5>' + chips((d.pat || []).map(function (x) { return x.name + ' ' + x.pct + '%'; })) +
+      '<h5>' + L('추천 혈자리', 'Recommended points') + '</h5>' + chips(d.rec || []) +
+      '</div>';
+  }
+
+  // 자가 컨디션 체크 영역별 비교표
+  function ecTable(a, b) {
+    var A = a.data || {}, B = b.data || {};
+    var rows = EC.domains.map(function (k) {
+      var pa = pctOf(A, k), pb = pctOf(B, k);
+      if (pa == null && pb == null) return '';
+      var d = Math.round((pb || 0) - (pa || 0)), cls = d <= -10 ? 'is-good' : d >= 10 ? 'is-bad' : '';
+      return '<tr class="' + cls + '"><th>' + esc(dName(k)) + '</th>' +
+        '<td><div class="cmp-bar"><i style="width:' + (pa || 0) + '%"></i></div><b>' + Math.round(pa || 0) + '</b></td>' +
+        '<td><div class="cmp-bar is-b"><i style="width:' + (pb || 0) + '%"></i></div><b>' + Math.round(pb || 0) + '</b></td>' +
+        '<td class="cmp-d">' + (d > 0 ? '+' + d : d) + '</td></tr>';
+    }).join('');
+    return '<table class="cmp-table"><thead><tr><th>' + L('영역 (100점 환산)', 'Area (out of 100)') + '</th><th>' + esc(when(a)) + '</th><th>' + esc(when(b)) + '</th><th>' + L('변화', 'Change') + '</th></tr></thead>' +
+      '<tbody>' + rows + '<tr class="cmp-total"><th>' + L('전체 점수 (70점)', 'Total (out of 70)') + '</th><td><b>' + (A.totalScore || 0) + '</b></td><td><b>' + (B.totalScore || 0) + '</b></td><td class="cmp-d">' +
+      ((B.totalScore || 0) - (A.totalScore || 0) > 0 ? '+' : '') + ((B.totalScore || 0) - (A.totalScore || 0)) + '</td></tr></tbody></table>' +
+      '<p class="cmp-note">' + L('점수가 낮을수록 편안한 쪽이에요. 의학적 진단이 아니라 관리 방향을 잡기 위한 참고예요', 'Lower scores mean more comfort. This is a care reference, not a medical diagnosis.') + '</p>';
+  }
+
+  // ---------- 페이지 ----------
+  function renderPage(container, queryString) {
+    var qp = parseQuery(queryString);
+    var tab = TOOLS[qp.tool] ? qp.tool : 'ear-check';
+    container.innerHTML = '<p class="admin-loading">' + L('불러오는 중…', 'Loading…') + '</p>';
+    client().from('tool_results').select('id, tool, client_name, care_date, data, created_at, updated_at')
+      .order('created_at', { ascending: false }).then(function (r) {
+        if (r.error) { container.innerHTML = '<p class="admin-empty">' + L('불러오지 못했어요. 새로고침해 주세요.', 'Couldn’t load. Please refresh.') + '</p>'; return; }
+        var rows = r.data || [];
+        if (qp.cmp) renderCompare(container, rows, tab, qp);
+        else if (qp.client) renderClient(container, rows, tab, qp.client);
+        else renderClients(container, rows, tab);
+      });
+  }
+
+  function deleteRow(id, done) {
+    if (!window.confirm(L('이 결과를 삭제할까요? 되돌릴 수 없어요.', 'Delete this result? This can’t be undone.'))) return;
+    client().from('tool_results').delete().eq('id', id).then(function (r) {
+      if (r.error) { window.alert(L('삭제하지 못했어요.', 'Couldn’t delete.')); return; }
+      done();
+    });
+  }
+
+  // 1) 고객 목록
+  function renderClients(container, rows, tab) {
+    var q = '';
     container.innerHTML =
       '<div class="section-title"><h2>' + L('저장한 결과', 'Saved results') + '</h2></div>' +
-      '<p class="rec-help">' + L('내가 저장한 결과만 보여요. 다른 원장님은 볼 수 없어요.', 'Only you can see results you saved.') + '</p>' +
-      '<div class="rec-tabs" role="tablist"></div>' +
-      '<input class="rec-search" type="search" placeholder="' + esc(L('고객 이름으로 찾기', 'Search by client name')) + '">' +
-      '<div class="admin-card rec-list"><p class="admin-loading">' + L('불러오는 중…', 'Loading…') + '</p></div>';
-    var tabs = container.querySelector('.rec-tabs');
-    var list = container.querySelector('.rec-list');
-
-    function drawTabs() {
-      tabs.innerHTML = Object.keys(TOOLS).map(function (k) {
+      '<p class="rec-help">' + L('고객별로 저장한 결과를 모아 보고, 두 번의 결과를 나란히 놓고 비교할 수 있어요. 내가 저장한 결과만 보여요.',
+        'Results are grouped by client so you can compare two visits side by side. Only you can see results you saved.') + '</p>' +
+      '<div class="rec-tabs" role="tablist">' + Object.keys(TOOLS).map(function (k) {
         var c = rows.filter(function (r) { return r.tool === k; }).length;
-        return '<button type="button" role="tab" class="rec-tab' + (k === tab ? ' is-active' : '') + '" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' +
-          esc(L(TOOLS[k].ko, TOOLS[k].en)) + ' <em>' + c + '</em></button>';
-      }).join('');
-    }
-    function drawList() {
-      var shown = rows.filter(function (r) {
-        return r.tool === tab && (!q || (r.client_name || '').toLowerCase().indexOf(q) !== -1);
+        return '<a role="tab" class="rec-tab' + (k === tab ? ' is-active' : '') + '" href="' + href({ tool: k }) + '" aria-selected="' + (k === tab) + '">' +
+          esc(L(TOOLS[k].ko, TOOLS[k].en)) + ' <em>' + c + '</em></a>';
+      }).join('') + '</div>' +
+      '<input class="rec-search" type="search" placeholder="' + esc(L('고객 이름으로 찾기', 'Search by client name')) + '">' +
+      '<div class="admin-card rec-list"></div>';
+    var list = container.querySelector('.rec-list');
+    function draw() {
+      var groups = {}, order = [];
+      rows.filter(function (r) { return r.tool === tab; }).forEach(function (r) {
+        var k = clientKey(r.client_name);
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(r);
       });
-      if (!shown.length) {
-        var go = tab === 'ear-check' ? '#/ear-check' : '#/ear-reading';
+      var keys = order.filter(function (k) { return !q || (k !== '_' && k.indexOf(clientKey(q)) !== -1); });
+      if (!keys.length) {
         list.innerHTML = '<p class="admin-empty">' + (q ? L('찾는 고객이 없어요.', 'No matching client.') :
-          L('아직 저장한 결과가 없어요.', 'No saved results yet.') + '<br><a href="' + go + '">' +
-          esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + L(' 하러 가기', ' — start now') + '</a>') + '</p>';
+          L('아직 저장한 결과가 없어요.', 'No saved results yet.') + '<br><a href="#/' + tab + '">' + esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + L(' 하러 가기', ' — start now') + '</a>') + '</p>';
         return;
       }
-      list.innerHTML = shown.map(function (r) {
-        var s = summary(r);
-        return '<div class="rec-row" data-id="' + esc(r.id) + '">' +
-          '<div class="rec-main">' +
-            '<strong>' + esc(r.client_name || L('이름 없음', 'No name')) + '</strong>' +
-            (r.care_date ? '<span class="rec-date">' + esc(r.care_date) + '</span>' : '') +
+      list.innerHTML = keys.map(function (k) {
+        var g = groups[k].slice().sort(function (a, b) { return sortKey(b) < sortKey(a) ? -1 : 1; });
+        var name = g[0].client_name || L('이름 없음', 'No name');
+        return '<a class="rec-client" href="' + href({ tool: tab, client: k }) + '">' +
+          '<span class="rec-client-main"><strong>' + esc(name) + '</strong>' +
+          '<span class="rec-saved">' + L('최근 ', 'Latest ') + esc(when(g[0])) + (g.length > 1 ? L(' · 처음 ', ' · First ') + esc(when(g[g.length - 1])) : '') + '</span></span>' +
+          '<span class="rec-count">' + g.length + L('회', '×') + ' ›</span></a>';
+      }).join('');
+    }
+    container.querySelector('.rec-search').addEventListener('input', function (e) { q = e.target.value.trim(); draw(); });
+    draw();
+  }
+
+  // 2) 고객 한 명의 기록 (시간 순) — 두 개를 골라 비교
+  function renderClient(container, rows, tab, key) {
+    var list = rows.filter(function (r) { return r.tool === tab && clientKey(r.client_name) === key; })
+      .sort(function (a, b) { return sortKey(b) < sortKey(a) ? -1 : 1; });
+    if (!list.length) { window.location.hash = href({ tool: tab }); return; }
+    var name = list[0].client_name || L('이름 없음', 'No name');
+    var picked = list.length >= 2 ? [list[1].id, list[0].id] : [];
+    container.innerHTML =
+      '<a class="rec-back" href="' + href({ tool: tab }) + '">‹ ' + L('고객 목록', 'All clients') + '</a>' +
+      '<div class="section-title"><h2>' + esc(name) + ' <small>' + esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + '</small></h2></div>' +
+      (list.length >= 2 ? '<p class="rec-help">' + L('비교할 결과 두 개를 고르세요. 처음에는 가장 최근 두 번이 골라져 있어요.', 'Pick two results to compare. The latest two are selected first.') + '</p>' +
+        '<button type="button" class="admin-btn admin-btn--approve rec-cmp-btn">' + L('고른 두 결과 비교하기', 'Compare selected') + '</button>'
+        : '<p class="rec-help">' + L('결과가 두 번 이상 쌓이면 비교할 수 있어요. 다음 관리 때 같은 이름으로 저장해 주세요.', 'Save this client again next visit (same name) to compare.') + '</p>') +
+      '<div class="admin-card rec-list rec-timeline"></div>';
+    var box = container.querySelector('.rec-timeline');
+    function draw() {
+      box.innerHTML = list.map(function (r, i) {
+        var on = picked.indexOf(r.id) !== -1, s = summary(r);
+        return '<div class="rec-row' + (on ? ' is-picked' : '') + '" data-id="' + esc(r.id) + '">' +
+          (list.length >= 2 ? '<label class="rec-pick"><input type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + esc(L('비교에 넣기', 'Select to compare')) + '"></label>' : '') +
+          '<div class="rec-main"><strong>' + esc(when(r)) + '</strong>' + (i === 0 ? '<span class="rec-badge">' + L('최근', 'Latest') + '</span>' : '') +
             (s ? '<span class="rec-sum">' + esc(s) + '</span>' : '') +
-            '<span class="rec-saved">' + L('저장 ', 'Saved ') + fmtSaved(r.updated_at || r.created_at) + '</span>' +
-          '</div>' +
+            '<span class="rec-saved">' + L('저장 ', 'Saved ') + fmtSaved(r.updated_at || r.created_at) + '</span></div>' +
           '<div class="rec-actions">' +
-            '<button type="button" class="admin-btn admin-btn--approve" data-act="open">' + L('열기', 'Open') + '</button>' +
+            '<button type="button" class="admin-btn" data-act="open">' + L('열기', 'Open') + '</button>' +
             '<button type="button" class="admin-btn admin-btn--reject" data-act="delete">' + L('삭제', 'Delete') + '</button>' +
           '</div></div>';
       }).join('');
+      var b = container.querySelector('.rec-cmp-btn');
+      if (b) b.disabled = picked.length !== 2;
     }
-
-    tabs.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tab]');
-      if (!b) return;
-      tab = b.getAttribute('data-tab');
-      try { sessionStorage.setItem('recordsTab', tab); } catch (err) {}
-      drawTabs(); drawList();
+    box.addEventListener('change', function (e) {
+      if (!e.target.matches('input[type=checkbox]')) return;
+      var id = e.target.closest('.rec-row').getAttribute('data-id');
+      if (e.target.checked) { picked.push(id); if (picked.length > 2) picked.shift(); }
+      else picked = picked.filter(function (x) { return x !== id; });
+      draw();
     });
-    container.querySelector('.rec-search').addEventListener('input', function (e) {
-      q = e.target.value.trim().toLowerCase();
-      drawList();
-    });
-    list.addEventListener('click', function (e) {
+    box.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-act]');
       if (!b) return;
       var id = b.closest('.rec-row').getAttribute('data-id');
-      var row = rows.filter(function (r) { return r.id === id; })[0];
-      if (!row) return;
-      if (b.getAttribute('data-act') === 'open') { openSaved(row); return; }
-      if (!window.confirm(L('이 결과를 삭제할까요? 되돌릴 수 없어요.', 'Delete this result? This can’t be undone.'))) return;
-      client().from('tool_results').delete().eq('id', id).then(function (r) {
-        if (r.error) { window.alert(L('삭제하지 못했어요.', 'Couldn’t delete.')); return; }
-        rows = rows.filter(function (x) { return x.id !== id; });
-        drawTabs(); drawList();
+      var row = list.filter(function (r) { return r.id === id; })[0];
+      if (b.getAttribute('data-act') === 'open') openSaved(row);
+      else deleteRow(id, function () {
+        list = list.filter(function (r) { return r.id !== id; });
+        picked = picked.filter(function (x) { return x !== id; });
+        if (!list.length) { window.location.hash = href({ tool: tab }); return; }
+        draw();
       });
     });
-
-    client().from('tool_results').select('id, tool, client_name, care_date, data, created_at, updated_at')
-      .order('created_at', { ascending: false }).then(function (r) {
-        if (r.error) { list.innerHTML = '<p class="admin-empty">' + L('불러오지 못했어요. 새로고침해 주세요.', 'Couldn’t load. Please refresh.') + '</p>'; return; }
-        rows = r.data || [];
-        drawTabs(); drawList();
-      });
-    drawTabs();
+    var cb = container.querySelector('.rec-cmp-btn');
+    if (cb) cb.addEventListener('click', function () {
+      if (picked.length !== 2) return;
+      window.location.hash = href({ tool: tab, client: key, cmp: picked.join(',') });
+    });
+    draw();
   }
 
-  return { save: save, canSave: canSave, openLogin: openLogin, renderPage: renderPage };
+  // 3) 비교 화면 — 왼쪽 과거, 오른쪽 최근
+  function renderCompare(container, rows, tab, qp) {
+    var ids = String(qp.cmp).split(',');
+    var two = rows.filter(function (r) { return ids.indexOf(r.id) !== -1 && r.tool === tab; })
+      .sort(function (a, b) { return sortKey(a) < sortKey(b) ? -1 : 1; });
+    if (two.length !== 2) { window.location.hash = href({ tool: tab, client: qp.client || '' }); return; }
+    var a = two[0], b = two[1];
+    var name = b.client_name || a.client_name || L('이름 없음', 'No name');
+    var changes = tab === 'ear-check' ? compareEarCheck(a, b) : compareEarReading(a, b);
+    container.innerHTML =
+      '<a class="rec-back" href="' + href({ tool: tab, client: qp.client || clientKey(name) }) + '">‹ ' + esc(name) + L(' 기록', ' records') + '</a>' +
+      '<div class="section-title"><h2>' + esc(name) + ' ' + L('비교', 'comparison') + ' <small>' + esc(when(a)) + ' → ' + esc(when(b)) + '</small></h2></div>' +
+      '<div class="admin-card cmp-summary"><h3>' + L('무엇이 달라졌나요', 'What changed') + '</h3>' + changeHtml(changes) + '</div>' +
+      (tab === 'ear-check' ? '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div>' : '') +
+      '<div class="cmp-switch" role="tablist">' +
+        '<button type="button" class="rec-tab is-active" data-side="a">' + L('과거 ', 'Earlier ') + esc(when(a)) + '</button>' +
+        '<button type="button" class="rec-tab" data-side="b">' + L('최근 ', 'Latest ') + esc(when(b)) + '</button></div>' +
+      '<div class="cmp-sides show-a">' +
+        '<section class="cmp-side cmp-side-a"><p class="cmp-side-label">' + L('과거', 'Earlier') + ' · ' + esc(when(a)) + '</p><div class="cmp-slot"></div></section>' +
+        '<section class="cmp-side cmp-side-b"><p class="cmp-side-label is-b">' + L('최근', 'Latest') + ' · ' + esc(when(b)) + '</p><div class="cmp-slot"></div></section>' +
+      '</div>';
+    var sides = container.querySelector('.cmp-sides');
+    container.querySelector('.cmp-switch').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-side]');
+      if (!t) return;
+      sides.className = 'cmp-sides show-' + t.getAttribute('data-side');
+      container.querySelectorAll('.cmp-switch .rec-tab').forEach(function (x) { x.classList.toggle('is-active', x === t); });
+    });
+    var slots = container.querySelectorAll('.cmp-slot');
+    if (tab === 'ear-reading') {
+      slots[0].innerHTML = readingCard(a, L('과거', 'Earlier'));
+      slots[1].innerHTML = readingCard(b, L('최근', 'Latest'));
+      return;
+    }
+    // 자가 컨디션 체크: 결과지 두 장을 그대로 띄운다 (result.html?slot=a|b)
+    try {
+      sessionStorage.setItem('earCheckResult_a', JSON.stringify(a.data || {}));
+      sessionStorage.setItem('earCheckResult_b', JSON.stringify(b.data || {}));
+    } catch (e) {}
+    var frames = [];
+    ['a', 'b'].forEach(function (s, i) {
+      var f = document.createElement('iframe');
+      f.className = 'cmp-frame';
+      f.title = L('결과지 ', 'Result ') + (i ? when(b) : when(a));
+      f.src = '/ear-check/result.html?slot=' + s;
+      slots[i].appendChild(f);
+      frames.push(f);
+    });
+    var onMsg = function (e) {
+      if (!container.isConnected) { window.removeEventListener('message', onMsg); return; }
+      if (e.origin !== window.location.origin || !e.data || e.data.source !== '730skin-check-embed') return;
+      frames.forEach(function (f) { if (f.contentWindow === e.source && e.data.height > 0) f.style.height = e.data.height + 'px'; });
+    };
+    window.addEventListener('message', onMsg);
+  }
+
+  return { save: save, canSave: canSave, openLogin: openLogin, renderPage: renderPage, clientNames: clientNames,
+    _compareEarCheck: compareEarCheck, _compareEarReading: compareEarReading };
 })();

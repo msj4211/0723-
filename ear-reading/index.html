@@ -797,7 +797,11 @@ $("#clearSample").onclick=clearAll; $("#reset").onclick=clearAll;
 let savedId=null;
 const TR=(()=>{try{return window.parent!==window?window.parent.ToolResults:null;}catch(e){return null;}})();
 function setSaveLabel(){const b=$("#saveRes"); if(!b) return; b.hidden=!TR; b.disabled=false; b.textContent=savedId?U("다시 저장","Save again"):U("결과 저장","Save result");}
-function stateData(){return {sym:[...sym],pts:Object.assign({},pts),off:[...off],memo:$("#memo").value,cname:$("#cname").value,cdate:$("#cdate").value,shift};}
+function stateData(){return {sym:[...sym],pts:Object.assign({},pts),off:[...off],memo:$("#memo").value,cname:$("#cname").value,cdate:$("#cdate").value,shift,
+  pat:(last.pat||[]).map(r=>({name:r.p.name,pct:r.pct})), rec:(last.rec||[]).filter(x=>!off.has(x.n)).map(x=>x.n)};}
+/* 저장한 고객 이름을 자동완성으로 보여 준다 (같은 고객을 같은 이름으로 저장해야 비교가 된다) */
+if(TR&&TR.clientNames){ TR.clientNames().then(list=>{ if(!list.length) return; const dl=document.createElement("datalist"); dl.id="erClients";
+  list.forEach(n=>{const o=document.createElement("option");o.value=n;dl.appendChild(o);}); document.body.appendChild(dl); $("#cname").setAttribute("list","erClients"); },()=>{}); }
 function restoreSaved(){
   let raw=null; try{raw=sessionStorage.getItem("earReadingRestore"); sessionStorage.removeItem("earReadingRestore");}catch(e){}
   if(raw){ try{ const r=JSON.parse(raw), d=r.data||{};

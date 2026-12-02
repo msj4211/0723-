@@ -1017,6 +1017,18 @@ setupGenderToggle();
 setupCycleToggle();
 applyTranslations();
 document.getElementById('calc-btn').addEventListener('click', onCalcClick);
+// 원장님이 로그인해 있으면, 저장해 둔 고객 이름을 자동완성으로 보여 준다
+// (같은 고객을 같은 이름으로 저장해야 '저장한 결과'에서 비교할 수 있다)
+try {
+  var TRn = window.parent !== window ? window.parent.ToolResults : null;
+  if (TRn && TRn.clientNames) TRn.clientNames().then(function (list) {
+    if (!list.length) return;
+    var dl = document.createElement('datalist'); dl.id = 'ecClients';
+    list.forEach(function (n) { var o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    document.body.appendChild(dl);
+    document.getElementById('name').setAttribute('list', 'ecClients');
+  }, function () {});
+} catch (e) {}
 notifyParentReady();
 </script><script>
 document.getElementById('calc-btn').addEventListener('click', function() {
