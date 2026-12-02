@@ -6051,3 +6051,13 @@ body.file-viewer-open { overflow: hidden; }
   border-radius: 50%; background: #FFCC00; color: #111111; font-size: 1.1rem; }
 .rec-cmp-btn:hover:not(:disabled) { background: #333333; transform: translateY(-1px); }
 .rec-cmp-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+
+/* 비교 화면 순서·간격 (2026-12-02): 1 나란히 보기 → 2 영역별 변화 → 3 결론 */
+.cmp-wrap { display: flex; flex-direction: column; gap: 2.5rem; }
+.cmp-wrap .admin-card { margin: 0; width: 100%; max-width: none; box-sizing: border-box; }
+.cmp-h { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.9rem; font-size: 1.15rem; font-weight: 800; color: #111111; }
+.cmp-num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #111111; color: #FFCC00; font-size: 0.9rem; }
+.cmp-jump { display: inline-block; margin: 0 0 1.25rem; padding: 0.55rem 1rem; border-radius: 999px; background: #FFFFFF; color: #111111; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.cmp-switch { margin: 0 0 0.75rem; }
+.cmp-side-label { margin: 0 0 0.75rem 0.25rem; font-size: 1rem; }
+#cmp-result { scroll-margin-top: 90px; }
