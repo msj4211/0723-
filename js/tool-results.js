@@ -414,15 +414,29 @@ window.ToolResults = (function () {
     container.innerHTML =
       '<a class="rec-back" href="' + href({ tool: tab, client: qp.client || clientKey(name) }) + '">‹ ' + esc(name) + L(' 기록', ' records') + '</a>' +
       '<div class="section-title"><h2>' + esc(name) + ' ' + L('비교', 'comparison') + ' <small>' + esc(when(a)) + ' → ' + esc(when(b)) + '</small></h2></div>' +
-      '<div class="admin-card cmp-summary"><h3>' + L('무엇이 달라졌나요', 'What changed') + '</h3>' + changeHtml(changes) + '</div>' +
-      (tab === 'ear-check' ? '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div>' : '') +
-      '<div class="cmp-switch" role="tablist">' +
-        '<button type="button" class="rec-tab is-active" data-side="a">' + L('과거 ', 'Earlier ') + esc(when(a)) + '</button>' +
-        '<button type="button" class="rec-tab" data-side="b">' + L('최근 ', 'Latest ') + esc(when(b)) + '</button></div>' +
-      '<div class="cmp-sides show-a">' +
-        '<section class="cmp-side cmp-side-a"><p class="cmp-side-label">' + L('과거', 'Earlier') + ' · ' + esc(when(a)) + '</p><div class="cmp-slot"></div></section>' +
-        '<section class="cmp-side cmp-side-b"><p class="cmp-side-label is-b">' + L('최근', 'Latest') + ' · ' + esc(when(b)) + '</p><div class="cmp-slot"></div></section>' +
+      '<a class="cmp-jump" href="#cmp-result">' + L('결론 바로 보기 ↓', 'Jump to conclusion ↓') + '</a>' +
+      '<div class="cmp-wrap">' +
+        '<section class="cmp-block">' +
+          '<h3 class="cmp-h"><span class="cmp-num">1</span>' + L('두 결과 나란히 보기', 'Side by side') + '</h3>' +
+          '<div class="cmp-switch" role="tablist">' +
+            '<button type="button" class="rec-tab is-active" data-side="a">' + L('과거 ', 'Earlier ') + esc(when(a)) + '</button>' +
+            '<button type="button" class="rec-tab" data-side="b">' + L('최근 ', 'Latest ') + esc(when(b)) + '</button></div>' +
+          '<div class="cmp-sides show-a">' +
+            '<section class="cmp-side cmp-side-a"><p class="cmp-side-label">' + L('과거', 'Earlier') + ' · ' + esc(when(a)) + '</p><div class="cmp-slot"></div></section>' +
+            '<section class="cmp-side cmp-side-b"><p class="cmp-side-label is-b">' + L('최근', 'Latest') + ' · ' + esc(when(b)) + '</p><div class="cmp-slot"></div></section>' +
+          '</div>' +
+        '</section>' +
+        (tab === 'ear-check' ? '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">2</span>' + L('영역별로 이렇게 달라졌어요', 'How each area changed') + '</h3>' +
+          '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div></section>' : '') +
+        '<section class="cmp-block" id="cmp-result"><h3 class="cmp-h"><span class="cmp-num">' + (tab === 'ear-check' ? 3 : 2) + '</span>' + L('그래서 결론은', 'So, in conclusion') + '</h3>' +
+          '<div class="admin-card cmp-summary">' + changeHtml(changes) + '</div></section>' +
       '</div>';
+    var jump = container.querySelector('.cmp-jump');
+    jump.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = container.querySelector('#cmp-result');
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     var sides = container.querySelector('.cmp-sides');
     container.querySelector('.cmp-switch').addEventListener('click', function (e) {
       var t = e.target.closest('[data-side]');
