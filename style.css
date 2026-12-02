@@ -6039,3 +6039,7 @@ body.file-viewer-open { overflow: hidden; }
   .cmp-sides { grid-template-columns: 1fr; }
   .cmp-sides.show-a .cmp-side-b, .cmp-sides.show-b .cmp-side-a { display: none; }
 }
+
+/* 노란 배경 위 버튼이 글자처럼 보이지 않게 (2026-12-02) */
+.rec-cmp-btn, .notice-new { background: #111111; border-color: #111111; color: #FFCC00; padding: 0.7rem 1.3rem; border-radius: 999px; font-weight: 700; }
+.rec-cmp-btn:hover:not(:disabled), .notice-new:hover { background: #333333; border-color: #333333; }
