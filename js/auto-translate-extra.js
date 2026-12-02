@@ -90,6 +90,8 @@ window.AUTO_TRANSLATE_EXTRA = {
     '아직 볼 수 있는 교육 영상이 없어요': 'There are no training videos for you yet',
     '교육에 참여하신 영상은 원장님이 열어 드리면 여기에 나타납니다': 'Videos from sessions you joined appear here once the director opens them for you',
     '▶ 영상 보기': '▶ Watch',
+    '▶ 이어서 보기': '▶ Resume',
+    '처음부터 보기': 'Start over',
     '전체 화면': 'Full screen',
     '영상을 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요': 'Could not load videos. Please come back in a moment',
     '영상을 열지 못했어요. 볼 수 있는 기간이 끝났거나 권한이 바뀌었을 수 있어요': 'Could not open the video. Your viewing period may have ended or your access may have changed',
@@ -406,6 +408,8 @@ window.AUTO_TRANSLATE_EXTRA = {
     [/^(.+) · 730스킨이어테라피 · ([\d.]+)$/, '$1 · 730 Skin Ear Therapy · $2'],
     // 방문 기록
     [/^실패 (\d+)$/, 'Failed $1'],
+    [/^지난번 ([\d:]+)까지 봤어요$/, 'You watched up to $1 last time'],
+    [/^([\d:]+)부터 이어서 재생해요$/, 'Resuming from $1'],
     [/^(\d+)분 전$/, '$1 min ago'],
     [/^(\d+)시간 전$/, '$1 h ago'],
     [/^(\d+)일 전$/, '$1 d ago'],
