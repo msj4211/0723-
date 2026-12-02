@@ -5844,6 +5844,108 @@ body.file-viewer-open { overflow: hidden; }
 .vid-resume-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 0.5rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: #FAF7F1; font-size: 0.85rem; }
 .vid-resume-bar button { border: 1px solid #DDD6C8; border-radius: 999px; background: #FFFFFF; padding: 0.3rem 0.8rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
 
+/* ===== 로그인·회원가입 창을 흰 바탕 + 진한 글씨로 (2026-12-02) =====
+   예전에는 반투명 유리 카드 + 흰 글씨라 뒷배경이 밝으면 글씨가 흐리게 보였다.
+   사이트 메인 분위기(흰 바탕 + 노란 포인트)에 맞춰 위쪽 규칙들을 여기서 덮어쓴다. */
+.auth-modal-backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.auth-modal-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E1DC;
+  color: #171717;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.auth-modal-close {
+  color: #66615D;
+}
+
+.auth-modal-close:hover {
+  background: #F5F2EE;
+}
+
+.auth-modal-icon,
+.auth-modal-title {
+  color: #171717;
+}
+
+.auth-modal-desc,
+.auth-field label,
+.auth-checkbox-field,
+.auth-switch-mode,
+.auth-switch-link,
+.auth-resend-btn,
+.auth-forgot-link {
+  color: #292929;
+  text-shadow: none;
+}
+
+.auth-modal-desc {
+  font-weight: 500;
+  color: #4A4540;
+}
+
+.auth-field-hint {
+  color: #66615D;
+}
+
+.auth-field input,
+.auth-field select {
+  border-color: #DDD6C8;
+  background: #FFFFFF;
+}
+
+.auth-checkbox-field input[type="checkbox"] {
+  border-color: #8A847E;
+}
+
+.auth-checkbox-field input[type="checkbox"]:checked {
+  background: #171717;
+  border-color: #171717;
+}
+
+.auth-checkbox-field input[type="checkbox"]:checked::after {
+  border-color: #FFFFFF;
+}
+
+.auth-checkbox-field input[type="checkbox"]:focus-visible {
+  outline-color: #171717;
+}
+
+.auth-submit-btn {
+  border: none;
+  background: #FFCC00;
+  color: #111111;
+  box-shadow: none;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: #171717;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.auth-switch-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-switch-link:hover,
+.auth-switch-link:focus-visible,
+.auth-resend-btn:hover:not(:disabled),
+.auth-resend-btn:focus-visible:not(:disabled) {
+  color: #000000;
+  text-shadow: none;
+}
+
+.auth-error,
+.auth-field-error {
+  background: #FFF4EF;
+  color: #B03A1E;
+}
+
 /* 회원 공지 팝업 · 관리자 공지 (2026-12-02) */
 .member-notice-body { margin: 0.9rem 0 0; white-space: pre-line; text-align: left; color: #292929; font-size: 0.95rem; line-height: 1.65; word-break: keep-all; }
 .member-notice-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
