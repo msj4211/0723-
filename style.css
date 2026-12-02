@@ -5945,3 +5945,23 @@ body.file-viewer-open { overflow: hidden; }
   background: #FFF4EF;
   color: #B03A1E;
 }
+
+/* 회원 공지 팝업 · 관리자 공지 (2026-12-02) */
+.member-notice-body { margin: 0.9rem 0 0; white-space: pre-line; text-align: left; color: #292929; font-size: 0.95rem; line-height: 1.65; word-break: keep-all; }
+.member-notice-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.member-notice-preview-tag { font-size: 0.8rem; color: #8A847E; }
+.notice-help { color: #6B6258; font-size: 0.9rem; margin: 0 0 0.75rem; word-break: keep-all; }
+.notice-new { margin-bottom: 0.75rem; }
+.notice-form { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
+.notice-form label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; color: #4A443F; }
+.notice-form input[type="url"], .notice-form input[name="title"], .notice-form input[name="link_label"], .notice-form textarea { font: inherit; font-weight: 400; padding: 0.6rem 0.7rem; border: 1px solid #DDD6CE; border-radius: 10px; }
+.notice-form .notice-check { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+.notice-form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+.notice-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid #EFEAE4; flex-wrap: wrap; }
+.notice-row:last-child { border-bottom: none; }
+.notice-row-main { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+.notice-row-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.notice-badge { font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; }
+.notice-badge.on { background: #E3F4E5; color: #2E7D3A; }
+.notice-badge.off { background: #EFEAE4; color: #8A847E; }
+.notice-date { font-size: 0.8rem; color: #8A847E; }

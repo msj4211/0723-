@@ -3085,6 +3085,7 @@ window.Pages = (function () {
         itemHtml('admin-certified', '인증점 관리') +
         itemHtml('admin-videos', '교육 영상 관리') +
         itemHtml('admin-files', '자료실 관리') +
+        itemHtml('admin-notices', '공지 팝업') +
         itemHtml('admin-activity', '방문 기록');
       var client = window.supabaseClient;
       client.rpc('admin_list_members').then(function (r) {
@@ -3323,6 +3324,12 @@ window.Pages = (function () {
         if ((window.location.hash || '').indexOf('#/privacy') === 0 && container.isConnected) window.PrivacyPolicy.render(container);
       };
       if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__privacyLangHook);
+    },
+
+    adminNotices: function (container) {
+      window.AccessControl.checkEducationAccess(container, withMyArea('admin-notices', function (c) {
+        window.AdminNotices.render(c);
+      }));
     },
 
     adminActivity: function (container) {
