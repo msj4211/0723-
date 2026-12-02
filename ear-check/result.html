@@ -118,6 +118,7 @@
   .save-msg { margin: 8px 0 0; text-align: center; font-size: 12px; color: #6B6559; min-height: 1em; }
   .save-msg a { color: #7A5C3E; }
   @media print { .action-row, .save-msg { display: none !important; } }
+  .is-compare .action-row, .is-compare .save-msg { display: none !important; }
 
   .empty-state { text-align: center; color: #8A8378; font-size: 14px; margin-top: 60px; }
   .empty-state a { color: #7A5C3E; }
@@ -1034,7 +1035,11 @@ function renderResult() {
   var contentEl = document.getElementById('content');
   contentEl.innerHTML = '';
 
-  var raw = sessionStorage.getItem('earCheckResult');
+  // 비교 화면(저장한 결과 > 비교)에서는 ?slot=a / ?slot=b 로 두 결과지를 나란히 띄운다
+  var slot = '';
+  try { slot = (new URLSearchParams(location.search).get('slot') || '').replace(/[^ab]/g, ''); } catch (e) {}
+  var raw = sessionStorage.getItem(slot ? 'earCheckResult_' + slot : 'earCheckResult');
+  if (slot) document.documentElement.classList.add('is-compare');
   if (!raw) {
     var empty = document.createElement('div');
     empty.className = 'empty-state';
