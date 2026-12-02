@@ -963,6 +963,7 @@ function calculate() {
     lifestyleOtherText: lifestyleOtherText
   };
   sessionStorage.setItem('earCheckResult', JSON.stringify(payload));
+  try { sessionStorage.removeItem('earCheckSavedId'); } catch (e) {}
   storeLang(currentLang);
   location.href = 'result.html' + (location.search || '');
 }

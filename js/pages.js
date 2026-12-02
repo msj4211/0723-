@@ -158,7 +158,7 @@ window.Pages = (function () {
   // iframe으로 띄우는 도구 페이지(자가 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261130a';
+  var TOOL_PAGE_VERSION = '20261202a';
 
   function renderEarCheckEmbed(container) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
@@ -168,6 +168,15 @@ window.Pages = (function () {
     // 더 이상 쓰지 않는다.
     var EAR_CHECK_ORIGIN = window.location.origin;
     var EAR_CHECK_SRC = '/ear-check/?v=' + TOOL_PAGE_VERSION;
+    // '저장한 결과'에서 연 경우: 결과지(result.html)를 바로 띄운다 (tool-results.js 참고)
+    try {
+      var openSaved = sessionStorage.getItem('earCheckOpenSaved');
+      if (openSaved) {
+        sessionStorage.removeItem('earCheckOpenSaved');
+        sessionStorage.setItem('earCheckSavedId', openSaved);
+        EAR_CHECK_SRC = '/ear-check/result.html?v=' + TOOL_PAGE_VERSION;
+      }
+    } catch (e) {}
 
     container.innerHTML = `
       <div class="iframe-page">
@@ -3058,7 +3067,8 @@ window.Pages = (function () {
       ['mypage', window.t('myNavInfo')],
       ['favorites', window.t('myNavFavorites')],
       ['videos', '교육 영상'],
-      ['files', '자료실']
+      ['files', '자료실'],
+      ['records', '저장한 결과']
     ];
     function itemHtml(route, label, extra) {
       return '<a class="my-area-link' + (route === active ? ' is-active' : '') + '" href="#/' + route + '"' +
@@ -3324,6 +3334,12 @@ window.Pages = (function () {
         if ((window.location.hash || '').indexOf('#/privacy') === 0 && container.isConnected) window.PrivacyPolicy.render(container);
       };
       if (window.i18nOnLanguageChange) window.i18nOnLanguageChange.push(window.__privacyLangHook);
+    },
+
+    records: function (container) {
+      window.AccessControl.checkEducationAccess(container, withMyArea('records', function (c) {
+        window.ToolResults.renderPage(c);
+      }));
     },
 
     adminNotices: function (container) {

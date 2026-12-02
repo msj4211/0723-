@@ -5965,3 +5965,19 @@ body.file-viewer-open { overflow: hidden; }
 .notice-badge.on { background: #E3F4E5; color: #2E7D3A; }
 .notice-badge.off { background: #EFEAE4; color: #8A847E; }
 .notice-date { font-size: 0.8rem; color: #8A847E; }
+
+/* 저장한 결과 (2026-12-02) */
+.rec-help { color: #6B6258; font-size: 0.9rem; margin: 0 0 0.75rem; word-break: keep-all; }
+.rec-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.rec-tab { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.5rem 0.95rem; border-radius: 999px; border: 1px solid #DDD6CE; background: #FFFFFF; color: #4A443F; cursor: pointer; }
+.rec-tab em { font-style: normal; color: #8A847E; margin-left: 0.15rem; }
+.rec-tab.is-active { background: #111111; border-color: #111111; color: #FFFFFF; }
+.rec-tab.is-active em { color: #FFCC00; }
+.rec-search { width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid #DDD6CE; border-radius: 12px; margin-bottom: 0.75rem; background: #FFFFFF; }
+.rec-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid #EFEAE4; flex-wrap: wrap; }
+.rec-row:last-child { border-bottom: none; }
+.rec-main { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+.rec-date, .rec-sum { font-size: 0.85rem; color: #4A443F; }
+.rec-saved { font-size: 0.78rem; color: #8A847E; width: 100%; }
+.rec-actions { display: flex; gap: 0.35rem; }
+.admin-empty a { color: #7A5C3E; }

@@ -39,12 +39,13 @@ window.PrivacyPolicy = (function () {
     '<tr><td>팀 신청</td><td>이름, 연락처, 구분, 샵 상호명, 활동 지역, 인스타그램, 경험, 작성 내용</td><td>신청일로부터 1년 (요청하면 바로 삭제)</td></tr>' +
     '<tr><td>파트너 전용몰 주문</td><td>받는 분 이름, 연락처, 주소, 입금자명, 요청 사항, 주문 내역</td><td>5년 (전자상거래 관련 법령에 따른 계약·결제·공급 기록)</td></tr>' +
     '<tr><td>고객 다이어리 (원장님 계정)</td><td>원장님이 입력한 고객 이름(또는 별칭), 메모, 다이어리 기록</td><td>원장님이 지우거나 탈퇴할 때까지</td></tr>' +
+    '<tr><td>도구 결과 저장 (원장님 계정)</td><td>원장님이 자가 컨디션 체크·이어 리딩 가이드에서 저장한 고객 이름, 날짜, 체크 내용과 결과, 메모</td><td>원장님이 지우거나 탈퇴할 때까지</td></tr>' +
     '<tr><td>교육 이용 기록</td><td>교육 영상 시청 위치, 자료 열람·내려받기 일시</td><td>해당 영상·자료를 지우거나 회원 탈퇴 시까지</td></tr>' +
     '<tr><td>회원 방문 기록</td><td>로그인한 회원이 본 페이지와 일시</td><td>1년</td></tr>' +
     '<tr><td>사이트 방문 통계</td><td>브라우저마다 만드는 무작위 번호, 본 페이지와 일시 (이름·이메일 없음)</td><td>400일</td></tr>' +
     '<tr><td>자동 수집</td><td>접속 기기·브라우저 정보, 접속 기록, 쿠키 (구글 애널리틱스)</td><td>구글 애널리틱스 보관 설정 기간</td></tr>' +
     '</tbody></table>' +
-    '<p class="pp-note">PMS 다이어리, 트러블 다이어리, 자가 컨디션 체크, 관리 동의서에 적은 내용은 이용자의 기기(브라우저)에만 저장되고 운영자 서버로 보내지 않습니다. 단, 원장님이 로그인해 고객 기록으로 저장한 다이어리는 위 "고객 다이어리" 항목에 따릅니다.</p>' +
+    '<p class="pp-note">PMS 다이어리, 트러블 다이어리, 자가 컨디션 체크, 관리 동의서에 적은 내용은 이용자의 기기(브라우저)에만 저장되고 운영자 서버로 보내지 않습니다. 단, 원장님이 로그인해 고객 기록으로 저장한 다이어리는 위 "고객 다이어리" 항목에, 저장한 자가 컨디션 체크 결과는 위 "도구 결과 저장" 항목에 따릅니다.</p>' +
 
     '<h3>3. 개인정보의 파기</h3>' +
     '<p>보유 기간이 지나거나 처리 목적을 이루면 지체 없이 파기합니다. 전자 파일은 다시 살릴 수 없는 방법으로 지우고, 종이 문서는 분쇄하거나 태웁니다. 법령에 따라 보관해야 하는 정보는 다른 정보와 분리해 그 기간 동안만 보관합니다.</p>' +
@@ -120,12 +121,13 @@ window.PrivacyPolicy = (function () {
     '<tr><td>Team application</td><td>Name, phone, type, shop name, area, Instagram, experience, your answers</td><td>1 year from application (deleted right away on request)</td></tr>' +
     '<tr><td>Partner shop order</td><td>Recipient name, phone, address, depositor name, requests, order details</td><td>5 years (contract, payment and delivery records under e-commerce law)</td></tr>' +
     '<tr><td>Client diary (shop owner account)</td><td>Client names (or nicknames), notes and diary entries entered by the shop owner</td><td>Until the shop owner deletes them or closes the account</td></tr>' +
+    '<tr><td>Saved tool results (shop owner account)</td><td>Client name, date, answers, results and notes that a shop owner saves from the Self Condition Check or Ear Reading Guide</td><td>Until the shop owner deletes them or closes the account</td></tr>' +
     '<tr><td>Training activity</td><td>Video watch position, file open and download times</td><td>Until the video or file is deleted or you close your account</td></tr>' +
     '<tr><td>Member visit log</td><td>Pages viewed by logged-in members and when</td><td>1 year</td></tr>' +
     '<tr><td>Site visit statistics</td><td>A random number per browser, pages viewed and when (no name or email)</td><td>400 days</td></tr>' +
     '<tr><td>Collected automatically</td><td>Device and browser information, access logs, cookies (Google Analytics)</td><td>Per the Google Analytics retention setting</td></tr>' +
     '</tbody></table>' +
-    '<p class="pp-note">What you enter in the PMS Diary, Trouble Diary, Self Condition Check and Care Consent Form is stored only on your device (browser) and is not sent to our servers. Diaries that a shop owner saves to their account as client records follow the "Client diary" row above.</p>' +
+    '<p class="pp-note">What you enter in the PMS Diary, Trouble Diary, Self Condition Check and Care Consent Form is stored only on your device (browser) and is not sent to our servers. Diaries that a shop owner saves to their account as client records follow the "Client diary" row above, and saved Self Condition Check results follow the "Saved tool results" row.</p>' +
 
     '<h3>3. Deletion</h3>' +
     '<p>When the retention period ends or the purpose is fulfilled, we delete the information without delay. Electronic files are deleted so they cannot be recovered, and paper documents are shredded or burned. Information we must keep by law is stored separately and only for the required period.</p>' +

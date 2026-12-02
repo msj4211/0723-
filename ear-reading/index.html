@@ -181,6 +181,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:72ch}
       <div id="rec" class="rec"></div>
       <div class="actions">
         <button class="btn" id="copy">결과 복사</button>
+        <button class="btn" id="saveRes" hidden>결과 저장</button>
         <button class="btn ghost" id="reset">초기화</button>
       </div>
       <div class="toast" id="toast" aria-live="polite"></div>
@@ -788,9 +789,35 @@ document.addEventListener("click",e=>{
 });
 $("#symSearch").addEventListener("input",e=>filter(e.target,"#symptoms details.grp"));
 $("#ptSearch").addEventListener("input",e=>filter(e.target,"#points details.grp"));
-function clearAll(){sym=new Set();pts={};off=new Set();isSample=false;shift=0;$("#memo").value="";$("#cname").value="";$("#copybox").hidden=true;$("#toast").textContent="";
+function clearAll(){sym=new Set();pts={};off=new Set();isSample=false;shift=0;savedId=null;setSaveLabel();$("#memo").value="";$("#cname").value="";$("#copybox").hidden=true;$("#toast").textContent="";
   $("#info").innerHTML='<span class="hint">'+U("혈자리를 탭하면 여기에 그 혈자리 설명이 나온다.","Tap a point to see its description here.")+'</span>';lastInfo=null;render();}
 $("#clearSample").onclick=clearAll; $("#reset").onclick=clearAll;
+/* ===== 결과 저장 (승인 회원, 사이트 안에서 열었을 때만) =====
+   저장한 사람 본인만 '저장한 결과'에서 다시 본다. 같은 화면에서 다시 저장하면 그 기록을 고친다 */
+let savedId=null;
+const TR=(()=>{try{return window.parent!==window?window.parent.ToolResults:null;}catch(e){return null;}})();
+function setSaveLabel(){const b=$("#saveRes"); if(!b) return; b.hidden=!TR; b.disabled=false; b.textContent=savedId?U("다시 저장","Save again"):U("결과 저장","Save result");}
+function stateData(){return {sym:[...sym],pts:Object.assign({},pts),off:[...off],memo:$("#memo").value,cname:$("#cname").value,cdate:$("#cdate").value,shift};}
+function restoreSaved(){
+  let raw=null; try{raw=sessionStorage.getItem("earReadingRestore"); sessionStorage.removeItem("earReadingRestore");}catch(e){}
+  if(raw){ try{ const r=JSON.parse(raw), d=r.data||{};
+    sym=new Set((d.sym||[]).filter(k=>SYM[k])); pts={}; Object.keys(d.pts||{}).forEach(k=>{if(P[k]&&(d.pts[k]===1||d.pts[k]===2)) pts[k]=d.pts[k];});
+    off=new Set(d.off||[]); shift=+d.shift||0; isSample=false;
+    $("#memo").value=d.memo||""; $("#cname").value=d.cname||""; if(d.cdate) $("#cdate").value=d.cdate;
+    savedId=r.id||null; $("#toast").textContent=U("저장한 결과를 불러왔다.","Loaded your saved result.");
+  }catch(e){} }
+  setSaveLabel();
+}
+$("#saveRes").onclick=()=>{
+  if(!TR) return; const can=TR.canSave();
+  if(can==="login"){$("#toast").textContent=U("로그인하면 결과를 저장할 수 있다.","Log in to save results.");TR.openLogin();return;}
+  if(can==="pending"){$("#toast").textContent=U("회원 승인이 끝나면 저장할 수 있다.","You can save after approval.");return;}
+  if(!sym.size&&!Object.keys(pts).length){$("#toast").textContent=U("체크한 증상이나 혈자리가 없다.","Nothing is checked yet.");return;}
+  const b=$("#saveRes"); b.disabled=true; b.textContent=U("저장 중…","Saving…");
+  TR.save("ear-reading",$("#cname").value,$("#cdate").value,stateData(),savedId).then(id=>{
+    savedId=id; setSaveLabel(); $("#toast").textContent=U("저장했다. 마이페이지 > 저장한 결과에서 다시 볼 수 있다.","Saved. Find it in My Page > Saved results.");
+  },()=>{ setSaveLabel(); $("#toast").textContent=U("저장하지 못했다. 다시 눌러 준다.","Couldn't save. Please try again."); });
+};
 $("#copy").onclick=()=>{
   const t=resultText(), box=$("#copybox");
   const fb=()=>{box.value=t;box.hidden=false;box.focus();box.select();$("#toast").textContent=U("아래 내용을 길게 눌러 복사한다.","Long-press the text below to copy it.");};
@@ -828,7 +855,7 @@ function applyStatic(){
   document.documentElement.lang=isEn()?"en":"ko";
 }
 function applyLanguage(){
-  applyStatic(); build();
+  applyStatic(); build(); if(typeof setSaveLabel==="function") setSaveLabel();
   filter($("#symSearch"),"#symptoms details.grp"); filter($("#ptSearch"),"#points details.grp");
   if(lastInfo) showInfo(lastInfo); else $("#info").innerHTML='<span class="hint">'+U("혈자리를 탭하면 여기에 그 혈자리 설명이 나온다.","Tap a point to see its description here.")+'</span>';
   render();
@@ -842,7 +869,8 @@ try{
 applyStatic();
 build();
 {const d=new Date();$("#cdate").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
-/* 열 때마다 빈 상태로 시작한다 (예시 체크 없음) */
+/* 열 때마다 빈 상태로 시작한다 (예시 체크 없음). 저장한 결과에서 열었으면 그 상태를 되살린다 */
+restoreSaved();
 render();
 </script>
 

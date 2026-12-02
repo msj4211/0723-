@@ -113,6 +113,11 @@
     transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
   }
   .print-btn:hover { background: #A5563F; border-color: #A5563F; color: #FFFFFF; transform: translateY(-1px); }
+  .save-btn { font-weight: 700; color: #3B352E; border-color: #3B352E; }
+  .save-btn:disabled { opacity: 0.6; cursor: default; }
+  .save-msg { margin: 8px 0 0; text-align: center; font-size: 12px; color: #6B6559; min-height: 1em; }
+  .save-msg a { color: #7A5C3E; }
+  @media print { .action-row, .save-msg { display: none !important; } }
 
   .empty-state { text-align: center; color: #8A8378; font-size: 14px; margin-top: 60px; }
   .empty-state a { color: #7A5C3E; }
@@ -1106,12 +1111,53 @@ function renderResult() {
   retestBtn.textContent = d.retestBtn;
   retestBtn.addEventListener('click', function () {
     if (!window.confirm(d.retestConfirm)) return;
-    try { sessionStorage.removeItem('earCheckResult'); } catch (e) {}
+    try { sessionStorage.removeItem('earCheckResult'); sessionStorage.removeItem('earCheckSavedId'); } catch (e) {}
     location.href = 'index.html';
   });
   actionRow.appendChild(retestBtn);
 
+  // 결과 저장 (승인 회원만). 저장한 결과에서 다시 연 화면이면 '저장됨'으로 보여 준다
+  var saveMsg = document.createElement('p');
+  saveMsg.className = 'save-msg';
+  saveMsg.setAttribute('aria-live', 'polite');
+  var TR = null;
+  try { TR = window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
+  if (TR) {
+    var en = currentLang === 'en';
+    var savedId = null;
+    try { savedId = sessionStorage.getItem('earCheckSavedId'); } catch (e) {}
+    var saveBtn = document.createElement('button');
+    saveBtn.className = 'back-btn save-btn';
+    saveBtn.type = 'button';
+    saveBtn.textContent = savedId ? (en ? 'Saved ✓' : '저장됨 ✓') : (en ? 'Save result' : '결과 저장');
+    if (savedId) saveBtn.disabled = true;
+    saveBtn.addEventListener('click', function () {
+      var can = TR.canSave();
+      if (can === 'login') { saveMsg.textContent = en ? 'Log in to save results.' : '로그인하면 결과를 저장할 수 있어요.'; TR.openLogin(); return; }
+      if (can === 'pending') { saveMsg.textContent = en ? 'You can save after your membership is approved.' : '회원 승인이 끝나면 저장할 수 있어요.'; return; }
+      saveBtn.disabled = true;
+      saveBtn.textContent = en ? 'Saving…' : '저장 중…';
+      TR.save('ear-check', data.name, data.date, data).then(function (id) {
+        try { sessionStorage.setItem('earCheckSavedId', id); } catch (e) {}
+        saveBtn.textContent = en ? 'Saved ✓' : '저장됨 ✓';
+        saveMsg.innerHTML = '';
+        saveMsg.appendChild(document.createTextNode(en ? 'Saved. See it anytime in ' : '저장했어요. '));
+        var a = document.createElement('a');
+        a.href = '#'; a.textContent = en ? 'Saved results' : '저장한 결과';
+        a.addEventListener('click', function (ev) { ev.preventDefault(); window.parent.location.hash = '#/records'; });
+        saveMsg.appendChild(a);
+        if (!en) saveMsg.appendChild(document.createTextNode('에서 언제든 다시 볼 수 있어요'));
+      }, function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = en ? 'Save result' : '결과 저장';
+        saveMsg.textContent = en ? 'Couldn’t save. Please try again.' : '저장하지 못했어요. 다시 눌러 주세요';
+      });
+    });
+    actionRow.insertBefore(saveBtn, retestBtn);
+  }
+
   contentEl.appendChild(actionRow);
+  contentEl.appendChild(saveMsg);
 }
 
 // ============================================================
