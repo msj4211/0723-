@@ -354,7 +354,7 @@ window.ToolResults = (function () {
       '<a class="rec-back" href="' + href({ tool: tab }) + '">‹ ' + L('고객 목록', 'All clients') + '</a>' +
       '<div class="section-title"><h2>' + esc(name) + ' <small>' + esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + '</small></h2></div>' +
       (list.length >= 2 ? '<p class="rec-help">' + L('비교할 결과 두 개를 고르세요. 처음에는 가장 최근 두 번이 골라져 있어요.', 'Pick two results to compare. The latest two are selected first.') + '</p>' +
-        '<button type="button" class="admin-btn admin-btn--approve rec-cmp-btn">' + L('고른 두 결과 비교하기', 'Compare selected') + '</button>'
+        '<button type="button" class="rec-cmp-btn"><span class="rec-cmp-ic" aria-hidden="true">⇄</span>' + L('과거 vs 최근 비교하기', 'Compare earlier vs latest') + '</button>'
         : '<p class="rec-help">' + L('결과가 두 번 이상 쌓이면 비교할 수 있어요. 다음 관리 때 같은 이름으로 저장해 주세요.', 'Save this client again next visit (same name) to compare.') + '</p>') +
       '<div class="admin-card rec-list rec-timeline"></div>';
     var box = container.querySelector('.rec-timeline');

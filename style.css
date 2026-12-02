@@ -6041,5 +6041,13 @@ body.file-viewer-open { overflow: hidden; }
 }
 
 /* 노란 배경 위 버튼이 글자처럼 보이지 않게 (2026-12-02) */
-.rec-cmp-btn, .notice-new { background: #111111; border-color: #111111; color: #FFCC00; padding: 0.7rem 1.3rem; border-radius: 999px; font-weight: 700; }
-.rec-cmp-btn:hover:not(:disabled), .notice-new:hover { background: #333333; border-color: #333333; }
+.notice-new { background: #111111; border-color: #111111; color: #FFCC00; padding: 0.7rem 1.3rem; border-radius: 999px; font-weight: 700; }
+.notice-new:hover { background: #333333; border-color: #333333; }
+.rec-cmp-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; margin: 0.25rem 0 1rem;
+  padding: 1.05rem 1.5rem; border: none; border-radius: 18px; background: #111111; color: #FFFFFF;
+  font: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); transition: transform 0.15s ease, background-color 0.15s ease; }
+.rec-cmp-btn .rec-cmp-ic { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  border-radius: 50%; background: #FFCC00; color: #111111; font-size: 1.1rem; }
+.rec-cmp-btn:hover:not(:disabled) { background: #333333; transform: translateY(-1px); }
+.rec-cmp-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
