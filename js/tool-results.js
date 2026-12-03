@@ -7,7 +7,8 @@
 window.ToolResults = (function () {
   var TOOLS = {
     'ear-check': { ko: '셀프 컨디션 체크', en: 'Self Condition Check' },
-    'ear-reading': { ko: '이어 리딩 가이드', en: 'Ear Reading Guide' }
+    'ear-reading': { ko: '이어 리딩 가이드', en: 'Ear Reading Guide' },
+    'body-check': { ko: '속편한 체크', en: 'Inner Comfort Check' }
   };
   function en() { return window.currentLanguage === 'en'; }
   function L(ko, e) { return en() ? e : ko; }
@@ -53,6 +54,9 @@ window.ToolResults = (function () {
         sessionStorage.setItem('earCheckResult', JSON.stringify(row.data || {}));
         sessionStorage.setItem('earCheckOpenSaved', row.id);
         window.location.hash = '#/ear-check';
+      } else if (row.tool === 'body-check') {
+        sessionStorage.setItem('bodyCheckOpenSaved', JSON.stringify(row.data || {}));
+        window.location.hash = '#/body-check';
       } else {
         sessionStorage.setItem('earReadingRestore', JSON.stringify({ id: row.id, data: row.data || {} }));
         window.location.hash = '#/ear-reading';
@@ -70,6 +74,9 @@ window.ToolResults = (function () {
 
   function summary(row) {
     var d = row.data || {};
+    if (row.tool === 'body-check') {
+      return L((d.organName || '') + ' 체크리스트 · 체크 ' + (d.count || 0) + '/' + (d.total || 0), (d.organName || '') + ' · ' + (d.count || 0) + '/' + (d.total || 0) + ' checked');
+    }
     if (row.tool === 'ear-reading') {
       var n = (d.sym || []).length, m = Object.keys(d.pts || {}).length;
       return L('증상 ' + n + '개 · 반응 혈자리 ' + m + '개', n + ' symptoms · ' + m + ' reacting points');
@@ -279,6 +286,31 @@ window.ToolResults = (function () {
       '<p class="cmp-note">' + L('점수가 낮을수록 편안한 쪽이에요. 의학적 진단이 아니라 관리 방향을 잡기 위한 참고예요', 'Lower scores mean more comfort. This is a care reference, not a medical diagnosis.') + '</p>';
   }
 
+  // ---------- 속편한 체크 비교 ----------
+  function bodyCard(row) {
+    var d = row.data || {};
+    return '<div class="admin-card"><p><strong>' + esc((d.organName || '') + L(' 체크리스트', ' checklist')) + '</strong> · ' +
+      L('체크 ', '') + (d.count || 0) + ' / ' + (d.total || 0) + '</p>' +
+      ((d.checkedText || []).length ? '<ul>' + d.checkedText.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p>' + L('체크한 항목이 없어요', 'Nothing checked') + '</p>') +
+      (d.kidneyType ? '<p>' + L('2단계: ', 'Step 2: ') + esc(d.kidneyType) + '</p>' : '') + '</div>';
+  }
+  function compareBodyCheck(a, b) {
+    var da = a.data || {}, db = b.data || {};
+    if (da.organ !== db.organ) {
+      return [{ k: 'info', t: L('서로 다른 장부의 체크리스트예요 (' + (da.organName || '') + ' → ' + (db.organName || '') + '). 같은 장부끼리 골라 비교해 주세요',
+        'These are different organ checklists. Pick two of the same organ to compare.') }];
+    }
+    var ca = da.count || 0, cb = db.count || 0;
+    var ta = da.types || [], tb = db.types || [];
+    var gone = ta.filter(function (t) { return tb.indexOf(t) === -1; });
+    var added = tb.filter(function (t) { return ta.indexOf(t) === -1; });
+    var out = [{ k: cb < ca ? 'good' : (cb > ca ? 'bad' : 'same'), t: L('체크 수 ' + ca + '개 → ' + cb + '개', 'Checked ' + ca + ' → ' + cb) }];
+    if (gone.length) out.push({ k: 'good', t: L('줄어든 모습: ', 'Eased: ') + gone.join(', ') });
+    if (added.length) out.push({ k: 'bad', t: L('새로 보인 모습: ', 'New: ') + added.join(', ') });
+    if (da.kidneyType || db.kidneyType) out.push({ k: 'info', t: L('2단계: ', 'Step 2: ') + (da.kidneyType || '-') + ' → ' + (db.kidneyType || '-') });
+    return out;
+  }
+
   // ---------- 고객 체크 받기 설정 ----------
   // 켜 두면 고객이 셀프 컨디션 체크에서 '담당 원장님'으로 나를 고를 수 있고,
   // 결과가 내 '저장한 결과'로 바로 들어온다
@@ -297,6 +329,10 @@ window.ToolResults = (function () {
         }).join('') + '</div>';
     }
     function linkFor(code) { return window.location.origin + window.location.pathname + '#/ear-check?to=' + encodeURIComponent(code); }
+    function bodyLinkFor(code) { return window.location.origin + window.location.pathname + '#/body-check?to=' + encodeURIComponent(code); }
+    function linkRow(label, url) {
+      return '<p class="rcv-link-label">' + label + '</p><div class="rcv-link"><code>' + esc(url) + '</code><button type="button" class="admin-btn" data-copy="' + esc(url) + '">' + L('복사', 'Copy') + '</button></div>';
+    }
     function link() { return linkFor(me.code); }
     function shopsHtml() {
       if (!shops.length) return '';
@@ -304,12 +340,12 @@ window.ToolResults = (function () {
         shops.map(function (x) {
           return '<p class="rcv-shop"><strong>' + esc(x.reader_name) + L(' 원장', '') + '</strong> · ' + esc(x.shop_name + ' ' + (x.branch || '')) +
             (x.is_listed ? '' : ' <span class="notice-badge off">' + L('비공개라 목록에 안 나와요', 'Hidden') + '</span>') + '</p>' +
-            (x.is_listed ? '<div class="rcv-link"><code>' + esc(linkFor(x.cert_no)) + '</code><button type="button" class="admin-btn" data-copy="' + esc(linkFor(x.cert_no)) + '">' + L('복사', 'Copy') + '</button></div>' : '');
+            (x.is_listed ? linkRow(L('셀프 컨디션 체크', 'Self Condition Check'), linkFor(x.cert_no)) + linkRow(L('속편한 체크', 'Inner Comfort Check'), bodyLinkFor(x.cert_no)) : '');
         }).join('') + '</div>';
     }
     function draw() {
       var head = '<h3 class="rcv-title">' + L('고객이 직접 한 체크 받기', 'Receive checks from clients') + '</h3>' +
-        '<p class="rec-help">' + L('켜 두면 고객이 셀프 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
+        '<p class="rec-help">' + L('켜 두면 고객이 셀프 컨디션 체크나 속편한 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
           'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
       if (shops.length && !me && !editing) {
         box.innerHTML = head + claimHtml() + shopsHtml();
@@ -333,7 +369,8 @@ window.ToolResults = (function () {
         '<div class="rcv-status"><span class="notice-badge ' + (me.is_active ? 'on' : 'off') + '">' + (me.is_active ? L('켜짐', 'On') : L('꺼짐', 'Off')) + '</span>' +
           '<strong>' + esc(me.display_name) + '</strong>' + (me.shop_name ? '<span class="rec-saved">' + esc(me.shop_name) + '</span>' : '') + '</div>' +
         (me.is_active ? '<p class="rcv-link-label">' + L('내 전용 링크 (보내면 담당자가 나로 미리 골라져 있어요)', 'Your link (you are preselected)') + '</p>' +
-          '<div class="rcv-link"><code>' + esc(link()) + '</code><button type="button" class="admin-btn" data-act="copy">' + L('복사', 'Copy') + '</button></div>' : '') +
+          '<div class="rcv-link"><code>' + esc(link()) + '</code><button type="button" class="admin-btn" data-act="copy">' + L('복사', 'Copy') + '</button></div>' +
+          linkRow(L('속편한 체크 링크', 'Inner Comfort Check link'), bodyLinkFor(me.code)) : '') +
         '<div class="rcv-actions"><button type="button" class="admin-btn" data-act="edit">' + L('이름 수정', 'Edit') + '</button>' +
           '<button type="button" class="admin-btn" data-act="toggle">' + (me.is_active ? L('끄기', 'Turn off') : L('다시 켜기', 'Turn on')) + '</button></div>';
     }
@@ -528,7 +565,7 @@ window.ToolResults = (function () {
     if (two.length !== 2) { window.location.hash = href({ tool: tab, client: qp.client || '' }); return; }
     var a = two[0], b = two[1];
     var name = b.client_name || a.client_name || L('이름 없음', 'No name');
-    var changes = tab === 'ear-check' ? compareEarCheck(a, b) : compareEarReading(a, b);
+    var changes = tab === 'ear-check' ? compareEarCheck(a, b) : (tab === 'body-check' ? compareBodyCheck(a, b) : compareEarReading(a, b));
     container.innerHTML =
       '<a class="rec-back" href="' + href({ tool: tab, client: qp.client || clientKey(name) }) + '">‹ ' + esc(name) + L(' 기록', ' records') + '</a>' +
       '<div class="section-title"><h2>' + esc(name) + ' ' + L('비교', 'comparison') + ' <small>' + esc(when(a)) + ' → ' + esc(when(b)) + '</small></h2></div>' +
@@ -563,6 +600,11 @@ window.ToolResults = (function () {
       container.querySelectorAll('.cmp-switch .rec-tab').forEach(function (x) { x.classList.toggle('is-active', x === t); });
     });
     var slots = container.querySelectorAll('.cmp-slot');
+    if (tab === 'body-check') {
+      slots[0].innerHTML = bodyCard(a);
+      slots[1].innerHTML = bodyCard(b);
+      return;
+    }
     if (tab === 'ear-reading') {
       slots[0].innerHTML = readingCard(a, L('과거', 'Earlier'));
       slots[1].innerHTML = readingCard(b, L('최근', 'Latest'));

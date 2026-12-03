@@ -110,6 +110,27 @@
   .notice { font-size: 12px; color: #6B6559; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 4px; }
   .notice b { color: var(--terra); }
   footer { text-align: center; font-size: 11px; color: #B0A896; margin-top: 30px; }
+
+  /* 이름 · 날짜 · 담당 원장님 */
+  .info-box { border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin: 0 0 18px; }
+  .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .field { min-width: 0; }
+  .field label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; background: #fff; font-family: inherit; color: #3B352E; }
+  .receiver-field { margin-top: 10px; }
+  .receiver-field[hidden] { display: none; }
+  .receiver-field label { font-weight: 700; color: #6B5A45; font-size: 13px; }
+  .receiver-consent { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 12.5px; color: #6B6559; line-height: 1.5; }
+  .receiver-consent[hidden] { display: none; }
+  .receiver-consent input { margin-top: 3px; width: 16px; height: 16px; flex: none; accent-color: var(--brown); }
+  .info-box.is-missing .receiver-consent.need, .info-box.is-missing .need-name { color: #B4462E; font-weight: 600; }
+  .info-msg { font-size: 12.5px; color: #B4462E; margin: 8px 0 0; }
+  .info-msg:empty { display: none; }
+  .send-line { font-size: 12.5px; color: var(--brown); margin: 0 0 12px; }
+  .send-msg { font-size: 13px; color: var(--brown); border: 1px solid var(--sel-bd); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+  .send-msg.fail { color: #B4462E; border-color: #E3B4A6; }
+  .save-msg { font-size: 12.5px; color: #6B6559; margin: 6px 0 0; text-align: center; }
+  @media (max-width: 420px) { .info-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -120,6 +141,23 @@
     <h1 id="page-title">속편한 체크</h1>
     <p id="page-desc">궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요</p>
   </header>
+
+  <!-- 이름 · 날짜 · 담당 원장님: 장부를 여러 개 체크해도 한 번만 적는다 -->
+  <div class="info-box" id="info-box">
+    <div class="info-grid">
+      <div class="field"><label for="name" class="need-name">이름</label><input type="text" id="name" maxlength="40" placeholder="이름"></div>
+      <div class="field"><label for="date">상담 날짜</label><input type="date" id="date"></div>
+    </div>
+    <div class="field receiver-field" id="receiver-field" hidden>
+      <label for="receiver">담당 원장님 (선택)</label>
+      <select id="receiver"><option value="">선택 안 함</option></select>
+    </div>
+    <label class="receiver-consent need" id="receiver-consent" hidden>
+      <input type="checkbox" id="receiver-agree">
+      <span>이름·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요</span>
+    </label>
+    <p class="info-msg" id="info-msg"></p>
+  </div>
 
   <section class="view on" id="v-home"></section>
   <section class="view" id="v-check"></section>
@@ -330,6 +368,7 @@ function el(tag, cls, text) {
 }
 function show(id) {
   ['v-home', 'v-check', 'v-result'].forEach(function (v) { document.getElementById(v).classList.toggle('on', v === id); });
+  document.getElementById('info-box').style.display = id === 'v-home' ? '' : 'none';
   window.scrollTo(0, 0);
 }
 function organLabel(o) { return o.name + ' 체크리스트'; }
@@ -352,7 +391,7 @@ function renderHome() {
       c.appendChild(el('b', null, o.name + (o.sub && o.sub.indexOf(o.name) === -1 ? ' (' + o.sub + ')' : '')));
       c.appendChild(el('small', null, o.short));
       c.appendChild(el('span', 'cnt', o.items.length + '문항'));
-      c.addEventListener('click', function () { go(k); });
+      c.addEventListener('click', function () { if (checkInfo()) go(k); });
       grid.appendChild(c);
     });
     v.appendChild(grid);
@@ -373,6 +412,8 @@ function renderCheck(key) {
   back.type = 'button';
   back.addEventListener('click', function () { go(''); });
   v.appendChild(back);
+  var rcv = receiverChoice();
+  if (rcv) v.appendChild(el('p', 'send-line', '결과를 ' + rcv.label + '께 보내요'));
 
   var sheet = el('div', 'sheet');
   var intro = el('p', 'intro');
@@ -431,7 +472,7 @@ function renderCheck(key) {
   sheet.appendChild(count);
   var calc = el('button', 'calc-btn', '결과 확인하기');
   calc.type = 'button';
-  calc.addEventListener('click', function () { renderResult(); });
+  calc.addEventListener('click', function () { renderResult({ send: true }); });
   sheet.appendChild(calc);
   v.appendChild(sheet);
   updateCount();
@@ -445,11 +486,21 @@ function comboHit(c, idx) {
   return false;
 }
 
-function renderResult() {
+function renderResult(opt) {
+  opt = opt || {};
+  if (opt.saved) {
+    var sd = opt.saved;
+    if (!ORGANS[sd.organ]) { renderHome(); return; }
+    state = { key: sd.organ, checked: ORGANS[sd.organ].items.map(function (x, i) { return (sd.checked || []).indexOf(i) !== -1; }),
+      pairs: (sd.pairs && sd.pairs.length === KIDNEY_PAIRS.length) ? sd.pairs : KIDNEY_PAIRS.map(function () { return null; }) };
+    document.getElementById('page-title').textContent = organLabel(ORGANS[sd.organ]);
+    document.getElementById('page-desc').textContent = (sd.name || '이름 없음') + (sd.date ? ' · ' + sd.date : '') + ' 저장한 결과';
+  }
   var key = state.key, o = ORGANS[key];
   var idx = [];
   state.checked.forEach(function (on, i) { if (on) idx.push(i); });
   var n = idx.length, total = o.items.length;
+  var kidneyTypeLabel = '';
 
   var v = document.getElementById('v-result');
   v.innerHTML = '';
@@ -514,6 +565,7 @@ function renderResult() {
         kc.appendChild(el('p', 'plain', '2단계 6문항 중 ' + answered + '개만 답하셨어요. 모두 답하면 보일러가 약한 쪽인지, 냉각수가 부족한 쪽인지 볼 수 있어요'));
       } else {
         var kt = y >= 4 ? KIDNEY_TYPES.yang : (yi >= 4 ? KIDNEY_TYPES.yin : KIDNEY_TYPES.both);
+        kidneyTypeLabel = kt.t;
         var t2 = el('div', 'type');
         var b2 = el('b', null, kt.t);
         b2.appendChild(el('small', null, '추위 쪽 ' + y + ' · 더위 쪽 ' + yi));
@@ -567,6 +619,20 @@ function renderResult() {
   note.innerHTML = '이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>' + o.flags + '이 있다면 관리보다 병원 진료를 먼저 받아주세요';
   sheet.appendChild(note);
 
+  // 결과 데이터 (담당 원장님께 보내기 · 원장님 저장용)
+  var seenT = {}, types = [];
+  idx.forEach(function (i) { var t = o.items[i].t; if (!seenT[t]) { seenT[t] = 1; types.push(t); } });
+  var data = opt.saved || {
+    v: 1, organ: key, organName: o.name, total: total, count: n, checked: idx,
+    checkedText: idx.map(function (i) { return o.items[i].q; }), types: types,
+    pairs: key === 'kidney' ? state.pairs : [], kidneyType: kidneyTypeLabel,
+    name: document.getElementById('name').value.trim().slice(0, 40), date: document.getElementById('date').value
+  };
+  var sendBox = el('div');
+  sheet.insertBefore(sendBox, sheet.firstChild);
+  if (opt.send) sendToReceiver(data, sendBox);
+  if (!opt.saved) addSaveButton(data, sheet);
+
   var cta = el('a', 'calc-btn', '가까운 730 공식 인증점 찾기');
   cta.href = '/#/certified';
   cta.target = '_top';
@@ -579,6 +645,104 @@ function renderResult() {
   v.appendChild(sheet);
   show('v-result');
   try { gtag('event', 'organ_check_complete', { event_category: 'engagement', event_label: key + ':' + n }); } catch (e) {}
+}
+
+// ── 이름 · 날짜 · 담당 원장님 ──
+function parentClient() {
+  try { return window.parent !== window ? window.parent.supabaseClient : null; } catch (e) { return null; }
+}
+function receiverChoice() {
+  var sel = document.getElementById('receiver');
+  if (!sel || !sel.value) return null;
+  var op = sel.options[sel.selectedIndex];
+  return { code: sel.value, label: op.getAttribute('data-name') || op.textContent };
+}
+// 담당 원장님을 골랐으면 이름과 동의가 있어야 장부를 열 수 있다
+function checkInfo() {
+  var box = document.getElementById('info-box'), msg = document.getElementById('info-msg');
+  box.classList.remove('is-missing'); msg.textContent = '';
+  if (!receiverChoice()) return true;
+  var need = [];
+  if (!document.getElementById('name').value.trim()) need.push('이름');
+  if (!document.getElementById('receiver-agree').checked) need.push('보내기 동의');
+  if (!need.length) return true;
+  box.classList.add('is-missing');
+  msg.textContent = '담당 원장님께 보내려면 ' + (need.length === 2 ? '이름과 보내기 동의가' : (need[0] === '이름' ? '이름이' : '보내기 동의가')) + ' 필요해요';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+function setupReceivers() {
+  var d = document.getElementById('date');
+  if (!d.value) { var t = new Date(); d.value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+  var client = parentClient();
+  if (!client || !client.rpc) return;
+  var pre = '';
+  try { pre = new URLSearchParams(location.search).get('to') || ''; } catch (e) {}
+  client.rpc('list_check_receivers').then(function (r) {
+    if (r.error || !r.data || !r.data.length) return;
+    var sel = document.getElementById('receiver');
+    r.data.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x.code;
+      o.textContent = x.display_name + (x.shop_name ? ' · ' + x.shop_name : '');
+      o.setAttribute('data-name', x.display_name);
+      sel.appendChild(o);
+    });
+    if (pre && r.data.some(function (x) { return x.code === pre; })) sel.value = pre;
+    document.getElementById('receiver-field').hidden = false;
+    var sync = function () {
+      document.getElementById('receiver-consent').hidden = !sel.value;
+      document.getElementById('info-box').classList.remove('is-missing');
+      document.getElementById('info-msg').textContent = '';
+    };
+    sel.addEventListener('change', sync);
+    document.getElementById('receiver-agree').addEventListener('change', sync);
+    sync();
+  }, function () {});
+  // 원장님이 로그인해 있으면 저장해 둔 고객 이름을 자동완성으로 보여 준다
+  try {
+    var TR = window.parent.ToolResults;
+    if (TR && TR.clientNames) TR.clientNames().then(function (list) {
+      if (!list.length) return;
+      var dl = document.createElement('datalist'); dl.id = 'bcClients';
+      list.forEach(function (n) { var o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+      document.body.appendChild(dl);
+      document.getElementById('name').setAttribute('list', 'bcClients');
+    }, function () {});
+  } catch (e) {}
+}
+// 결과 화면이 뜰 때 한 번 보낸다
+function sendToReceiver(data, box) {
+  var to = receiverChoice(), client = parentClient();
+  if (!to || !client) return;
+  if (!document.getElementById('receiver-agree').checked) return;
+  box.className = 'send-msg';
+  box.textContent = to.label + '께 보내는 중…';
+  client.rpc('submit_customer_check_tool', { p_code: to.code, p_tool: 'body-check', p_client_name: data.name || '', p_care_date: data.date || '', p_data: data }).then(function (r) {
+    if (r.error) { box.className = 'send-msg fail'; box.textContent = '결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요'; }
+    else box.textContent = to.label + '께 결과를 보냈어요';
+  }, function () { box.className = 'send-msg fail'; box.textContent = '결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요'; });
+}
+// 로그인한 원장님은 결과를 '저장한 결과'에 저장할 수 있다
+function addSaveButton(data, sheet) {
+  var TR = null;
+  try { TR = window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
+  if (!TR || !TR.canSave || TR.canSave() !== 'ok') return;
+  var btn = el('button', 'ghost-btn', '결과 저장');
+  btn.type = 'button';
+  var msg = el('p', 'save-msg');
+  btn.addEventListener('click', function () {
+    btn.disabled = true; btn.textContent = '저장 중…';
+    TR.save('body-check', data.name, data.date, data).then(function () {
+      btn.textContent = '저장됨 ✓';
+      msg.textContent = '저장했어요. 저장한 결과에서 언제든 다시 볼 수 있어요';
+    }, function () {
+      btn.disabled = false; btn.textContent = '결과 저장';
+      msg.textContent = '저장하지 못했어요. 다시 눌러 주세요';
+    });
+  });
+  sheet.appendChild(btn);
+  sheet.appendChild(msg);
 }
 
 function hasBatchim(ch) {
@@ -597,7 +761,17 @@ function route() {
   if (ORGANS[k]) renderCheck(k); else renderHome();
 }
 window.addEventListener('hashchange', route);
-route();
+setupReceivers();
+(function () {
+  // '저장한 결과'에서 연 경우: 저장한 결과를 바로 보여 준다
+  var saved = null;
+  try {
+    var raw = window.parent !== window ? window.parent.sessionStorage.getItem('bodyCheckOpenSaved') : null;
+    if (raw) { window.parent.sessionStorage.removeItem('bodyCheckOpenSaved'); saved = JSON.parse(raw); }
+  } catch (e) { saved = null; }
+  if (saved && ORGANS[saved.organ]) renderResult({ saved: saved });
+  else route();
+})();
 </script>
 <script src="../js/content-protect.js?v=20261130a"></script>
 </body>
