@@ -117,6 +117,9 @@
   .save-btn:disabled { opacity: 0.6; cursor: default; }
   .save-msg { margin: 8px 0 0; text-align: center; font-size: 12px; color: #6B6559; min-height: 1em; }
   .save-msg a { color: #7A5C3E; }
+  .send-msg { margin: 14px auto 0; max-width: 520px; text-align: center; font-size: 13px; font-weight: 700; color: #3B352E; background: #FFF6D6; border-radius: 10px; padding: 10px 12px; }
+  .is-compare .send-msg { display: none !important; }
+  @media print { .send-msg { display: none !important; } }
   @media print { .action-row, .save-msg { display: none !important; } }
   .is-compare .action-row, .is-compare .save-msg { display: none !important; }
 
@@ -1163,6 +1166,37 @@ function renderResult() {
 
   contentEl.appendChild(actionRow);
   contentEl.appendChild(saveMsg);
+  sendToReceiver(data, saveMsg);
+}
+
+// 고객이 담당 원장님을 골랐으면 결과를 그 원장님의 '저장한 결과'로 한 번 보낸다
+var sendState = '';
+function sendToReceiver(data, msgEl) {
+  if (document.documentElement.classList.contains('is-compare')) return;
+  var en = currentLang === 'en';
+  var raw = null, to = null, client = null;
+  try { raw = sessionStorage.getItem('earCheckSendTo'); to = raw ? JSON.parse(raw) : null; } catch (e) { to = null; }
+  try { client = window.parent !== window ? window.parent.supabaseClient : null; } catch (e) { client = null; }
+  function show() {
+    if (!to) return;
+    var box = document.createElement('p');
+    box.className = 'send-msg';
+    box.textContent = sendState === 'ok' ? (en ? 'Your result was sent to ' + to.label + '.' : to.label + '께 결과를 보냈어요')
+      : sendState === 'fail' ? (en ? 'Couldn’t send the result. Please tell your therapist.' : '결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요')
+      : (en ? 'Sending to ' + to.label + '…' : to.label + '께 보내는 중…');
+    msgEl.parentNode.insertBefore(box, msgEl);
+  }
+  if (!to || !to.code || !client) return;
+  if (sendState) { show(); return; }
+  sendState = 'sending';
+  show();
+  client.rpc('submit_customer_check', { p_code: to.code, p_client_name: data.name || '', p_care_date: data.date || '', p_data: data }).then(function (r) {
+    sendState = r.error ? 'fail' : 'ok';
+    if (!r.error) { try { sessionStorage.removeItem('earCheckSendTo'); } catch (e) {} }
+    var old = document.querySelector('.send-msg');
+    if (old) old.remove();
+    show();
+  }, function () { sendState = 'fail'; var old = document.querySelector('.send-msg'); if (old) old.remove(); show(); });
 }
 
 // ============================================================
