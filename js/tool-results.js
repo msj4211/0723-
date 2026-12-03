@@ -284,7 +284,18 @@ window.ToolResults = (function () {
   // 결과가 내 '저장한 결과'로 바로 들어온다
   function renderReceiverCard(box) {
     var me = null, editing = false;
-    var shops = [];
+    var shops = [], claimable = [];
+    function claimHtml() {
+      if (!claimable.length) {
+        return shops.length ? '' : '<p class="rcv-hint">' + L('인증점 원장님인데 내 인증점이 안 보이면, 내 정보의 이름이 인증서의 이어리더 이름과 같은지 확인해 주세요. 그래도 안 되면 관리자에게 말씀해 주세요.',
+          'If you run a certified shop and it isn’t shown, make sure your profile name matches the name on your certificate, or contact the admin.') + '</p>';
+      }
+      return '<div class="rcv-claim"><p class="rcv-link-label">' + L('내 이름으로 등록된 인증점이 있어요. 연결하면 고객이 나를 담당자로 고른 결과가 여기로 들어와요.', 'A certified shop is registered under your name. Connect it to receive your clients’ results here.') + '</p>' +
+        claimable.map(function (x) {
+          return '<div class="rcv-claim-row"><span><strong>' + esc(x.reader_name) + L(' 원장', '') + '</strong> · ' + esc(x.shop_name + ' ' + (x.branch || '')) + ' <small>' + esc(x.cert_no) + '</small></span>' +
+            '<button type="button" class="admin-btn rcv-on" data-claim="' + esc(x.cert_no) + '">' + L('내 인증점으로 연결', 'Connect') + '</button></div>';
+        }).join('') + '</div>';
+    }
     function linkFor(code) { return window.location.origin + window.location.pathname + '#/ear-check?to=' + encodeURIComponent(code); }
     function link() { return linkFor(me.code); }
     function shopsHtml() {
@@ -301,11 +312,15 @@ window.ToolResults = (function () {
         '<p class="rec-help">' + L('켜 두면 고객이 자가 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
           'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
       if (shops.length && !me && !editing) {
-        box.innerHTML = head + shopsHtml();
+        box.innerHTML = head + claimHtml() + shopsHtml();
+        return;
+      }
+      if (claimable.length && !me && !editing) {
+        box.innerHTML = head + claimHtml();
         return;
       }
       if (!me || editing) {
-        box.innerHTML = head +
+        box.innerHTML = head + claimHtml() +
           '<form class="rcv-form">' +
             '<label>' + L('담당자 목록에 보일 이름', 'Name shown to clients') + '<input name="dn" maxlength="30" required placeholder="' + esc(L('예: 문수지 원장', 'e.g. Director Moon')) + '" value="' + esc(me ? me.display_name : '') + '"></label>' +
             '<label>' + L('샵 이름 (선택)', 'Shop name (optional)') + '<input name="sn" maxlength="40" placeholder="' + esc(L('예: 730스킨 대구', 'e.g. 730 Skin Daegu')) + '" value="' + esc(me ? me.shop_name : '') + '"></label>' +
@@ -314,7 +329,7 @@ window.ToolResults = (function () {
           '</form>';
         return;
       }
-      box.innerHTML = head + shopsHtml() +
+      box.innerHTML = head + claimHtml() + shopsHtml() +
         '<div class="rcv-status"><span class="notice-badge ' + (me.is_active ? 'on' : 'off') + '">' + (me.is_active ? L('켜짐', 'On') : L('꺼짐', 'Off')) + '</span>' +
           '<strong>' + esc(me.display_name) + '</strong>' + (me.shop_name ? '<span class="rec-saved">' + esc(me.shop_name) + '</span>' : '') + '</div>' +
         (me.is_active ? '<p class="rcv-link-label">' + L('내 전용 링크 (보내면 담당자가 나로 미리 골라져 있어요)', 'Your link (you are preselected)') + '</p>' +
@@ -329,9 +344,10 @@ window.ToolResults = (function () {
       });
     }
     function load() {
-      return Promise.all([client().rpc('my_check_receiver'), client().rpc('my_certified_shops')]).then(function (rs) {
+      return Promise.all([client().rpc('my_check_receiver'), client().rpc('my_certified_shops'), client().rpc('my_claimable_certified_shops')]).then(function (rs) {
         var r = rs[0];
         shops = (rs[1] && rs[1].data) || [];
+        claimable = (rs[2] && rs[2].data) || [];
         me = (r.data && r.data[0]) || null;
         editing = false;
         draw();
@@ -344,6 +360,16 @@ window.ToolResults = (function () {
       save(dn, f.sn.value.trim(), me ? me.is_active : true);
     });
     box.addEventListener('click', function (e) {
+      var cl = e.target.closest('[data-claim]');
+      if (cl) {
+        cl.disabled = true;
+        client().rpc('claim_my_certified_shop', { p_cert_no: cl.getAttribute('data-claim') }).then(function (r) {
+          if (r.error) { cl.disabled = false; window.alert(r.error.message || L('연결하지 못했어요.', 'Couldn’t connect.')); return; }
+          if (r.data > 0) window.alert(L('연결했어요. 받아 둔 고객 결과 ' + r.data + '건을 저장한 결과로 옮겼어요.', 'Connected. Moved ' + r.data + ' saved client results.'));
+          if (r.data > 0) window.location.reload(); else load();
+        });
+        return;
+      }
       var cp = e.target.closest('[data-copy]');
       if (cp) {
         var url = cp.getAttribute('data-copy');
@@ -398,14 +424,14 @@ window.ToolResults = (function () {
       '<div class="section-title"><h2>' + L('저장한 결과', 'Saved results') + '</h2></div>' +
       '<p class="rec-help">' + L('고객별로 저장한 결과를 모아 보고, 두 번의 결과를 나란히 놓고 비교할 수 있어요. 내가 저장한 결과만 보여요.',
         'Results are grouped by client so you can compare two visits side by side. Only you can see results you saved.') + '</p>' +
+      '<div class="admin-card rcv-card"></div>' +
       '<div class="rec-tabs" role="tablist">' + Object.keys(TOOLS).map(function (k) {
         var c = rows.filter(function (r) { return r.tool === k; }).length;
         return '<a role="tab" class="rec-tab' + (k === tab ? ' is-active' : '') + '" href="' + href({ tool: k }) + '" aria-selected="' + (k === tab) + '">' +
           esc(L(TOOLS[k].ko, TOOLS[k].en)) + ' <em>' + c + '</em></a>';
       }).join('') + '</div>' +
       '<input class="rec-search" type="search" placeholder="' + esc(L('고객 이름으로 찾기', 'Search by client name')) + '">' +
-      '<div class="admin-card rec-list"></div>' +
-      '<div class="admin-card rcv-card"></div>';
+      '<div class="admin-card rec-list"></div>';
     var list = container.querySelector('.rec-list');
     renderReceiverCard(container.querySelector('.rcv-card'));
     function draw() {

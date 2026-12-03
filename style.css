@@ -6078,3 +6078,8 @@ body.file-viewer-open { overflow: hidden; }
 .rcv-shops { margin: 0.4rem 0 1rem; }
 .rcv-shop { margin: 0.3rem 0; font-size: 0.92rem; }
 .cert-owner b { color: #B4462E; }
+.rcv-claim { margin: 0.5rem 0 1rem; padding: 0.8rem 0.9rem; border-radius: 14px; background: #FFF8DB; }
+.rcv-claim-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.rcv-claim-row small { color: #8A847E; }
+.rcv-hint { font-size: 0.82rem; color: #8A847E; margin: 0.2rem 0 0.8rem; word-break: keep-all; }
+.rcv-card { margin: 0 0 1.25rem; }
