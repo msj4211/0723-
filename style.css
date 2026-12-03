@@ -6106,3 +6106,9 @@ body.file-viewer-open { overflow: hidden; }
   .hero-actions .hero-btn-primary,
   .hero-actions .hero-btn-secondary { padding: 0 1.05rem; font-size: 0.9rem; }
 }
+
+/* 자료실 파일·폴더 고르기 (2026-12-03) */
+.files-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
+.files-pick-btn { cursor: pointer; }
+.files-pick-folder { background: #111111; border-color: #111111; color: #FFCC00; font-weight: 700; }
+.files-picked { font-size: 0.85rem; color: #4A443F; word-break: keep-all; }
