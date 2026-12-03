@@ -6061,3 +6061,17 @@ body.file-viewer-open { overflow: hidden; }
 .cmp-switch { margin: 0 0 0.75rem; }
 .cmp-side-label { margin: 0 0 0.75rem 0.25rem; font-size: 1rem; }
 #cmp-result { scroll-margin-top: 90px; }
+
+/* 고객 체크 받기 (2026-12-03) */
+.rcv-card { margin-top: 1.5rem; }
+.rcv-title { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.rcv-form { display: grid; gap: 0.7rem; }
+.rcv-form label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; color: #4A443F; }
+.rcv-form input { font: inherit; font-weight: 400; padding: 0.6rem 0.7rem; border: 1px solid #DDD6CE; border-radius: 10px; }
+.rcv-actions { display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 0.5rem; }
+.rcv-on { background: #111111; border-color: #111111; color: #FFCC00; font-weight: 700; }
+.rcv-status { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.rcv-link-label { margin: 0.6rem 0 0.3rem; font-size: 0.82rem; color: #6B6258; }
+.rcv-link { display: flex; gap: 0.4rem; align-items: center; }
+.rcv-link code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; background: #F4F0EA; padding: 0.5rem 0.6rem; border-radius: 8px; }
+.rec-badge.is-cust { background: #FFF1C2; color: #6B4E00; }

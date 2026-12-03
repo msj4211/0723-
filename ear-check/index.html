@@ -67,6 +67,17 @@
     width: 100%; max-width: 100%; padding: 8px 10px; border: 1px solid #DDD6C8; border-radius: 6px;
     font-size: 14px; background: #fff; font-family: inherit;
   }
+  .field select {
+    width: 100%; max-width: 100%; padding: 8px 10px; border: 1px solid #DDD6C8; border-radius: 6px;
+    font-size: 14px; background: #fff; font-family: inherit; color: #3B352E;
+  }
+  .receiver-box { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #DDD6C8; border-radius: 12px; background: #FFFDF8; }
+  .receiver-box[hidden] { display: none; }
+  .receiver-box .field label { font-weight: 700; color: #6B5A45; font-size: 13px; }
+  .receiver-consent { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 12.5px; color: #6B6559; line-height: 1.5; }
+  .receiver-consent[hidden] { display: none; }
+  .receiver-consent input { margin-top: 3px; width: 16px; height: 16px; flex: none; accent-color: #7A5C3E; }
+  .receiver-consent.is-missing { color: #B4462E; font-weight: 600; }
   .gender-group { display: flex; gap: 6px; width: 100%; max-width: 100%; }
   .gender-group .opt-btn { flex: 1; padding: 8px 10px; font-size: 13px; max-width: 100%; }
 
@@ -181,6 +192,18 @@
       <div class="field"><label id="name-label">이름</label><input type="text" id="name" placeholder="이름"></div>
       <div class="field"><label id="age-label">나이</label><input type="text" id="age" placeholder="나이"></div>
       <div class="field"><label id="date-label">상담 날짜</label><input type="date" id="date"></div>
+    </div>
+
+    <!-- 담당 원장님 고르기: 고르면 결과가 그 원장님의 '저장한 결과'로 바로 전달된다 -->
+    <div class="receiver-box" id="receiver-box" hidden>
+      <div class="field">
+        <label id="receiver-label" for="receiver">담당 원장님 (선택)</label>
+        <select id="receiver"><option value="" id="receiver-none">선택 안 함</option></select>
+      </div>
+      <label class="receiver-consent" id="receiver-consent" hidden>
+        <input type="checkbox" id="receiver-agree">
+        <span id="receiver-agree-text">이름·나이·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요</span>
+      </label>
     </div>
 
     <div class="cycle-question" id="cycle-question">
@@ -345,6 +368,9 @@ var EN = {
   genderMale: 'Male',
   genderFemale: 'Female',
   nameLabel: 'Name',
+  receiverLabel: 'Your therapist (optional)',
+  receiverNone: 'Not selected',
+  receiverAgree: 'I agree to send my name, age, consultation date and results to the selected therapist. Only that therapist can see them.',
   ageLabel: 'Age',
   dateLabel: 'Consultation Date',
   cycleQuestion: 'Would you also like to check changes around your menstrual cycle?',
@@ -492,6 +518,9 @@ function applyTranslations() {
   setText('name-label', currentLang === 'en' ? EN.nameLabel : '이름');
   setText('age-label', currentLang === 'en' ? EN.ageLabel : '나이');
   setText('date-label', currentLang === 'en' ? EN.dateLabel : '상담 날짜');
+  setText('receiver-label', currentLang === 'en' ? EN.receiverLabel : '담당 원장님 (선택)');
+  setText('receiver-none', currentLang === 'en' ? EN.receiverNone : '선택 안 함');
+  setText('receiver-agree-text', currentLang === 'en' ? EN.receiverAgree : '이름·나이·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요');
   setText('cycle-question-text', currentLang === 'en' ? EN.cycleQuestion : '최근 생리 전후에 나타나는 컨디션 변화도 확인하시겠어요');
   setText('calc-btn', currentLang === 'en' ? EN.calcBtn : '결과 확인하기');
   setText('page-footer', currentLang === 'en' ? EN.footer : '730스킨 이어테라피');
@@ -837,6 +866,13 @@ function focusFirstUnanswered() {
 
 function onCalcClick() {
   if (focusFirstUnanswered()) return;
+  var rSel = document.getElementById('receiver');
+  if (rSel && rSel.value && !document.getElementById('receiver-agree').checked) {
+    var rc = document.getElementById('receiver-consent');
+    rc.classList.add('is-missing');
+    rc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   calculate();
 }
 
@@ -963,7 +999,15 @@ function calculate() {
     lifestyleOtherText: lifestyleOtherText
   };
   sessionStorage.setItem('earCheckResult', JSON.stringify(payload));
-  try { sessionStorage.removeItem('earCheckSavedId'); } catch (e) {}
+  try {
+    sessionStorage.removeItem('earCheckSavedId');
+    var rs = document.getElementById('receiver');
+    if (rs && rs.value && document.getElementById('receiver-agree').checked) {
+      sessionStorage.setItem('earCheckSendTo', JSON.stringify({ code: rs.value, label: rs.options[rs.selectedIndex].getAttribute('data-name') || rs.options[rs.selectedIndex].text }));
+    } else {
+      sessionStorage.removeItem('earCheckSendTo');
+    }
+  } catch (e) {}
   storeLang(currentLang);
   location.href = 'result.html' + (location.search || '');
 }
@@ -1017,6 +1061,36 @@ setupGenderToggle();
 setupCycleToggle();
 applyTranslations();
 document.getElementById('calc-btn').addEventListener('click', onCalcClick);
+// 담당 원장님 목록 ('고객 체크 받기'를 켠 원장님만). 링크에 ?to=코드 가 있으면 미리 골라 둔다
+(function () {
+  var client = null;
+  try { client = window.parent !== window ? window.parent.supabaseClient : null; } catch (e) { client = null; }
+  if (!client || !client.rpc) return;
+  var pre = '';
+  try { pre = new URLSearchParams(location.search).get('to') || ''; } catch (e) {}
+  client.rpc('list_check_receivers').then(function (r) {
+    if (r.error || !r.data || !r.data.length) return;
+    var sel = document.getElementById('receiver');
+    r.data.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x.code;
+      o.textContent = x.display_name + (x.shop_name ? ' · ' + x.shop_name : '');
+      o.setAttribute('data-name', x.display_name);
+      sel.appendChild(o);
+    });
+    if (pre && r.data.some(function (x) { return x.code === pre; })) sel.value = pre;
+    document.getElementById('receiver-box').hidden = false;
+    var sync = function () {
+      document.getElementById('receiver-consent').hidden = !sel.value;
+      document.getElementById('receiver-consent').classList.remove('is-missing');
+    };
+    sel.addEventListener('change', sync);
+    document.getElementById('receiver-agree').addEventListener('change', function () {
+      document.getElementById('receiver-consent').classList.remove('is-missing');
+    });
+    sync();
+  }, function () {});
+})();
 // 원장님이 로그인해 있으면, 저장해 둔 고객 이름을 자동완성으로 보여 준다
 // (같은 고객을 같은 이름으로 저장해야 '저장한 결과'에서 비교할 수 있다)
 try {

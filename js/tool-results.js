@@ -279,12 +279,76 @@ window.ToolResults = (function () {
       '<p class="cmp-note">' + L('점수가 낮을수록 편안한 쪽이에요. 의학적 진단이 아니라 관리 방향을 잡기 위한 참고예요', 'Lower scores mean more comfort. This is a care reference, not a medical diagnosis.') + '</p>';
   }
 
+  // ---------- 고객 체크 받기 설정 ----------
+  // 켜 두면 고객이 자가 컨디션 체크에서 '담당 원장님'으로 나를 고를 수 있고,
+  // 결과가 내 '저장한 결과'로 바로 들어온다
+  function renderReceiverCard(box) {
+    var me = null, editing = false;
+    function link() { return window.location.origin + window.location.pathname + '#/ear-check?to=' + me.code; }
+    function draw() {
+      var head = '<h3 class="rcv-title">' + L('고객이 직접 한 체크 받기', 'Receive checks from clients') + '</h3>' +
+        '<p class="rec-help">' + L('켜 두면 고객이 자가 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
+          'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
+      if (!me || editing) {
+        box.innerHTML = head +
+          '<form class="rcv-form">' +
+            '<label>' + L('담당자 목록에 보일 이름', 'Name shown to clients') + '<input name="dn" maxlength="30" required placeholder="' + esc(L('예: 문수지 원장', 'e.g. Director Moon')) + '" value="' + esc(me ? me.display_name : '') + '"></label>' +
+            '<label>' + L('샵 이름 (선택)', 'Shop name (optional)') + '<input name="sn" maxlength="40" placeholder="' + esc(L('예: 730스킨 대구', 'e.g. 730 Skin Daegu')) + '" value="' + esc(me ? me.shop_name : '') + '"></label>' +
+            '<div class="rcv-actions">' + (me ? '<button type="button" class="admin-btn" data-act="cancel">' + L('취소', 'Cancel') + '</button>' : '') +
+            '<button type="submit" class="admin-btn rcv-on">' + (me ? L('저장', 'Save') : L('켜기', 'Turn on')) + '</button></div>' +
+          '</form>';
+        return;
+      }
+      box.innerHTML = head +
+        '<div class="rcv-status"><span class="notice-badge ' + (me.is_active ? 'on' : 'off') + '">' + (me.is_active ? L('켜짐', 'On') : L('꺼짐', 'Off')) + '</span>' +
+          '<strong>' + esc(me.display_name) + '</strong>' + (me.shop_name ? '<span class="rec-saved">' + esc(me.shop_name) + '</span>' : '') + '</div>' +
+        (me.is_active ? '<p class="rcv-link-label">' + L('내 전용 링크 (보내면 담당자가 나로 미리 골라져 있어요)', 'Your link (you are preselected)') + '</p>' +
+          '<div class="rcv-link"><code>' + esc(link()) + '</code><button type="button" class="admin-btn" data-act="copy">' + L('복사', 'Copy') + '</button></div>' : '') +
+        '<div class="rcv-actions"><button type="button" class="admin-btn" data-act="edit">' + L('이름 수정', 'Edit') + '</button>' +
+          '<button type="button" class="admin-btn" data-act="toggle">' + (me.is_active ? L('끄기', 'Turn off') : L('다시 켜기', 'Turn on')) + '</button></div>';
+    }
+    function save(dn, sn, active) {
+      return client().rpc('save_my_check_receiver', { p_display_name: dn, p_shop_name: sn, p_is_active: active }).then(function (r) {
+        if (r.error) { window.alert(L('저장하지 못했어요. 다시 시도해 주세요.', 'Couldn’t save. Please try again.')); return; }
+        return load();
+      });
+    }
+    function load() {
+      return client().rpc('my_check_receiver').then(function (r) {
+        me = (r.data && r.data[0]) || null;
+        editing = false;
+        draw();
+      });
+    }
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, dn = f.dn.value.trim();
+      if (!dn) { f.dn.focus(); return; }
+      save(dn, f.sn.value.trim(), me ? me.is_active : true);
+    });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'cancel') { editing = false; draw(); }
+      else if (act === 'edit') { editing = true; draw(); }
+      else if (act === 'toggle') save(me.display_name, me.shop_name, !me.is_active);
+      else if (act === 'copy') {
+        var done = function () { b.textContent = L('복사됨', 'Copied'); setTimeout(function () { b.textContent = L('복사', 'Copy'); }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(link()).then(done, function () { window.prompt(L('복사해 주세요', 'Copy this'), link()); });
+        else window.prompt(L('복사해 주세요', 'Copy this'), link());
+      }
+    });
+    box.innerHTML = '<p class="admin-loading">' + L('불러오는 중…', 'Loading…') + '</p>';
+    load();
+  }
+
   // ---------- 페이지 ----------
   function renderPage(container, queryString) {
     var qp = parseQuery(queryString);
     var tab = TOOLS[qp.tool] ? qp.tool : 'ear-check';
     container.innerHTML = '<p class="admin-loading">' + L('불러오는 중…', 'Loading…') + '</p>';
-    client().from('tool_results').select('id, tool, client_name, care_date, data, created_at, updated_at')
+    client().from('tool_results').select('id, tool, client_name, care_date, data, source, created_at, updated_at')
       .order('created_at', { ascending: false }).then(function (r) {
         if (r.error) { container.innerHTML = '<p class="admin-empty">' + L('불러오지 못했어요. 새로고침해 주세요.', 'Couldn’t load. Please refresh.') + '</p>'; return; }
         var rows = r.data || [];
@@ -315,8 +379,10 @@ window.ToolResults = (function () {
           esc(L(TOOLS[k].ko, TOOLS[k].en)) + ' <em>' + c + '</em></a>';
       }).join('') + '</div>' +
       '<input class="rec-search" type="search" placeholder="' + esc(L('고객 이름으로 찾기', 'Search by client name')) + '">' +
-      '<div class="admin-card rec-list"></div>';
+      '<div class="admin-card rec-list"></div>' +
+      '<div class="admin-card rcv-card"></div>';
     var list = container.querySelector('.rec-list');
+    renderReceiverCard(container.querySelector('.rcv-card'));
     function draw() {
       var groups = {}, order = [];
       rows.filter(function (r) { return r.tool === tab; }).forEach(function (r) {
@@ -334,7 +400,7 @@ window.ToolResults = (function () {
         var g = groups[k].slice().sort(function (a, b) { return sortKey(b) < sortKey(a) ? -1 : 1; });
         var name = g[0].client_name || L('이름 없음', 'No name');
         return '<a class="rec-client" href="' + href({ tool: tab, client: k }) + '">' +
-          '<span class="rec-client-main"><strong>' + esc(name) + '</strong>' +
+          '<span class="rec-client-main"><strong>' + esc(name) + (g[0].source === 'customer' ? ' <span class="rec-badge is-cust">' + L('고객이 보냄', 'From client') + '</span>' : '') + '</strong>' +
           '<span class="rec-saved">' + L('최근 ', 'Latest ') + esc(when(g[0])) + (g.length > 1 ? L(' · 처음 ', ' · First ') + esc(when(g[g.length - 1])) : '') + '</span></span>' +
           '<span class="rec-count">' + g.length + L('회', '×') + ' ›</span></a>';
       }).join('');
@@ -364,6 +430,7 @@ window.ToolResults = (function () {
         return '<div class="rec-row' + (on ? ' is-picked' : '') + '" data-id="' + esc(r.id) + '">' +
           (list.length >= 2 ? '<label class="rec-pick"><input type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + esc(L('비교에 넣기', 'Select to compare')) + '"></label>' : '') +
           '<div class="rec-main"><strong>' + esc(when(r)) + '</strong>' + (i === 0 ? '<span class="rec-badge">' + L('최근', 'Latest') + '</span>' : '') +
+            (r.source === 'customer' ? '<span class="rec-badge is-cust">' + L('고객이 보냄', 'From client') + '</span>' : '') +
             (s ? '<span class="rec-sum">' + esc(s) + '</span>' : '') +
             '<span class="rec-saved">' + L('저장 ', 'Saved ') + fmtSaved(r.updated_at || r.created_at) + '</span></div>' +
           '<div class="rec-actions">' +

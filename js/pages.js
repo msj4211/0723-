@@ -158,9 +158,9 @@ window.Pages = (function () {
   // iframe으로 띄우는 도구 페이지(자가 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261202b';
+  var TOOL_PAGE_VERSION = '20261203a';
 
-  function renderEarCheckEmbed(container) {
+  function renderEarCheckEmbed(container, queryString) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
     // 폴더로 통합했다 — 이제 항상 같은 origin(현재 페이지 자신)에서 로드되므로
     // 로컬/배포를 구분해 다른 origin을 계산해줄 필요가 없다. 예전 외부 주소
@@ -177,6 +177,9 @@ window.Pages = (function () {
         EAR_CHECK_SRC = '/ear-check/result.html?v=' + TOOL_PAGE_VERSION;
       }
     } catch (e) {}
+    // 원장님 개인 링크(#/ear-check?to=코드)로 들어오면 담당 원장님을 미리 골라 둔다
+    var toMatch = /(?:^|&)to=([A-Za-z0-9]{6,20})(?:&|$)/.exec(queryString || '');
+    if (toMatch && EAR_CHECK_SRC.indexOf('/ear-check/?') === 0) EAR_CHECK_SRC += '&to=' + toMatch[1];
 
     container.innerHTML = `
       <div class="iframe-page">
