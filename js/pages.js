@@ -158,7 +158,7 @@ window.Pages = (function () {
   // iframe으로 띄우는 도구 페이지(셀프 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261203r';
+  var TOOL_PAGE_VERSION = '20261203s';
 
   function renderEarCheckEmbed(container, queryString) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
@@ -346,13 +346,18 @@ window.Pages = (function () {
   }
 
   // 속편한 체크: 고객이 장부(위·간·심장·비장·폐·신장·담낭·장·방광)를 골라 직접 체크하는 자가 체크.
-  // 결과는 화면에만 보이고 저장하지 않는다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
-  function renderBodyCheckEmbed(container) {
+  // 담당 원장님을 고르면 결과가 그 원장님의 '저장한 결과'로 간다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
+  function renderBodyCheckEmbed(container, queryString) {
+    // 원장님 개인 링크(#/body-check?to=코드)로 들어오면 담당 원장님을 미리 골라 둔다
+    // #/body-check?organ=lung 처럼 장부를 붙이면 그 체크리스트가 바로 열린다
+    var toMatch = /(?:^|&)to=([A-Za-z0-9-]{6,30})(?:&|$)/.exec(queryString || '');
+    var organMatch = /(?:^|&)organ=([a-z]{2,20})(?:&|$)/.exec(queryString || '');
+    var src = '/body-check/?v=' + TOOL_PAGE_VERSION + (toMatch ? '&to=' + toMatch[1] : '') + (organMatch ? '#' + organMatch[1] : '');
     container.innerHTML = `
       <div class="iframe-page is-fullheight">
         <iframe
           class="embed-frame diary-frame body-check-frame"
-          src="/body-check/?v=${TOOL_PAGE_VERSION}"
+          src="${src}"
           title="730 속편한 체크"
           loading="lazy"></iframe>
       </div>
