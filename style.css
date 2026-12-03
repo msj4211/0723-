@@ -6083,3 +6083,8 @@ body.file-viewer-open { overflow: hidden; }
 .rcv-claim-row small { color: #8A847E; }
 .rcv-hint { font-size: 0.82rem; color: #8A847E; margin: 0.2rem 0 0.8rem; word-break: keep-all; }
 .rcv-card { margin: 0 0 1.25rem; }
+
+/* 팀 안내 명확하게 (2026-12-03) */
+.welcome-popup-tool-note { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 10px; background: #FFF6D6; font-size: 0.85rem; font-weight: 600; color: #3B352E; text-align: center; word-break: keep-all; }
+.welcome-popup-tool-go { grid-column: 1 / -1; width: 100%; padding: 0.75rem 1rem; border-radius: 999px; border: 1px solid #DDD6CE; background: #FFFFFF; color: #3B352E; font: inherit; font-weight: 700; cursor: pointer; }
+.auth-team-link { display: inline-block; margin-top: 0.4rem; font-weight: 700; color: #7A5C3E; text-decoration: underline; }

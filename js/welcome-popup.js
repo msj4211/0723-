@@ -30,8 +30,19 @@
     return !!(window.AccessControl && window.AccessControl.getCurrentState() === 'loggedOut');
   }
 
+  // 바로 체크할 수 있는 도구 화면 (링크로 받아서 처음 들어오는 경우가 많다)
+  var FREE_TOOLS = ['ear-check', 'body-check'];
+  function routeName() { return (window.location.hash || '').replace(/^#\/?/, '').split('?')[0]; }
+  function isFreeTool() { return FREE_TOOLS.indexOf(routeName()) !== -1; }
+  // 메인이 아니어도, 링크로 들어와 처음 본 화면이면 이번 방문에 한 번 띄운다
+  var ENTRY_KEY = 'welcomePopupEntryShown';
+  var entryRoute = routeName();
+  function isEntryPage() {
+    return routeName() === entryRoute && storageGet('sessionStorage', ENTRY_KEY) !== '1';
+  }
+
   function shouldShow() {
-    return isHome() && isLoggedOut() && !hiddenToday() && !overlay;
+    return (isHome() || isEntryPage()) && isLoggedOut() && !hiddenToday() && !overlay;
   }
 
   var hideTodayBox = null;
@@ -64,7 +75,9 @@
 
   function show() {
     if (!shouldShow()) return;
+    if (!isHome()) storageSet('sessionStorage', ENTRY_KEY, '1');
     var t = window.t;
+    var onTool = isFreeTool();
 
     overlay = el('div', 'welcome-popup-overlay');
     var box = el('div', 'welcome-popup');
@@ -91,6 +104,7 @@
     });
     box.appendChild(list);
     box.appendChild(el('p', 'welcome-popup-note', t('accessBenefitNote')));
+    if (onTool) box.appendChild(el('p', 'welcome-popup-tool-note', t('welcomePopupToolNote')));
 
     var actions = el('div', 'welcome-popup-actions');
     // 사이트 콘텐츠는 팀(유료 가맹) 멤버 전용이라, 처음 온 사람에게는 팀 안내·신청(#/apply)을
@@ -109,6 +123,12 @@
     });
     actions.appendChild(signup);
     actions.appendChild(memberSignup);
+    if (onTool) {
+      var toolGo = el('button', 'welcome-popup-tool-go', t('welcomePopupToolGo'));
+      toolGo.type = 'button';
+      toolGo.addEventListener('click', close);
+      actions.appendChild(toolGo);
+    }
     box.appendChild(actions);
 
     var footer = el('div', 'welcome-popup-footer');
@@ -145,8 +165,8 @@
       else close();
     });
     window.addEventListener('hashchange', function () {
-      if (!isHome()) close();
-      else schedule();
+      if (isHome()) schedule();
+      else if (!isEntryPage()) close();
     });
   }
 
