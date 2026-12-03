@@ -88,6 +88,7 @@ window.Pages = (function () {
               <p class="hero-desc" data-i18n="heroDesc">오늘의 몸 상태를 확인하고<br>나에게 필요한 귀 혈자리를 찾아보세요</p>
               <div class="hero-actions">
                 <a href="#/ear-check" class="hero-btn-primary" data-i18n="heroBtnPrimary">셀프 컨디션 체크 시작하기</a>
+                <a href="#/body-check" class="hero-btn-primary" data-i18n="heroBtnBodyCheck">속편한 체크 시작하기</a>
                 <a href="#/ear-point" class="hero-btn-secondary" data-i18n="heroBtnSecondary">이어포인트 둘러보기</a>
               </div>
             </div>
