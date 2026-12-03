@@ -131,6 +131,20 @@
   .send-msg.fail { color: #B4462E; border-color: #E3B4A6; }
   .save-msg { font-size: 12.5px; color: #6B6559; margin: 6px 0 0; text-align: center; }
   @media (max-width: 420px) { .info-grid { grid-template-columns: 1fr; } }
+
+  /* 반사점 배합 (승인 회원만) */
+  .pts-card { border-color: var(--sel-bd); }
+  .pts-card .lock { font-size: 11px; font-weight: 400; color: var(--sub); margin-left: 6px; }
+  .pts-ear { font-size: 12.5px; color: #6B6559; margin: 0 0 10px; }
+  .pts-row { padding: 8px 0; border-top: 1px dashed var(--line); }
+  .pts-row:first-of-type { border-top: none; padding-top: 0; }
+  .pts-row b { display: block; font-size: 13.5px; margin-bottom: 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12.5px; border: 1px solid var(--sel-bd); border-radius: 999px; padding: 3px 10px; color: var(--sel-ink); background: #fff; }
+  .chip.main { background: var(--sel-bg); font-weight: 700; }
+  .chip small { color: var(--sub); font-weight: 400; margin-left: 3px; }
+  .pts-sum { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .pts-note { font-size: 12px; color: #6B6559; margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -627,6 +641,11 @@ function renderResult(opt) {
       sheet.appendChild(cc);
     }
 
+    // 반사점 배합: 승인 회원(원장님)에게만 데이터베이스가 돌려준다
+    var ptsBox = el('div');
+    sheet.appendChild(ptsBox);
+    renderPoints(ptsBox, key, idx);
+
     // 함께 해 보면 좋은 체크리스트
     var sees = [];
     idx.forEach(function (i) { var s = o.items[i].see; if (s && s !== key && sees.indexOf(s) === -1) sees.push(s); });
@@ -689,6 +708,72 @@ function renderResult(opt) {
   v.appendChild(sheet);
   show('v-result');
   try { gtag('event', 'organ_check_complete', { event_category: 'engagement', event_label: key + ':' + n }); } catch (e) {}
+}
+
+// ── 반사점 배합 (승인 회원만) ──
+var pointsPromise = null;
+function loadPoints() {
+  if (pointsPromise) return pointsPromise;
+  var client = parentClient(), state = null;
+  try { state = window.parent.AccessControl ? window.parent.AccessControl.getCurrentState() : null; } catch (e) { state = null; }
+  if (!client || !client.rpc || state !== 'approved') return Promise.resolve(null);
+  pointsPromise = client.rpc('body_check_points').then(function (r) {
+    if (r.error || !r.data) { pointsPromise = null; return null; }
+    return r.data;
+  }, function () { pointsPromise = null; return null; });
+  return pointsPromise;
+}
+function chips(list, mainName) {
+  var w = el('div', 'chips');
+  list.forEach(function (p) { w.appendChild(el('span', 'chip' + (p === mainName ? ' main' : ''), p)); });
+  return w;
+}
+function renderPoints(box, key, idx) {
+  if (!idx.length) return;
+  loadPoints().then(function (P) {
+    if (!P || !P[key] || !box.isConnected) return;
+    var o = ORGANS[key], op = P[key];
+    var card = el('div', 'card pts-card');
+    var h = el('h3', null, '반사점 배합');
+    h.appendChild(el('span', 'lock', '승인 회원만 보여요'));
+    card.appendChild(h);
+    card.appendChild(el('p', 'pts-ear', '관찰 귀: ' + op.ear));
+    var tally = {}, order = [];
+    idx.forEach(function (i) {
+      var list = op.pts[i] || [];
+      var row = el('div', 'pts-row');
+      row.appendChild(el('b', null, o.items[i].t));
+      row.appendChild(chips(list, list[0]));
+      card.appendChild(row);
+      list.forEach(function (p) { if (!tally[p]) { tally[p] = 0; order.push(p); } tally[p]++; });
+    });
+    // 신장 2단계 유형 배합
+    if (key === 'kidney' && op.types && idx.length >= 2) {
+      var y = state.pairs.filter(function (p) { return p === 'yang'; }).length;
+      var yi = state.pairs.filter(function (p) { return p === 'yin'; }).length;
+      if (y + yi === 6) {
+        var kt = y >= 4 ? 'yang' : (yi >= 4 ? 'yin' : 'both');
+        var kr = el('div', 'pts-row');
+        kr.appendChild(el('b', null, '2단계 · ' + KIDNEY_TYPES[kt].t));
+        kr.appendChild(chips(op.types[kt], '신장'));
+        card.appendChild(kr);
+      }
+    }
+    if (idx.length > 1) {
+      var sum = el('div', 'pts-sum');
+      sum.appendChild(el('b', null, '모아 보면 (겹치는 횟수 순)'));
+      var w = el('div', 'chips');
+      order.slice().sort(function (a, b) { return tally[b] - tally[a]; }).forEach(function (p) {
+        var c = el('span', 'chip' + (tally[p] > 1 ? ' main' : ''), p);
+        if (tally[p] > 1) c.appendChild(el('small', null, '×' + tally[p]));
+        w.appendChild(c);
+      });
+      sum.appendChild(w);
+      card.appendChild(sum);
+    }
+    card.appendChild(el('p', 'pts-note', P.note || ''));
+    box.appendChild(card);
+  });
 }
 
 // ── 이름 · 날짜 · 담당 원장님 ──
