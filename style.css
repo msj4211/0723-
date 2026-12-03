@@ -6116,3 +6116,9 @@ body.file-viewer-open { overflow: hidden; }
 .files-picked-list li { font-size: 0.85rem; font-weight: 500; color: #3B352E; word-break: break-all; }
 .files-picked-list li b { color: #7A5C3E; }
 .files-picked-list li.is-skip { color: #B0A896; }
+.files-picked-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.files-picked-name { min-width: 0; word-break: break-all; }
+.files-picked-remove { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #E3D9CF; background: #FFFFFF; color: #B4462E; font-size: 0.75rem; cursor: pointer; line-height: 1; }
+.files-picked-remove:hover { background: #FCE8E3; }
+.files-picked-clear-row { justify-content: flex-end !important; }
+.files-picked-clear { border: none; background: none; color: #B4462E; font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
