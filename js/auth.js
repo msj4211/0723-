@@ -297,6 +297,14 @@
     checkPendingConfirmation();
   }
 
+  // 가입 안내 문구 속 '팀 알아보기' 링크를 누르면 창을 닫고 팀 안내로 간다
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.auth-team-link');
+    if (!a) return;
+    var m = document.getElementById('auth-modal');
+    if (m && !m.hidden) closeModal();
+  });
+
   function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('no-scroll');
