@@ -38,6 +38,7 @@ window.Activity = (function () {
     ['apply', '팀 신청'],
     ['search', '검색'],
     ['diary', 'PMS 다이어리'],
+    ['body-check', '오장육부 컨디션 체크'],
     ['trouble', '트러블 다이어리'],
     ['consent', '관리 동의서']
   ];

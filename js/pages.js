@@ -158,7 +158,7 @@ window.Pages = (function () {
   // iframe으로 띄우는 도구 페이지(자가 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261203a';
+  var TOOL_PAGE_VERSION = '20261203b';
 
   function renderEarCheckEmbed(container, queryString) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
@@ -343,6 +343,21 @@ window.Pages = (function () {
       </div>
     `;
     setupEmbedHeaderAutoHide(container.querySelector('.diary-frame'));
+  }
+
+  // 오장육부 컨디션 체크: 고객이 직접 답하는 25문항 자가 체크(오장육부 짝 장부 5묶음).
+  // 결과는 화면에만 보이고 저장하지 않는다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
+  function renderBodyCheckEmbed(container) {
+    container.innerHTML = `
+      <div class="iframe-page is-fullheight">
+        <iframe
+          class="embed-frame diary-frame body-check-frame"
+          src="/body-check/?v=${TOOL_PAGE_VERSION}"
+          title="730 오장육부 컨디션 체크"
+          loading="lazy"></iframe>
+      </div>
+    `;
+    setupEmbedHeaderAutoHide(container.querySelector('.body-check-frame'));
   }
 
   // 고객 관리 동의서: 승인된 원장님이 고객에게 보여주거나 인쇄해 서명받는 양식.
@@ -3216,6 +3231,8 @@ window.Pages = (function () {
     diary: renderDiaryEmbed,
 
     trouble: renderTroubleEmbed,
+
+    bodyCheck: renderBodyCheckEmbed,
 
     consent: function (container) {
       window.AccessControl.checkEducationAccess(container, function (c) {
