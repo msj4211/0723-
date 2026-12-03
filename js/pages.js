@@ -345,7 +345,7 @@ window.Pages = (function () {
     setupEmbedHeaderAutoHide(container.querySelector('.diary-frame'));
   }
 
-  // 오장육부 컨디션 체크: 고객이 직접 답하는 25문항 자가 체크(오장육부 짝 장부 5묶음).
+  // 오장육부 체크리스트: 고객이 장부(위·간·심장·비장·폐·신장·담낭·장·방광)를 골라 직접 체크하는 자가 체크.
   // 결과는 화면에만 보이고 저장하지 않는다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
   function renderBodyCheckEmbed(container) {
     container.innerHTML = `
@@ -353,7 +353,7 @@ window.Pages = (function () {
         <iframe
           class="embed-frame diary-frame body-check-frame"
           src="/body-check/?v=${TOOL_PAGE_VERSION}"
-          title="730 오장육부 컨디션 체크"
+          title="730 오장육부 체크리스트"
           loading="lazy"></iframe>
       </div>
     `;
