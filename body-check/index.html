@@ -36,8 +36,11 @@
   .group-title { font-size: 13px; font-weight: 700; color: var(--brown); margin: 18px 2px 8px; }
   .group-title:first-of-type { margin-top: 0; }
   .group-title span { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
-  .organ-card.all-card { width: 100%; margin: 0 0 6px; border-color: var(--brand); background: #FFFBEA; }
-  .organ-card.all-card:hover { background: #FFF4C7; }
+  /* 메인 화면 노란 버튼과 같은 노란색 (#FFCC00) */
+  .organ-card.all-card { width: 100%; margin: 0 0 6px; border-color: #FFCC00; background: #FFCC00; color: #000; }
+  .organ-card.all-card:hover { background: #F2C200; border-color: #F2C200; }
+  .organ-card.all-card small { color: #3B352E; }
+  .organ-card.all-card .cnt { color: #3B352E; border-color: rgba(0, 0, 0, 0.35); background: transparent; }
   .all-card b { font-size: 16px; }
   .home-or { font-size: 12.5px; color: var(--sub); margin: 12px 2px 14px; }
   .part-organ { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
