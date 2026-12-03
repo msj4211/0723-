@@ -299,8 +299,14 @@ window.EduFiles = (function () {
         categoryField('') +
         '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2" placeholder="자료에 담긴 내용 (선택)"></textarea></label>' +
         downloadField(false) +
-        '<label class="cert-form-field cert-form-field--wide"><span>파일 (PDF · jpg · png, 여러 개 한꺼번에 가능) <em>*</em></span><input name="file" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"></label>' +
-        '<p class="vid-hint cert-form-field--wide files-multi-hint">여러 개를 고르면 파일마다 따로 올라가요. 제목은 파일 이름으로 정해지고, 위 제목을 적으면 「제목 · 파일 이름」이 돼요</p>' +
+        '<div class="cert-form-field cert-form-field--wide"><span>파일 (PDF · jpg · png) <em>*</em></span>' +
+          '<div class="files-pick">' +
+            '<label class="admin-btn files-pick-btn">파일 고르기<input name="file" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden></label>' +
+            '<label class="admin-btn files-pick-btn files-pick-folder">폴더째 고르기<input name="folder" type="file" webkitdirectory directory multiple hidden></label>' +
+            '<span class="files-picked">고른 파일 없음</span>' +
+          '</div></div>' +
+        '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="auto_publish" checked> <span><b>가맹점 폴더는 그 원장님께 바로 공개</b><small>폴더 이름이 인증점 지점명·샵 이름과 같으면(예: 구미점), 그 인증점에 연결된 원장님을 볼 사람으로 정하고 바로 공개해요</small></span></label>' +
+        '<p class="vid-hint cert-form-field--wide files-multi-hint">가맹점별 폴더가 들어 있는 상위 폴더를 「폴더째 고르기」로 고르면 한 번에 다 올라가요. 제목은 「폴더 이름 · 파일 이름」으로 정해져요</p>' +
         '</div>' +
         '<div class="vid-progress" hidden><div class="vid-progress-bar"></div><span class="vid-progress-text"></span></div>' +
         '<p class="cert-form-msg" aria-live="polite"></p>' +
@@ -406,6 +412,38 @@ window.EduFiles = (function () {
     function warn(e) { e.preventDefault(); e.returnValue = ''; }
     // 파일 이름에서 확장자를 뺀 부분 (제목으로 쓴다)
     function stemOf(n) { return String(n || '').replace(/\.[^.]+$/, '').trim() || '자료'; }
+    // 폴더째 고른 파일의 바로 위 폴더 이름 (고른 맨 위 폴더 바로 안의 파일이면 없음)
+    function folderOf(file) {
+      var parts = String(file.webkitRelativePath || '').split('/');
+      return parts.length >= 3 ? parts[parts.length - 2].trim() : '';
+    }
+    // 폴더 이름과 인증점(지점명·샵 이름)이 하나로 딱 맞으면, 그 인증점에 연결된 원장님 계정
+    function shopOwnerFor(shops, folder) {
+      var k = function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); };
+      var fk = k(folder);
+      var hit = shops.filter(function (s) {
+        return s.owner_user_id && (k(s.branch) === fk || k(s.shop_name) === fk || k(s.shop_name + s.branch) === fk || (fk.length >= 2 && k(s.branch).indexOf(fk) !== -1));
+      });
+      var ids = hit.map(function (s) { return s.owner_user_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      return ids.length === 1 ? ids[0] : null;
+    }
+
+    // 파일 고르기와 폴더째 고르기 중 마지막에 고른 것만 쓴다. 고른 개수를 보여 준다
+    card.addEventListener('change', function (e) {
+      var inp = e.target;
+      if (!inp.form || !inp.form.classList.contains('vid-upload') || inp.type !== 'file') return;
+      var f = inp.form, other = inp.name === 'folder' ? f.elements.file : f.elements.folder;
+      if (other) other.value = '';
+      var list = Array.prototype.slice.call(inp.files || []).filter(function (x) { return !/^\./.test(x.name); });
+      var out = f.querySelector('.files-picked');
+      if (!out) return;
+      if (!list.length) { out.textContent = '고른 파일 없음'; return; }
+      if (inp.name === 'folder') {
+        var groups = {};
+        list.forEach(function (x) { var g = folderOf(x) || '(맨 위)'; groups[g] = (groups[g] || 0) + 1; });
+        out.textContent = '폴더 ' + Object.keys(groups).length + '개 · 파일 ' + list.length + '개 (' + Object.keys(groups).map(function (g) { return g + ' ' + groups[g]; }).join(', ') + ')';
+      } else out.textContent = list.length === 1 ? list[0].name : '파일 ' + list.length + '개';
+    });
 
     card.addEventListener('submit', function (e) {
       var f = e.target;
@@ -413,65 +451,86 @@ window.EduFiles = (function () {
         e.preventDefault();
         var msg = f.querySelector('.cert-form-msg');
         var title = f.elements.title.value.trim();
-        var files = Array.prototype.slice.call(f.elements.file.files || []);
-        if (!files.length) { msg.textContent = '올릴 파일을 골라 주세요'; return; }
-        if (files.length === 1 && !title) title = stemOf(files[0].name);
-        var bad = files.filter(function (x) { return !typeOf(x); });
-        if (bad.length) { msg.textContent = 'PDF나 jpg·png 이미지만 올릴 수 있어요 (' + bad.map(function (x) { return x.name; }).join(', ') + '). PPT나 워드는 PDF로 저장해서 올려 주세요'; return; }
+        // 폴더째 고른 경우 폴더 안 파일 전부 (숨김 파일·지원 안 하는 파일은 건너뜀)
+        var picked = Array.prototype.slice.call((f.elements.folder.files && f.elements.folder.files.length ? f.elements.folder.files : f.elements.file.files) || []);
+        var skipped = [];
+        var files = picked.filter(function (x) {
+          if (/^\./.test(x.name)) return false;
+          if (!typeOf(x)) { skipped.push(x.name); return false; }
+          return true;
+        });
+        if (!files.length) { msg.textContent = skipped.length ? '올릴 수 있는 파일이 없어요 (PDF·jpg·png만 가능)' : '올릴 파일이나 폴더를 골라 주세요'; return; }
         var btn = f.querySelector('button[type="submit"]');
         var bar = f.querySelector('.vid-progress'), fill = f.querySelector('.vid-progress-bar'), txt = f.querySelector('.vid-progress-text');
+        var autoPublish = f.elements.auto_publish.checked;
         var common = {
           p_description: f.elements.description.value.trim(), p_category: f.elements.category.value.trim(),
-          p_allow_download: f.elements.allow_download.checked, p_is_active: false, p_sort_order: 0
+          p_allow_download: f.elements.allow_download.checked, p_sort_order: 0
         };
         btn.disabled = true; busy = true; msg.textContent = '';
         bar.hidden = false;
         window.addEventListener('beforeunload', warn);
-        var done = [], failed = [];
-        // 파일마다 따로 자료를 만들고 차례로 올린다 (하나가 실패해도 나머지는 계속)
-        var chain = Promise.resolve();
-        files.forEach(function (file, i) {
-          chain = chain.then(function () {
-            var t = typeOf(file);
-            var name = files.length === 1 ? title : (title ? title + ' · ' : '') + stemOf(file.name);
-            var base = Object.assign({ p_title: name.slice(0, 120) }, common);
-            var newId = null;
-            var head = files.length > 1 ? (i + 1) + '/' + files.length + ' ' : '';
-            return client.rpc('admin_save_file', Object.assign({ p_id: null, p_storage_path: null, p_file_type: null, p_file_size: null }, base)).then(function (r) {
-              if (r.error) throw new Error(r.error.message);
-              newId = r.data;
-              var objectName = newId + '/' + Date.now() + '.' + t.ext;
-              return window.EduVideos.uploadFile(file, objectName, function (p) {
-                var all = (i + p) / files.length;
-                fill.style.width = (all * 100).toFixed(1) + '%';
-                txt.textContent = head + '올리는 중 ' + Math.floor(p * 100) + '% · ' + file.name + ' (' + fmtSize(file.size) + ')';
-              }, BUCKET, t.mime).then(function () {
-                return client.rpc('admin_save_file', Object.assign({ p_id: newId, p_storage_path: objectName, p_file_type: t.kind, p_file_size: file.size }, base));
-              }).then(function (r2) {
-                if (r2 && r2.error) throw new Error(r2.error.message);
-                done.push(newId);
+        var done = [], failed = [], published = [], unmatched = {};
+        client.rpc('admin_list_certified_shops').then(function (rs) {
+          var shops = (rs && rs.data) || [];
+          var chain = Promise.resolve();
+          files.forEach(function (file, i) {
+            chain = chain.then(function () {
+              var t = typeOf(file);
+              var group = folderOf(file);
+              var name = group ? group + ' · ' + stemOf(file.name) : (files.length === 1 && title ? title : (title ? title + ' · ' : '') + stemOf(file.name));
+              if (group && title) name = title + ' · ' + name;
+              var base = Object.assign({ p_title: name.slice(0, 120), p_is_active: false }, common);
+              var owner = group ? shopOwnerFor(shops, group) : null;
+              if (group && !owner) unmatched[group] = 1;
+              var newId = null;
+              var head = files.length > 1 ? (i + 1) + '/' + files.length + ' ' : '';
+              return client.rpc('admin_save_file', Object.assign({ p_id: null, p_storage_path: null, p_file_type: null, p_file_size: null }, base)).then(function (r) {
+                if (r.error) throw new Error(r.error.message);
+                newId = r.data;
+                var objectName = newId + '/' + Date.now() + '.' + t.ext;
+                return window.EduVideos.uploadFile(file, objectName, function (p) {
+                  fill.style.width = ((i + p) / files.length * 100).toFixed(1) + '%';
+                  txt.textContent = head + '올리는 중 ' + Math.floor(p * 100) + '% · ' + (group ? group + '/' : '') + file.name + ' (' + fmtSize(file.size) + ')';
+                }, BUCKET, t.mime).then(function () {
+                  var fin = Object.assign({}, base, { p_id: newId, p_storage_path: objectName, p_file_type: t.kind, p_file_size: file.size });
+                  if (!(owner && autoPublish)) return client.rpc('admin_save_file', fin);
+                  return client.rpc('admin_set_file_viewers', { p_file_id: newId, p_user_ids: [owner] }).then(function (rv) {
+                    if (rv.error) throw new Error(rv.error.message);
+                    fin.p_is_active = true;
+                    return client.rpc('admin_save_file', fin).then(function (r3) { if (!r3.error) published.push(newId); return r3; });
+                  });
+                }).then(function (r2) {
+                  if (r2 && r2.error) throw new Error(r2.error.message);
+                  done.push(newId);
+                });
+              }).catch(function (err) {
+                failed.push(file.name + ' (' + window.EduVideos.uploadErrorText(err) + ')');
+                if (newId) return client.rpc('admin_delete_file', { p_id: newId });
               });
-            }).catch(function (err) {
-              failed.push(file.name + ' (' + window.EduVideos.uploadErrorText(err) + ')');
-              if (newId) return client.rpc('admin_delete_file', { p_id: newId });
             });
           });
-        });
-        chain.then(function () {
+          return chain;
+        }).then(function () {
           window.removeEventListener('beforeunload', warn);
           busy = false; btn.disabled = false; bar.hidden = true; fill.style.width = '0';
           if (!done.length) { msg.textContent = '올리지 못했어요: ' + failed.join(', '); msg.style.wordBreak = 'break-all'; return; }
-          picking = done.length === 1 ? done[0] : null;
+          picking = done.length === 1 && !published.length ? done[0] : null;
           return load().then(function () {
-            var top = card.querySelector('.cert-form-msg');
-            var info = done.length + '개 다 올라갔어요. 아래 목록에서 자료마다 볼 사람을 고르고 공개하기를 눌러 주세요' +
-              (failed.length ? ' · 올리지 못한 파일: ' + failed.join(', ') : '');
+            var parts = [done.length + '개 올렸어요'];
+            if (published.length) parts.push(published.length + '개는 가맹점 원장님께 바로 공개했어요');
+            var um = Object.keys(unmatched);
+            if (um.length) parts.push('인증점과 이름이 맞지 않는 폴더(' + um.join(', ') + ')는 아래에서 볼 사람을 골라 공개해 주세요');
+            else if (done.length > published.length) parts.push('나머지는 아래에서 볼 사람을 고르고 공개해 주세요');
+            if (skipped.length) parts.push('건너뛴 파일: ' + skipped.join(', '));
+            if (failed.length) parts.push('올리지 못한 파일: ' + failed.join(', '));
+            var top = card.querySelector('.vid-upload .cert-form-msg');
             if (picking) {
               var note = card.querySelector('[data-picker] .cert-form-msg');
               if (note) note.textContent = '다 올라갔어요. 볼 사람을 고르고 저장한 뒤 공개하기를 눌러 주세요';
               var pk = card.querySelector('[data-picker]');
               if (pk) pk.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } else if (top) { top.textContent = info; top.style.wordBreak = 'keep-all'; }
+            } else if (top) { top.textContent = parts.join(' · '); top.style.wordBreak = 'keep-all'; }
           });
         });
         return;
