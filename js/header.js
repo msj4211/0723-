@@ -187,6 +187,9 @@
     document.querySelectorAll('[data-access-state]').forEach(function (el) {
       var allowedStates = el.dataset.accessState.split(/\s+/);
       el.hidden = allowedStates.indexOf(state) === -1;
+      // 메뉴 글자만 숨기면 빈 칸(li)이 남아 메뉴 사이가 벌어져 보인다 → 칸도 같이 숨긴다
+      var li = el.parentElement;
+      if (li && li.tagName === 'LI' && li.children.length === 1) li.hidden = el.hidden;
     });
   }
 
