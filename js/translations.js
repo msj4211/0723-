@@ -115,7 +115,7 @@ window.translations = {
     mypageApprovedSince: '교육생 승인일: {date}',
 
     navEarCheck: '자가 컨디션 체크',
-    navBodyCheck: '오장육부 컨디션 체크',
+    navBodyCheck: '오장육부 체크리스트',
     navDiary: 'PMS 다이어리',
     navTrouble: '트러블 다이어리',
     navConsent: '고객 동의서',
@@ -587,7 +587,7 @@ window.translations = {
     mypageApprovedSince: 'Approved on {date}',
 
     navEarCheck: 'Self Condition Check',
-    navBodyCheck: 'Organ Condition Check',
+    navBodyCheck: 'Organ Checklists',
     navDiary: 'PMS Diary',
     navTrouble: 'Trouble Diary',
     navConsent: 'Client Consent Form',

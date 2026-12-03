@@ -9,8 +9,8 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>오장육부 컨디션 체크 | 730스킨</title>
-<meta name="description" content="25가지 질문으로 내 몸의 오장육부 컨디션 흐름을 살펴보는 730스킨 이어테라피 자가 체크">
+<title>오장육부 체크리스트 | 730스킨</title>
+<meta name="description" content="위·간·심장·비장·폐·신장·담낭·장·방광, 장부별 체크리스트로 내 몸의 흐름을 살펴보는 730스킨 이어테라피 자가 체크">
 <style>
   :root {
     --ink: #2E2A26; --sub: #8A8378; --line: #DDD6C8; --brown: #7A5C3E; --terra: #A5563F;
@@ -24,41 +24,62 @@
   }
   .wrap { max-width: 640px; margin: 0 auto; position: relative; }
   .home-link { position: absolute; top: 0; left: 0; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: 0.5px; }
+  .back-link { display: inline-block; font-size: 13px; color: var(--brown); text-decoration: none; margin: 0 0 12px; cursor: pointer; background: none; border: none; padding: 0; font-family: inherit; }
   header { text-align: center; margin-bottom: 22px; }
   header .sub { color: var(--brown); font-size: 13px; letter-spacing: 1px; margin-bottom: 4px; }
   header h1 { font-size: 22px; margin: 0 0 8px; }
   header p { font-size: 13px; color: var(--sub); margin: 0; }
+  .view { display: none; }
+  .view.on { display: block; }
+
+  /* 장부 고르기 */
+  .group-title { font-size: 13px; font-weight: 700; color: var(--brown); margin: 18px 2px 8px; }
+  .group-title:first-of-type { margin-top: 0; }
+  .group-title span { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
+  .organ-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .organ-card {
+    text-align: left; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 14px 14px 12px;
+    font-family: inherit; color: var(--ink); cursor: pointer; transition: all .15s;
+  }
+  .organ-card:hover { border-color: var(--brown); background: var(--soft); }
+  .organ-card b { display: block; font-size: 15px; margin-bottom: 3px; }
+  .organ-card small { display: block; font-size: 12px; color: var(--sub); line-height: 1.45; }
+  .organ-card .cnt { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--brown); border: 1px solid var(--sel-bd); border-radius: 999px; padding: 1px 8px; }
 
   .sheet { border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px 22px; }
-  .intro { font-size: 13px; color: #6B6559; margin: 0 0 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .intro { font-size: 13.5px; color: #4A443D; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
   .intro b { color: var(--brown); }
+  .part-title { font-size: 14px; font-weight: 700; color: var(--brown); margin: 18px 0 4px; }
+  .part-note { font-size: 12.5px; color: var(--sub); margin: 0 0 8px; }
 
-  .group { border-top: 1px solid var(--line); padding: 16px 0 10px; }
-  .group:first-of-type { border-top: none; }
-  .group h2 { font-size: 14px; font-weight: 700; color: var(--brown); margin: 0 0 2px; }
-  .group .organ { font-size: 12px; color: var(--sub); margin: 0 0 10px; }
-
-  .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; flex-wrap: wrap; border-radius: 12px; }
-  .item-label { font-size: 14px; color: #3A3530; flex: 1 1 220px; }
-  .btn-group { display: flex; gap: 4px; flex-shrink: 0; }
-  .opt-btn {
-    border: 1px solid var(--line); background: #FFFFFF; color: var(--sub);
-    font-size: 12px; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all .15s;
+  /* 체크 문항 */
+  .chk {
+    display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; font-family: inherit; font-size: 14.5px; color: #3A3530;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 8px; cursor: pointer; transition: all .15s;
   }
-  .opt-btn:hover { background: var(--soft); border-color: var(--brown); color: var(--ink); }
-  .opt-btn:focus-visible { outline: 3px solid rgba(122, 92, 62, 0.3); outline-offset: 2px; }
-  .opt-btn.active { background: var(--sel-bg); border-color: var(--sel-bd); color: var(--sel-ink); font-weight: 700; }
-  .item-row.unanswered.show-missing { box-shadow: inset 0 0 0 1.5px var(--terra); padding-left: 8px; }
+  .chk:hover { border-color: var(--brown); }
+  .chk .box { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--sel-bd); border-radius: 5px; margin-top: 1px; position: relative; background: #fff; }
+  .chk.on { background: var(--sel-bg); border-color: var(--sel-bd); color: var(--sel-ink); font-weight: 600; }
+  .chk.on .box { background: var(--brown); border-color: var(--brown); }
+  .chk.on .box::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-  .progress-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 14px; font-size: 12.5px; color: #6B6559; }
-  .unanswered-count { color: #B0522F; font-weight: 700; }
+  /* 신장 2단계: 두 답 중 하나 고르기 */
+  .pair { border-top: 1px solid var(--line); padding: 10px 0; }
+  .pair:first-of-type { border-top: none; }
+  .pair-q { font-size: 14px; margin: 0 0 8px; color: #3A3530; }
+  .pair-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opt-btn { border: 1px solid var(--line); background: #fff; color: var(--sub); font-size: 12.5px; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .opt-btn:hover { background: var(--soft); border-color: var(--brown); color: var(--ink); }
+  .opt-btn.active { background: var(--sel-bg); border-color: var(--sel-bd); color: var(--sel-ink); font-weight: 700; }
+  #kidney-part2 { display: none; }
+  #kidney-part2.on { display: block; }
+
+  .count-row { font-size: 12.5px; color: #6B6559; margin: 12px 0 0; }
   .calc-btn {
-    width: 100%; padding: 14px; margin-top: 10px; font-size: 15px; font-weight: 700; font-family: inherit;
+    display: block; width: 100%; padding: 14px; margin-top: 10px; font-size: 15px; font-weight: 700; font-family: inherit; text-align: center; text-decoration: none;
     background: var(--brand); color: #000; border: 1px solid var(--brand); border-radius: 999px; cursor: pointer; transition: all .2s;
   }
   .calc-btn:hover { background: var(--terra); border-color: var(--terra); color: #fff; }
-  .calc-btn.is-disabled { opacity: 0.55; }
-  .calc-btn.is-disabled:hover { background: var(--brand); border-color: var(--brand); color: #000; }
   .ghost-btn {
     display: block; width: 100%; padding: 12px; margin-top: 10px; font-size: 14px; font-weight: 700; font-family: inherit; text-align: center; text-decoration: none;
     background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
@@ -66,39 +87,29 @@
   .ghost-btn:hover { border-color: var(--brown); }
 
   /* 결과 */
-  #result { display: none; }
-  #result.on { display: block; }
-  .res-lead { font-size: 15px; margin: 0 0 16px; }
-  .res-lead b { color: var(--brown); }
-  .bars { margin: 0 0 8px; }
-  .bar-row { display: grid; grid-template-columns: 116px 1fr 54px; gap: 10px; align-items: center; padding: 7px 0; }
-  .bar-name { font-size: 13px; font-weight: 700; }
-  .bar-name span { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
-  .bar-track { height: 10px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
-  .bar-fill { height: 100%; background: var(--line); border-radius: 999px; }
-  .bar-row.focus .bar-fill { background: var(--brand); }
-  .bar-row.focus .bar-name { color: var(--brown); }
-  .bar-level { font-size: 12px; color: var(--sub); text-align: right; }
-  .bar-row.focus .bar-level { color: var(--brown); font-weight: 700; }
-  .scale-note { font-size: 11.5px; color: var(--sub); margin: 0 0 18px; }
-
-  .focus-card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-  .focus-card .tag { display: inline-block; font-size: 11px; color: var(--brown); border: 1px solid var(--sel-bd); border-radius: 999px; padding: 2px 9px; margin-bottom: 6px; }
-  .focus-card h3 { font-size: 16px; margin: 0 0 8px; }
-  .focus-card p { font-size: 13.5px; margin: 0 0 10px; color: #3A3530; }
-  .focus-card h4 { font-size: 12.5px; color: var(--brown); margin: 12px 0 6px; }
-  .focus-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #3A3530; }
-  .focus-card li { margin: 3px 0; }
-
-  .calm-card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; font-size: 13.5px; }
-  .notice { font-size: 12px; color: #6B6559; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+  .res-lead { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .res-lead em { font-style: normal; color: var(--brown); }
+  .res-sub { font-size: 13px; color: var(--sub); margin: 0 0 16px; }
+  .meter { display: flex; gap: 4px; margin: 0 0 18px; }
+  .meter i { flex: 1; height: 8px; border: 1px solid var(--line); border-radius: 999px; }
+  .meter i.f { background: var(--brand); border-color: var(--brand); }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .card h3 { font-size: 14px; color: var(--brown); margin: 0 0 8px; }
+  .type { padding: 8px 0; border-top: 1px dashed var(--line); }
+  .type:first-of-type { border-top: none; padding-top: 0; }
+  .type b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+  .type b small { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 4px; }
+  .type p { margin: 0; font-size: 13.5px; color: #3A3530; }
+  .card ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #3A3530; }
+  .card li { margin: 3px 0; }
+  .card p.plain { margin: 0; font-size: 13.5px; color: #3A3530; }
+  .see-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .see-btns button { font-family: inherit; font-size: 13px; border: 1px solid var(--sel-bd); background: #fff; color: var(--brown); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .see-btns button:hover { background: var(--soft); }
+  .see-btns .why { display: block; width: 100%; font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .notice { font-size: 12px; color: #6B6559; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 4px; }
   .notice b { color: var(--terra); }
   footer { text-align: center; font-size: 11px; color: #B0A896; margin-top: 30px; }
-
-  @media (max-width: 480px) {
-    .bar-row { grid-template-columns: 96px 1fr 46px; gap: 8px; }
-    .opt-btn { padding: 7px 9px; }
-  }
 </style>
 </head>
 <body>
@@ -106,118 +117,210 @@
   <a href="/" target="_top" class="home-link">730</a>
   <header>
     <div class="sub">730스킨 이어테라피</div>
-    <h1>오장육부 컨디션 체크</h1>
-    <p>최근 한 달 동안의 내 모습에 가장 가까운 답을 골라주세요</p>
+    <h1 id="page-title">오장육부 체크리스트</h1>
+    <p id="page-desc">궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요</p>
   </header>
 
-  <!-- 질문 화면 -->
-  <section class="sheet" id="form-sheet">
-    <p class="intro">한의학에서는 몸속 장부를 <b>짝을 이룬 다섯 부서</b>로 봐요. 질문 25개에 답하면 지금 어느 부서가 조금 더 애쓰고 있는지 살펴볼 수 있어요</p>
-    <div id="form-area"></div>
-    <div class="progress-row">
-      <span id="progress-text">응답 완료 0 / 25</span>
-      <span id="unanswered-text" class="unanswered-count"></span>
-    </div>
-    <button class="calc-btn is-disabled" id="calc-btn" type="button">결과 확인하기</button>
-  </section>
-
-  <!-- 결과 화면 -->
-  <section class="sheet" id="result">
-    <p class="res-lead" id="res-lead"></p>
-    <div class="bars" id="bars"></div>
-    <p class="scale-note">편안 0~2 · 가끔 3~5 · 자주 6~10 (부서마다 10점 만점)</p>
-    <div id="focus-area"></div>
-    <div class="notice">
-      이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>
-      가슴 통증, 숨이 차서 말하기 힘듦, 피가 섞인 소변이나 검은 변, 눈·피부가 노래짐, 이유 없이 계속 빠지는 체중이 있다면 관리보다 병원 진료를 먼저 받아주세요
-    </div>
-    <a class="calc-btn" style="display:block;text-align:center;text-decoration:none" href="/#/certified" target="_top" id="cta-certified">가까운 730 공식 인증점 찾기</a>
-    <button class="ghost-btn" type="button" id="retry-btn">처음부터 다시 하기</button>
-  </section>
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-check"></section>
+  <section class="view" id="v-result"></section>
 
   <footer>730스킨 이어테라피</footer>
 </div>
 
 <script>
-// 답은 3단계(없었다 0 · 가끔 1 · 자주 2). 부서마다 5문항이라 10점 만점
-var OPTS = ['없었다', '가끔', '자주'];
-
-// 원장님용 '730스킨 오장육부 체크리스트' 1단계 25문항을 고객용 말투로 옮긴 것
-var GROUPS = [
-  { key: 'liver', name: '흐름과 감정', organ: '간 · 담낭', items: [
-    [1, '답답해서 한숨이 자주 나오거나 옆구리가 결렸다'],
-    [2, '화가 잘 나고 욱하거나 얼굴이 달아올랐다'],
-    [3, '눈이 침침·뻑뻑하거나 손발이 저리고 쥐가 났다'],
-    [4, '기름진 음식을 먹으면 오른쪽 윗배가 묵직하고 더부룩했다'],
-    [5, '작은 일에도 잘 놀라고 결정을 내리기 어려웠다']
-  ]},
-  { key: 'heart', name: '마음과 잠', organ: '심장 · 소장', items: [
-    [6, '가만히 있어도 가슴이 두근거렸다'],
-    [7, '잠들기 어렵거나 꿈이 많고 자주 깼다'],
-    [8, '깜빡깜빡 잊거나 집중이 잘 안 됐다'],
-    [9, '입안이나 혀끝이 자주 헐었다'],
-    [10, '마음이 들뜨고 초조하며 가슴이 답답했다']
-  ]},
-  { key: 'spleen', name: '소화와 기운', organ: '비장 · 위', items: [
-    [11, '입맛이 없고, 밥 먹고 나면 졸리고 몸이 무거웠다'],
-    [12, '변이 묽거나 퍼졌다'],
-    [13, '자주 체하거나 속쓰림·트림이 있었다'],
-    [14, '멍이 잘 들거나 생리가 길게 이어졌다'],
-    [15, '생각과 걱정이 많아 머리가 쉬지 않았다']
-  ]},
-  { key: 'lung', name: '호흡과 피부', organ: '폐 · 대장', items: [
-    [16, '감기에 자주 걸리고 잘 낫지 않았다'],
-    [17, '피부가 건조하거나 예민하고 가려웠다'],
-    [18, '비염이 있거나 코가 자주 막혔다'],
-    [19, '변비가 있었고, 그럴 때 피부도 같이 뒤집어졌다'],
-    [20, '이유 없이 서글프고 한숨이 났다']
-  ]},
-  { key: 'kidney', name: '물과 온기', organ: '신장 · 방광', items: [
-    [21, '허리·무릎이 시큰하거나 귀에서 소리가 났다'],
-    [22, '추위를 많이 타고 손발·아랫배가 찼다'],
-    [23, '소변을 자주 보거나 밤에 소변 때문에 깼다'],
-    [24, '소변을 보고도 시원하지 않거나 볼 때 따끔했다'],
-    [25, '아침에 얼굴이 붓거나 오후에 다리가 부었다']
-  ]}
-];
-
-// 결과 설명 — 원장님용 체크리스트의 '역할 → 못하면 보이는 모습 → 생활 관리'를 쉬운 말로 줄인 것
-var STORIES = {
-  liver: {
-    title: '흐름을 트는 부서, 간 · 담낭',
-    role: '간은 몸의 기운이 막힘없이 흐르도록 길을 터 주는 교통 관리자예요. 짝인 담낭은 소화를 돕는 담즙을 모아 두었다 내보내고, 한의학에서는 결단을 맡는다고 봐요',
-    why: '하고 싶은 말을 참거나 스트레스가 쌓이면 이 길이 막히기 쉬워요. 그러면 한숨이 늘고, 옆구리가 결리고, 별일 아닌데도 예민해질 수 있어요',
-    tips: ['밤 11시 전에 잠자리에 들어요 (간과 담낭이 쉬는 시간이에요)', '하루 한 번 기지개를 켜며 숨을 길게 내쉬어요', '늦은 밤 기름진 야식과 술은 줄여요']
-  },
-  heart: {
-    title: '마음이 머무는 집, 심장 · 소장',
-    role: '심장은 피를 온몸으로 돌리는 펌프이면서, 한의학에서는 마음이 머무는 곳으로 봐요. 그래서 잠, 기억력, 집중, 마음의 안정이 모두 심장과 이어져 있어요',
-    why: '긴장이 오래가면 심장이 쉬지 못하고 빨리 뛰어요. 생각이 많거나 몸의 물기가 부족해도 두근거림, 얕은 잠, 깜빡함이 함께 올 수 있어요',
-    tips: ['잠들기 1시간 전에는 휴대폰 화면을 꺼요', '오후 늦게는 커피를 줄여요', '숨을 4초 들이마시고 6초 동안 천천히 내쉬어요']
-  },
-  spleen: {
-    title: '먹은 것을 내 몸으로 바꾸는 부엌, 비장 · 위',
-    role: '위는 음식을 받아 삭히고, 비장은 그 안에서 영양을 뽑아 기운과 피로 바꿔요. 한의학에서는 매일 먹어서 만드는 힘이라고 해서 아주 중요하게 봐요',
-    why: '불규칙한 식사, 찬 음식과 단 음식, 그리고 걱정이 많을 때 이 부엌이 지치기 쉬워요. 그러면 입맛이 없고, 식후에 졸리고, 몸이 무겁고 잘 부을 수 있어요',
-    tips: ['정해진 시간에 따뜻한 식사를 해요', '찬 음료와 단 간식을 조금씩 줄여요', '식후 10분 가볍게 걸어요', '머릿속 걱정은 종이에 적어 내려놓아요']
-  },
-  lung: {
-    title: '숨과 피부를 지키는 부서, 폐 · 대장',
-    role: '폐는 숨을 쉬고, 기운과 물기를 피부까지 뿌려 방어막을 쳐요. 짝인 대장은 찌꺼기를 내보내요. 그래서 한의학에서는 피부를 볼 때 폐와 대장을 함께 봐요',
-    why: '건조한 공기, 찬 바람, 슬픔이 오래가면 폐가 약해지기 쉬워요. 그러면 감기가 잦고, 피부가 건조·예민해지고, 변비와 피부 트러블이 같이 올 수 있어요',
-    tips: ['실내가 건조하지 않게 습도를 맞춰요', '물은 한 번에 많이보다 자주 조금씩 마셔요', '아침에 화장실 가는 시간을 정해 두어요', '서운하고 슬픈 마음은 말이나 글로 꺼내요']
+// ============================================================
+// 장부별 체크리스트
+// 위·신장·간·폐·장 문항은 '730스킨 이어테라피 실습 세미나 워크북 v17'의
+// 장부별 상담 질문을 그대로 옮겼고, 심장·비장·담낭·방광은 '730스킨 오장육부
+// 체크리스트(원장님 상담·교육용)'의 2단계 상담 질문을 옮겼다.
+// 고객 화면이라 반사점 배합은 넣지 않고, 유형을 쉬운 말로 풀어 보여준다.
+//   q: 질문, t: 유형 이름, d: 쉬운 설명, see: 함께 해 보면 좋은 체크리스트
+// ============================================================
+var ORGANS = {
+  stomach: {
+    name: '위', kind: 'bu', short: '음식을 받아 삭히는 솥',
+    intro: '위는 음식을 <b>받아서, 삭히고, 아래로 내려보내는 솥</b>이에요. 자율신경에 아주 예민해서 편안할 때는 잘 움직이고, 긴장하면 멈추고 굳어요. 그래서 위를 감정을 느끼는 장기라고도 불러요',
+    items: [
+      { q: '자주 체하고 더부룩한가요?', t: '소화하는 힘이 약함', d: '위가 음식을 삭혀 내려보내는 힘이 약해진 상태예요', see: 'spleen' },
+      { q: '트림이나 신물이 올라오나요?', t: '위 기운이 거꾸로 오름', d: '아래로 내려가야 할 위의 기운이 위로 올라오는 상태예요' },
+      { q: '스트레스를 받으면 속이 아픈가요?', t: '스트레스가 위를 누름', d: '막힌 간의 기운이 위를 눌러 체기와 속쓰림이 생기는 상태예요 (간위불화)', see: 'liver' },
+      { q: '속쓰림, 입냄새, 입 주변 트러블 중 2개 이상 있나요?', t: '위에 열이 참', d: '위에 열이 쌓인 상태예요. 위의 길이 입 주변과 턱을 지나서 그쪽 트러블과 함께 봐요 (위열)' },
+      { q: '입맛이 없고 기운이 없나요?', t: '위·비장 기운이 약함', d: '입맛은 회복력의 신호예요. 위와 비장이 함께 지친 상태예요', see: 'spleen' },
+      { q: '자꾸 먹게 되고 식욕 조절이 어렵나요?', t: '위열로 식욕이 넘침', d: '위에 열이 차서 받아들이는 힘이 지나친 상태예요' }
+    ],
+    combos: [
+      { all: [1, 2], text: '트림·신물과 스트레스성 속쓰림이 함께 있다면, 스트레스가 원인인 쪽이에요' },
+      { all: [0, 4], text: '체기와 입맛 없음이 함께 있다면, 위보다 비장이 약한 쪽이에요' },
+      { all: [3, 5], text: '속쓰림·트러블과 식욕 조절이 함께 어렵다면, 위에 열이 찬 쪽이에요' }
+    ],
+    tips: ['아침을 챙겨요 (오전 7~9시가 위가 가장 활발한 시간이에요)', '천천히 꼭꼭 씹어 먹어요', '화가 나거나 긴장했을 때는 바로 먹지 말고 숨부터 골라요'],
+    flags: '검은 변, 피를 토함, 이유 없이 계속 빠지는 체중'
   },
   kidney: {
-    title: '물과 온기를 지키는 금고, 신장 · 방광',
-    role: '신장은 피를 걸러 물과 소금의 양을 맞추고, 한의학에서는 타고난 힘을 저장하는 금고로 봐요. 짝인 방광은 신장이 데워 준 힘으로 소변을 모았다 내보내요',
-    why: '추위, 과로, 잠 부족이 이어지면 이 금고가 비기 쉬워요. 그러면 손발과 아랫배가 차고, 소변이 잦거나 시원하지 않고, 아침저녁으로 잘 부을 수 있어요',
-    tips: ['아랫배와 발을 따뜻하게 해요', '저녁 늦게는 물과 커피를 줄여요', '짠 음식을 조금씩 줄여요', '잠을 충분히 자요']
+    name: '신장', kind: 'jang', short: '타고난 힘의 금고 · 물 관리',
+    intro: '생리학의 신장은 <b>피를 거르는 정수기</b>, 한의학의 신장은 <b>타고난 힘의 금고이자 물 관리 수도국</b>이에요. 뼈·치아·허리·머리카락·귀와 이어져 있어서, 나이 들며 생기는 변화 대부분이 신장 부서예요',
+    items: [
+      { q: '허리나 무릎이 시큰한가요?', t: '신장 기운이 약함', d: '신장은 뼈와 허리를 기른다고 봐요. 금고가 비면 허리와 무릎이 먼저 시큰해요' },
+      { q: '귀에서 소리가 나나요?', t: '타고난 힘이 부족함', d: '신장의 기운은 귀로 통해요. 금고가 비면 귀가 어두워지고 소리가 날 수 있어요', see: 'liver' },
+      { q: '쉽게 지치고 아침에 일어나기 힘든가요?', t: '버티는 힘이 부족함', d: '몸을 데우고 버티는 힘이 모자란 상태예요' },
+      { q: '아침에 얼굴이 잘 붓나요?', t: '물 대사가 떨어짐', d: '몸의 물을 관리하는 힘이 약해져 물이 고이는 상태예요', see: 'bladder' },
+      { q: '다크서클, 기미, 어두운 안색이 있나요?', t: '간과 신장이 함께 마름', d: '간과 신장은 뿌리가 같아요. 둘의 물기가 함께 부족하면 눈 밑과 안색이 어두워진다고 봐요 (간신음허)', see: 'liver' },
+      { q: '머리가 빠지거나 빨리 늙는 것 같나요?', t: '타고난 힘이 부족함', d: '금고가 넉넉하면 머리카락이 검고 풍성하다고 봐요' }
+    ],
+    combos: [],
+    tips: ['허리·아랫배·발을 따뜻하게 해요', '짠 음식은 조금씩 줄여요 (적당한 짠맛은 돕지만 지나치면 상해요)', '오후 5~7시에는 무리하지 말고 쉬어요', '잠을 충분히 자요'],
+    flags: '피가 섞인 소변, 열과 함께 오는 옆구리·허리 통증'
+  },
+  liver: {
+    name: '간', kind: 'jang', short: '흐름을 트는 교통 관리자',
+    intro: '생리학의 간은 <b>몸의 화학공장·해독센터</b>, 한의학의 간은 <b>기와 혈이 막힘없이 흐르게 하는 교통 관리자이자 혈 창고</b>예요. 참고 억누르면 막히고, 막힌 게 쌓이면 열이 되어 위로 치솟아요',
+    items: [
+      { q: '답답하고 한숨이 자주 나오나요? 옆구리가 결리나요?', t: '간 기운이 막힘', d: '스트레스를 참고 쌓아둔, 가장 흔한 상태예요 (간기울결)', see: 'gallbladder' },
+      { q: '화가 잘 나고 욱하나요? 얼굴이 달아오르나요?', t: '막힌 게 불이 됨', d: '막힌 기운이 열이 되어 위로 치솟는 상태예요 (간화)', see: 'heart' },
+      { q: '스트레스를 받으면 체하나요?', t: '간이 위를 누름', d: '스트레스로 막힌 간이 위와 비장을 눌러 체하는 상태예요 (간위불화)', see: 'stomach' },
+      { q: '눈이 침침하고, 손발 저림이나 쥐가 나나요?', t: '혈 창고가 비었음', d: '간의 혈이 눈과 힘줄을 적셔 주지 못하는 상태예요 (간혈허)', see: 'spleen' },
+      { q: '새벽 1~3시에 자주 깨나요?', t: '간이 쉬지 못함', d: '새벽 1~3시는 간의 시간이에요. 이때 깊이 자야 간이 혈을 채운다고 봐요' },
+      { q: '생리 전에 예민해지고 가슴이 아픈가요?', t: '간 기운이 막힘', d: '막힌 간의 기운이 생리 전 예민함과 가슴 통증으로 나타나는 상태예요' },
+      { q: '기미가 진해지고 얼굴이 칙칙해졌나요?', t: '혈이 막히거나 마름', d: '간이 막혀 혈이 머물거나, 간과 신장의 물기가 함께 부족한 상태예요', see: 'kidney' },
+      { q: '두통, 뒷목 뻣뻣함, 어지러움이 있나요?', t: '기운이 위로 떠오름', d: '아래가 비어 기운이 위로 떠오르는 상태예요 (간양상항)', see: 'kidney' }
+    ],
+    combos: [
+      { any: [0, 2, 5], text: '답답함·체기·생리 전 예민함 쪽이면 막힘(간기울결)이 중심이에요' },
+      { any: [1], text: '욱하고 얼굴이 붉어지는 쪽이면 막힌 게 불이 된 상태예요' },
+      { any: [3], text: '침침함과 저림 쪽이면 혈이 부족한 상태예요' }
+    ],
+    tips: ['일찍 잠자리에 들어 새벽 1~3시에 깊이 자요', '서운하고 화나는 마음은 참지 말고 말이나 글로 풀어요', '술과 늦은 야식을 줄여요', '하루 한 번 기지개를 켜며 숨을 길게 내쉬어요'],
+    flags: '눈 흰자위나 피부가 노래짐'
+  },
+  lung: {
+    name: '폐', kind: 'jang', short: '숨과 피부의 방어막',
+    intro: '생리학의 폐는 <b>숨을 쉬고 몸을 지키는 환기 장치</b>, 한의학의 폐는 <b>기운을 온몸에 뿌리고 피부로 방어막을 치는 관리자</b>예요. 피부를 폐가 밖으로 드러난 곳으로 볼 만큼 피부 장벽과 가장 가까운 장부예요',
+    items: [
+      { q: '피부가 건조하고 각질이 일어나나요?', t: '폐의 촉촉함이 부족함', d: '폐가 피부까지 물기를 보내지 못하는 상태예요 (폐음허)', see: 'kidney' },
+      { q: '피부가 예민해서 뭘 발라도 따가운가요?', t: '피부 방어막이 약함', d: '폐의 기운이 약해 피부 방어막이 얇아진 상태예요', see: 'spleen' },
+      { q: '아토피·두드러기가 있거나 가려운가요?', t: '폐 기운이 약하고 바람이 듦', d: '방어막이 약한 틈으로 바깥 자극(풍)이 들어온 상태예요' },
+      { q: '비염이 있거나 코가 자주 막히나요?', t: '폐와 코가 약함', d: '코는 폐의 문이에요. 폐가 약하면 코막힘과 비염이 잦아요' },
+      { q: '감기에 자주 걸리고 잘 안 낫나요?', t: '폐 기운이 약함', d: '바깥 기운을 막는 힘이 약해진 상태예요 (폐기허)', see: 'spleen' },
+      { q: '요즘 이유 없이 슬프고 한숨이 나나요?', t: '슬픔이 폐를 누름', d: '슬픔은 폐의 감정이에요. 슬픔이 오래가면 기운이 빠지고 숨이 막혀요', see: 'heart' },
+      { q: '변비가 있고 피부도 같이 안 좋은가요?', t: '폐와 대장이 막힘', d: '폐의 짝인 대장이 탁한 것을 내보내지 못해 피부로 올라오는 상태예요', see: 'intestine' },
+      { q: '새벽 3~5시에 기침하거나 깨나요?', t: '폐가 쉬지 못함', d: '새벽 3~5시는 폐의 시간이에요' },
+      { q: '숨이 짧고 목소리에 힘이 없나요?', t: '폐 기운이 약함', d: '숨을 주관하는 폐의 힘이 약해진 상태예요 (폐기허)', see: 'kidney' }
+    ],
+    combos: [
+      { any: [1, 4, 8], text: '예민함·잦은 감기·숨 짧음 쪽이면 기운이 부족한 쪽(폐기허)이에요' },
+      { any: [0], text: '건조·각질 쪽이면 촉촉함이 부족한 쪽(폐음허)이에요' }
+    ],
+    tips: ['실내가 건조하지 않게 습도를 맞춰요', '물은 한 번에 많이보다 자주 조금씩 마셔요', '천천히 깊게 숨 쉬는 시간을 하루 몇 분 가져요', '슬픈 마음은 말이나 글로 꺼내요'],
+    flags: '피가 섞인 가래, 숨이 차서 말하기 힘듦, 오래가는 고열'
+  },
+  intestine: {
+    name: '장', sub: '소장 · 대장', kind: 'bu', short: '나누고 내보내는 통로',
+    intro: '생리학의 장은 <b>영양을 흡수하고 물을 거둬 찌꺼기를 내보내는 긴 관</b>이자 면역과 감정의 중심이에요. 한의학에서는 소장이 맑은 것과 탁한 것을 나누고, 대장이 찌꺼기를 내보내요. 그래서 장이 깨끗해야 피부가 깨끗하다고 해요',
+    items: [
+      { q: '변비가 있고 변이 딱딱한가요?', t: '장이 마름', d: '변을 밀어줄 물기가 부족한 상태예요. 강물이 말라 배가 걸린 것과 같아요 (장조)', see: 'lung' },
+      { q: '배가 빵빵하고 가스가 차나요?', t: '기운이 막힘', d: '장의 기운이 막혀 가스가 차는 상태예요', see: 'liver' },
+      { q: '스트레스를 받으면 설사하거나 변비가 오나요?', t: '스트레스에 예민한 장', d: '긴장하면 장이 바로 반응하는 상태예요', see: 'liver' },
+      { q: '찬 것만 먹으면 설사하나요?', t: '장이 차가움', d: '장과 비장이 차가워진 상태예요', see: 'spleen' },
+      { q: '변이 끈적하고 냄새가 심한가요?', t: '장에 열과 습이 참', d: '기름지고 맵고 단 음식으로 열과 습이 쌓인 상태예요 (대장습열)' },
+      { q: '입 주변, 코 옆에 트러블이 자주 나나요?', t: '대장에 열이 참', d: '대장의 길이 입 주변과 코 옆을 지나서 그쪽 트러블과 함께 봐요' },
+      { q: '변비가 있으면 피부가 뒤집어지나요?', t: '폐와 대장이 막힘', d: '대장이 탁한 것을 내보내지 못해 피부로 올라오는 상태예요', see: 'lung' },
+      { q: '먹어도 살이 안 붙고 기운이 없나요?', t: '흡수가 떨어짐', d: '먹은 것을 내 몸으로 받아들이는 힘이 약해진 상태예요', see: 'spleen' },
+      { q: '소변이 따갑고 입안이 자주 허나요?', t: '심장의 열이 소장으로 내려옴', d: '소장은 심장의 짝이에요. 심장의 열이 내려오면 소변이 따갑고 입안이 헐어요', see: 'heart' }
+    ],
+    combos: [
+      { all: [0], text: '변비인데 변이 딱딱하고 입·피부도 건조하다면 장이 마른 쪽이에요' },
+      { all: [1, 2], text: '배가 빵빵하고 스트레스에 심해진다면 기운이 막힌 쪽이에요' }
+    ],
+    tips: ['물을 충분히 마셔요', '아침에 화장실 가는 시간을 정해 두어요 (오전 5~7시가 대장의 시간이에요)', '찬 음식과 기름진 음식을 줄여요', '긴장될 때는 배를 따뜻하게 감싸요'],
+    flags: '피가 섞인 변이나 검은 변, 이유 없이 계속 빠지는 체중'
+  },
+  heart: {
+    name: '심장', kind: 'jang', short: '마음이 머무는 집',
+    intro: '심장은 <b>피를 온몸으로 돌리는 펌프</b>이면서, 한의학에서는 <b>마음이 머무는 곳</b>이에요. 그래서 잠, 기억력, 집중, 마음의 안정이 모두 심장과 이어져 있어요',
+    items: [
+      { q: '가슴이 두근거리고, 조금만 움직여도 숨이 차고 땀이 나나요?', t: '심장 기운이 약함', d: '심장을 뛰게 하는 힘이 모자란 상태예요 (심기허)', see: 'lung' },
+      { q: '잠들기 어렵고 꿈이 많으며, 깜빡깜빡 잊나요?', t: '심장의 혈이 부족함', d: '생각이 많아 혈을 많이 쓰면 심장과 비장이 함께 지쳐요 (심비양허)', see: 'spleen' },
+      { q: '잘 때 땀이 나고 손발바닥이 화끈거리며, 자다가 자주 깨나요?', t: '심장의 물기가 부족함', d: '아래의 물이 위의 불을 식히지 못하는 상태예요 (심음허)', see: 'kidney' },
+      { q: '입안이나 혀끝이 헐고, 얼굴이 달아오르고 초조한가요?', t: '심장에 열이 오름', d: '억눌린 마음이 열이 되어 위로 오르는 상태예요 (심화)', see: 'intestine' },
+      { q: '긴장하면 가슴이 두근거리고 손에 땀이 나나요?', t: '긴장이 오래감', d: '긴장 신경이 계속 켜져 심장이 쉬지 못하는 상태예요' }
+    ],
+    combos: [],
+    tips: ['잠들기 1시간 전에는 휴대폰 화면을 꺼요', '오후 늦게는 커피를 줄여요', '숨을 4초 들이마시고 6초 동안 천천히 내쉬어요'],
+    flags: '가슴 통증이나 조이는 느낌, 숨이 차서 말하기 힘듦, 어지러워 쓰러질 것 같음'
+  },
+  spleen: {
+    name: '비장', kind: 'jang', short: '먹은 것을 내 몸으로 바꾸는 부엌',
+    intro: '한의학의 비장은 <b>먹은 것을 기운과 피로 바꾸는 부엌</b>이에요. 생리학으로 옮기면 소화·흡수 전체에 가까워요. 매일 먹어서 만드는 힘이라 아주 중요하게 봐요',
+    items: [
+      { q: '입맛이 없고, 밥 먹고 나면 졸리고 피곤한가요?', t: '비장 기운이 약함', d: '먹은 것을 기운으로 바꾸는 힘이 약해진 상태예요 (비기허)', see: 'stomach' },
+      { q: '배가 차고, 찬 것을 먹으면 설사하나요?', t: '비장이 차가움', d: '비장의 따뜻한 기운이 꺼진 상태예요 (비양허)', see: 'kidney' },
+      { q: '몸이 무겁고 잘 부으며, 비 오는 날 더 처지나요?', t: '몸에 습이 낌', d: '끈적하고 무거운 습이 쌓인 상태예요', see: 'bladder' },
+      { q: '얼굴이나 몸이 처지고 탄력이 떨어졌나요?', t: '붙잡는 힘이 약함', d: '비장은 근육을 주관하고 처지지 않게 붙잡아요. 그 힘이 약해진 상태예요' },
+      { q: '멍이 잘 들거나, 생리가 길게 이어지나요?', t: '피를 붙잡는 힘이 약함', d: '피가 혈관 밖으로 새지 않게 붙잡는 힘이 약해진 상태예요' },
+      { q: '생각과 걱정이 많아 잠이 안 오고 입맛도 없나요?', t: '걱정이 비장을 누름', d: '생각이 많으면 비장이 맺히고, 심장까지 함께 지쳐요 (심비양허)', see: 'heart' }
+    ],
+    combos: [
+      { all: [0, 1], text: '입맛 없음에 배까지 차다면, 기운이 약한 데서 차가워지는 쪽으로 넘어간 상태예요' }
+    ],
+    tips: ['정해진 시간에 따뜻한 식사를 해요', '찬 음료와 단 간식을 조금씩 줄여요', '식후 10분 가볍게 걸어요', '머릿속 걱정은 종이에 적어 내려놓아요'],
+    flags: '이유 없이 많이 생기는 멍, 검은 변'
+  },
+  gallbladder: {
+    name: '담낭', sub: '쓸개', kind: 'bu', short: '담즙을 모으고 결단하는 쓸개',
+    intro: '담낭은 <b>간이 만든 담즙을 모아 두었다가</b> 기름진 음식이 들어오면 내보내요. 한의학에서는 <b>결단</b>을 맡는다고 봐요. 담이 튼튼하면 결정이 빠르고 대담하다고 해요',
+    items: [
+      { q: '기름진 음식을 먹으면 오른쪽 윗배가 묵직하고 더부룩한가요?', t: '담즙이 정체됨', d: '담즙이 제때 나가지 못하는 상태예요. 오래 굶다 한꺼번에 먹는 습관이 흔한 이유예요', see: 'liver' },
+      { q: '아침에 입이 쓰고 옆구리가 결리나요?', t: '간과 담에 열이 참', d: '막힌 간과 담의 기운이 열이 된 상태예요', see: 'liver' },
+      { q: '작은 일에도 잘 놀라고, 결정을 잘 못 내리나요?', t: '담의 기운이 약함', d: '결단을 맡는 담의 힘이 약해진 상태예요 (담기허)', see: 'heart' },
+      { q: '관자놀이 쪽 옆머리가 자주 아픈가요?', t: '담의 길이 막힘', d: '담의 길이 눈꼬리에서 옆머리를 지나 옆구리로 내려가요' },
+      { q: '밤 11시~새벽 1시에 잠이 안 오거나 자주 깨나요?', t: '담이 쉬지 못함', d: '밤 11시~새벽 1시는 담의 시간이에요' }
+    ],
+    combos: [
+      { any: [0, 1, 3], text: '윗배·입 쓴맛·옆머리 쪽이면 몸이 막힌 쪽이에요' },
+      { any: [2, 4], text: '잘 놀람·잠 쪽이면 마음이 약해진 쪽이에요' }
+    ],
+    tips: ['오래 굶었다가 한꺼번에 먹지 않아요', '기름진 야식을 줄여요', '밤 11시 전에 잠자리에 들어요'],
+    flags: '오른쪽 윗배의 심한 통증, 열, 눈이나 피부가 노래짐'
+  },
+  bladder: {
+    name: '방광', sub: '방광 · 삼초', kind: 'bu', short: '물을 모았다 내보내는 곳',
+    intro: '방광은 <b>신장이 만든 소변을 모았다가 내보내요</b>. 한의학에서는 신장이 데워 주는 힘으로 열고 닫는다고 봐서 신장과 함께 봐요. 몸통 전체의 물길인 <b>삼초</b>도 여기서 함께 살펴봐요',
+    items: [
+      { q: '소변 볼 때 따끔하고, 자주 급하게 마렵고, 색이 진한가요?', t: '방광에 열과 습이 참', d: '열과 습이 아래로 내려가 소변이 따갑고 진해진 상태예요 (방광습열)' },
+      { q: '보고도 남은 느낌이 있거나, 기침·재채기 때 새나요?', t: '붙잡는 힘이 약함', d: '신장이 방광을 붙잡아 주는 힘이 약해진 상태예요 (신기불고)', see: 'kidney' },
+      { q: '추우면 맑은 소변을 더 자주 보고, 밤에도 깨나요?', t: '방광이 차가움', d: '신장의 따뜻한 힘이 약해 방광이 차가워진 상태예요', see: 'kidney' },
+      { q: '긴장하면 화장실에 자주 가고 싶어지나요?', t: '긴장에 예민한 방광', d: '덜 찼는데도 방광이 먼저 반응하는 상태예요' },
+      { q: '오후가 되면 다리가 붓고 소변 양이 적은가요?', t: '몸의 물길이 막힘', d: '몸통의 물길(삼초)이 막혀 물이 고이는 상태예요', see: 'spleen' },
+      { q: '얼굴은 달아오르는데 손발과 아랫배는 차가운가요?', t: '위는 덥고 아래는 참', d: '물과 온기가 위아래로 고르게 돌지 못하는 상태예요', see: 'heart' }
+    ],
+    combos: [
+      { all: [0], text: '소변이 진하고 따가우면 열 쪽, 맑고 잦으면 차가운 쪽이에요' }
+    ],
+    tips: ['아랫배와 발을 따뜻하게 해요', '저녁 늦게는 물과 커피를 줄여요', '물을 너무 적게 마시지 않아요 (소변이 진해지면 방광이 자극돼요)', '소변을 오래 참지 않아요'],
+    flags: '피가 섞인 소변, 열과 함께 오는 옆구리·허리 통증, 갑자기 심해진 붓기나 한쪽 다리만 붓고 아픔'
   }
 };
 
-var answers = {};
-var rows = {};
-var TOTAL = 25;
+// 신장 2단계: 1단계에서 2개 이상 체크하면 열린다 (워크북 v17 신장 2단계)
+var KIDNEY_PAIRS = [
+  ['추위를 많이 타세요, 더위를 많이 타세요?', '추위', '더위'],
+  ['손발이 차세요, 손발바닥이 화끈거리세요?', '차가움', '화끈거림'],
+  ['잘 때 땀이 나세요?', '아니요', '예'],
+  ['소변 색이 맑고 잦아요, 노랗고 적어요?', '맑고 잦음', '노랗고 적음'],
+  ['아침에 잘 부으세요?', '잘 부음', '안 부음'],
+  ['잠이 너무 많아요, 잠들기 힘들어요?', '많은데 개운치 않음', '잠들기 힘듦']
+];
+var KIDNEY_TYPES = {
+  yang: { t: '보일러가 약한 쪽', d: '몸을 데우는 힘이 약해 추위를 타고, 손발·아랫배가 차고, 잘 붓고, 밤에 소변을 자주 봐요 (신양허)' },
+  yin: { t: '냉각수가 부족한 쪽', d: '몸을 식히는 물기가 부족해 오후·저녁에 화끈거리고, 자면서 땀이 나고, 잠을 깊이 못 자요 (신음허)' },
+  both: { t: '두 쪽이 섞인 상태', d: '보일러도 약하고 냉각수도 부족한 상태예요. 더 불편한 쪽부터 관리해요' }
+};
+
+var ORDER_JANG = ['liver', 'heart', 'spleen', 'lung', 'kidney'];
+var ORDER_BU = ['gallbladder', 'intestine', 'stomach', 'bladder'];
+
+var state = { key: null, checked: [], pairs: [] };
 
 function el(tag, cls, text) {
   var e = document.createElement(tag);
@@ -225,163 +328,276 @@ function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+function show(id) {
+  ['v-home', 'v-check', 'v-result'].forEach(function (v) { document.getElementById(v).classList.toggle('on', v === id); });
+  window.scrollTo(0, 0);
+}
+function organLabel(o) { return o.name + ' 체크리스트'; }
 
-function buildForm() {
-  var area = document.getElementById('form-area');
-  GROUPS.forEach(function (g) {
-    var sec = el('div', 'group');
-    sec.appendChild(el('h2', null, g.name));
-    sec.appendChild(el('p', 'organ', g.organ));
-    g.items.forEach(function (pair) {
-      var id = pair[0];
-      answers[id] = null;
-      var row = el('div', 'item-row unanswered');
-      rows[id] = row;
-      row.appendChild(el('div', 'item-label', pair[1]));
-      var bg = el('div', 'btn-group');
-      OPTS.forEach(function (t, idx) {
-        var b = el('button', 'opt-btn', t);
-        b.type = 'button';
-        b.addEventListener('click', function () {
-          answers[id] = idx;
-          bg.querySelectorAll('.opt-btn').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-          row.classList.remove('unanswered', 'show-missing');
-          updateProgress();
-        });
-        bg.appendChild(b);
-      });
-      row.appendChild(bg);
-      sec.appendChild(row);
+// ── 장부 고르기 ──
+function renderHome() {
+  document.getElementById('page-title').textContent = '오장육부 체크리스트';
+  document.getElementById('page-desc').textContent = '궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요';
+  var v = document.getElementById('v-home');
+  v.innerHTML = '';
+  [['오장', '저장하는 장부', ORDER_JANG], ['육부', '받아서 내려보내는 장부', ORDER_BU]].forEach(function (g) {
+    var h = el('div', 'group-title', g[0]);
+    h.appendChild(el('span', null, g[1]));
+    v.appendChild(h);
+    var grid = el('div', 'organ-grid');
+    g[2].forEach(function (k) {
+      var o = ORGANS[k];
+      var c = el('button', 'organ-card');
+      c.type = 'button';
+      c.appendChild(el('b', null, o.name + (o.sub && o.sub.indexOf(o.name) === -1 ? ' (' + o.sub + ')' : '')));
+      c.appendChild(el('small', null, o.short));
+      c.appendChild(el('span', 'cnt', o.items.length + '문항'));
+      c.addEventListener('click', function () { go(k); });
+      grid.appendChild(c);
     });
-    area.appendChild(sec);
+    v.appendChild(grid);
   });
+  show('v-home');
 }
 
-function answeredCount() {
-  var n = 0;
-  for (var k in answers) if (answers[k] !== null) n++;
-  return n;
-}
+// ── 체크리스트 ──
+function renderCheck(key) {
+  var o = ORGANS[key];
+  state = { key: key, checked: o.items.map(function () { return false; }), pairs: KIDNEY_PAIRS.map(function () { return null; }) };
+  document.getElementById('page-title').textContent = organLabel(o);
+  document.getElementById('page-desc').textContent = '최근 한 달 동안 해당하는 것을 모두 체크해주세요';
 
-function updateProgress() {
-  var n = answeredCount();
-  document.getElementById('progress-text').textContent = '응답 완료 ' + n + ' / ' + TOTAL;
-  document.getElementById('unanswered-text').textContent = n < TOTAL ? '미응답 ' + (TOTAL - n) + '문항' : '';
-  document.getElementById('calc-btn').classList.toggle('is-disabled', n < TOTAL);
-}
+  var v = document.getElementById('v-check');
+  v.innerHTML = '';
+  var back = el('button', 'back-link', '← 다른 장부 고르기');
+  back.type = 'button';
+  back.addEventListener('click', function () { go(''); });
+  v.appendChild(back);
 
-function focusFirstMissing() {
-  for (var g = 0; g < GROUPS.length; g++) {
-    for (var i = 0; i < GROUPS[g].items.length; i++) {
-      var id = GROUPS[g].items[i][0];
-      if (answers[id] === null) {
-        var r = rows[id];
-        Object.keys(rows).forEach(function (k) { if (answers[k] === null) rows[k].classList.add('show-missing'); });
-        r.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return true;
-      }
+  var sheet = el('div', 'sheet');
+  var intro = el('p', 'intro');
+  intro.innerHTML = o.intro;
+  sheet.appendChild(intro);
+
+  var count = el('p', 'count-row');
+  function updateCount() {
+    var n = state.checked.filter(Boolean).length;
+    count.textContent = '체크 ' + n + ' / ' + o.items.length;
+    if (key === 'kidney') {
+      var p2 = document.getElementById('kidney-part2');
+      if (p2) p2.classList.toggle('on', n >= 2);
     }
   }
+
+  if (key === 'kidney') sheet.appendChild(el('p', 'part-title', '1단계 · 신장이 지쳤는지 살펴보기'));
+  o.items.forEach(function (it, i) {
+    var b = el('button', 'chk');
+    b.type = 'button';
+    b.appendChild(el('span', 'box'));
+    b.appendChild(el('span', null, it.q));
+    b.addEventListener('click', function () {
+      state.checked[i] = !state.checked[i];
+      b.classList.toggle('on', state.checked[i]);
+      updateCount();
+    });
+    sheet.appendChild(b);
+  });
+
+  if (key === 'kidney') {
+    var p2 = el('div');
+    p2.id = 'kidney-part2';
+    p2.appendChild(el('p', 'part-title', '2단계 · 어느 쪽으로 지쳤는지 살펴보기'));
+    p2.appendChild(el('p', 'part-note', '1단계에서 2개 이상 체크하셨네요. 아래 6가지도 더 가까운 쪽을 골라주세요'));
+    KIDNEY_PAIRS.forEach(function (pq, i) {
+      var row = el('div', 'pair');
+      row.appendChild(el('p', 'pair-q', (i + 1) + '. ' + pq[0]));
+      var btns = el('div', 'pair-btns');
+      [1, 2].forEach(function (side) {
+        var ob = el('button', 'opt-btn', pq[side]);
+        ob.type = 'button';
+        ob.addEventListener('click', function () {
+          state.pairs[i] = side === 1 ? 'yang' : 'yin';
+          btns.querySelectorAll('.opt-btn').forEach(function (x) { x.classList.remove('active'); });
+          ob.classList.add('active');
+        });
+        btns.appendChild(ob);
+      });
+      row.appendChild(btns);
+      p2.appendChild(row);
+    });
+    sheet.appendChild(p2);
+  }
+
+  sheet.appendChild(count);
+  var calc = el('button', 'calc-btn', '결과 확인하기');
+  calc.type = 'button';
+  calc.addEventListener('click', function () { renderResult(); });
+  sheet.appendChild(calc);
+  v.appendChild(sheet);
+  updateCount();
+  show('v-check');
+}
+
+// ── 결과 ──
+function comboHit(c, idx) {
+  if (c.all) return c.all.every(function (i) { return idx.indexOf(i) !== -1; });
+  if (c.any) return c.any.some(function (i) { return idx.indexOf(i) !== -1; });
   return false;
 }
 
-function level(score) {
-  if (score <= 2) return '편안';
-  if (score <= 5) return '가끔';
-  return '자주';
-}
+function renderResult() {
+  var key = state.key, o = ORGANS[key];
+  var idx = [];
+  state.checked.forEach(function (on, i) { if (on) idx.push(i); });
+  var n = idx.length, total = o.items.length;
 
-function calculate() {
-  var scores = GROUPS.map(function (g) {
-    var s = 0, often = [];
-    g.items.forEach(function (p) { s += answers[p[0]]; if (answers[p[0]] === 2) often.push(p[1]); });
-    return { key: g.key, name: g.name, organ: g.organ, score: s, often: often };
-  });
+  var v = document.getElementById('v-result');
+  v.innerHTML = '';
+  var back = el('button', 'back-link', '← 다시 체크하기');
+  back.type = 'button';
+  back.addEventListener('click', function () { renderCheck(key); });
+  v.appendChild(back);
 
-  // 3점 이상인 부서 중 점수가 높은 순으로 최대 2개를 '조금 더 살펴볼 부서'로 고른다
-  var focus = scores.filter(function (s) { return s.score >= 3; })
-    .slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 2);
-  var focusKeys = focus.map(function (f) { return f.key; });
-
-  var lead = document.getElementById('res-lead');
-  if (focus.length) {
+  var sheet = el('div', 'sheet');
+  var lead = el('p', 'res-lead');
+  var sub = el('p', 'res-sub');
+  if (n === 0) {
+    lead.textContent = o.name + '은(는) 지금 편안한 편이에요';
+    sub.textContent = '체크한 항목이 없어요';
+  } else if (n <= 2) {
     lead.innerHTML = '';
-    lead.appendChild(document.createTextNode('요즘 '));
-    var b = el('b', null, focus.map(function (f) { return f.organ; }).join(', '));
-    lead.appendChild(b);
-    lead.appendChild(document.createTextNode(' 쪽이 조금 더 애쓰고 있어요'));
+    lead.appendChild(document.createTextNode(o.name + '에 '));
+    lead.appendChild(el('em', null, '가끔 신호'));
+    lead.appendChild(document.createTextNode('가 보여요'));
+    sub.textContent = total + '개 중 ' + n + '개를 체크했어요';
   } else {
-    lead.textContent = '다섯 부서 모두 비교적 편안한 흐름이에요';
+    lead.innerHTML = '';
+    lead.appendChild(document.createTextNode(o.name + '이(가) '));
+    lead.appendChild(el('em', null, '조금 더 애쓰고 있어요'));
+    sub.textContent = total + '개 중 ' + n + '개를 체크했어요. 관리 방향을 함께 잡아 보면 좋아요';
   }
+  // 받침에 맞게 조사 다듬기
+  lead.innerHTML = lead.innerHTML.replace(/(.)은\(는\)/, function (m, ch) { return ch + (hasBatchim(ch) ? '은' : '는'); })
+                                 .replace(/(.)이\(가\)/, function (m, ch) { return ch + (hasBatchim(ch) ? '이' : '가'); });
+  sheet.appendChild(lead);
+  sheet.appendChild(sub);
 
-  var bars = document.getElementById('bars');
-  bars.innerHTML = '';
-  scores.forEach(function (s) {
-    var r = el('div', 'bar-row' + (focusKeys.indexOf(s.key) !== -1 ? ' focus' : ''));
-    var nm = el('div', 'bar-name', s.name);
-    nm.appendChild(el('span', null, s.organ));
-    r.appendChild(nm);
-    var tr = el('div', 'bar-track');
-    var fill = el('div', 'bar-fill');
-    fill.style.width = (s.score * 10) + '%';
-    tr.appendChild(fill);
-    r.appendChild(tr);
-    r.appendChild(el('div', 'bar-level', level(s.score) + ' ' + s.score));
-    bars.appendChild(r);
-  });
+  var meter = el('div', 'meter');
+  for (var i = 0; i < total; i++) meter.appendChild(el('i', i < n ? 'f' : null));
+  sheet.appendChild(meter);
 
-  var fa = document.getElementById('focus-area');
-  fa.innerHTML = '';
-  if (!focus.length) {
-    var c = el('div', 'calm-card', '지금처럼 규칙적인 식사와 충분한 잠을 지켜 주세요. 계절이 바뀌거나 바쁜 시기가 지나면 한 번 더 체크해 보면 좋아요');
-    fa.appendChild(c);
-  }
-  focus.forEach(function (f, i) {
-    var st = STORIES[f.key];
-    var card = el('div', 'focus-card');
-    card.appendChild(el('span', 'tag', i === 0 ? '가장 먼저 살펴볼 부서' : '함께 살펴볼 부서'));
-    card.appendChild(el('h3', null, st.title));
-    card.appendChild(el('p', null, st.role));
-    card.appendChild(el('p', null, st.why));
-    if (f.often.length) {
-      card.appendChild(el('h4', null, '자주라고 답한 것'));
-      var ul = el('ul');
-      f.often.forEach(function (t) { ul.appendChild(el('li', null, t)); });
-      card.appendChild(ul);
+  if (n > 0) {
+    // 체크한 문항 → 유형 (같은 유형은 한 번만)
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, '체크한 것으로 본 지금의 모습'));
+    var seen = {};
+    idx.forEach(function (i) {
+      var it = o.items[i];
+      if (seen[it.t]) return;
+      seen[it.t] = 1;
+      var t = el('div', 'type');
+      var b = el('b', null, it.t);
+      t.appendChild(b);
+      t.appendChild(el('p', null, it.d));
+      card.appendChild(t);
+    });
+    sheet.appendChild(card);
+
+    // 신장 2단계 결과
+    if (key === 'kidney' && n >= 2) {
+      var y = state.pairs.filter(function (p) { return p === 'yang'; }).length;
+      var yi = state.pairs.filter(function (p) { return p === 'yin'; }).length;
+      var answered = y + yi;
+      var kc = el('div', 'card');
+      kc.appendChild(el('h3', null, '2단계 · 어느 쪽으로 지쳤나요'));
+      if (answered < 6) {
+        kc.appendChild(el('p', 'plain', '2단계 6문항 중 ' + answered + '개만 답하셨어요. 모두 답하면 보일러가 약한 쪽인지, 냉각수가 부족한 쪽인지 볼 수 있어요'));
+      } else {
+        var kt = y >= 4 ? KIDNEY_TYPES.yang : (yi >= 4 ? KIDNEY_TYPES.yin : KIDNEY_TYPES.both);
+        var t2 = el('div', 'type');
+        var b2 = el('b', null, kt.t);
+        b2.appendChild(el('small', null, '추위 쪽 ' + y + ' · 더위 쪽 ' + yi));
+        t2.appendChild(b2);
+        t2.appendChild(el('p', null, kt.d));
+        kc.appendChild(t2);
+      }
+      sheet.appendChild(kc);
     }
-    card.appendChild(el('h4', null, '생활에서 해 볼 수 있는 것'));
-    var ul2 = el('ul');
-    st.tips.forEach(function (t) { ul2.appendChild(el('li', null, t)); });
-    card.appendChild(ul2);
-    fa.appendChild(card);
-  });
-  if (focus.length) {
-    fa.appendChild(el('p', 'scale-note', '730스킨 이어테라피 관리에서는 이 부서와 이어진 귀의 반사점을 함께 살펴보며 관리 방향을 잡아요'));
+
+    // 구분 팁
+    var hits = (o.combos || []).filter(function (c) { return comboHit(c, idx); });
+    if (hits.length) {
+      var cc = el('div', 'card');
+      cc.appendChild(el('h3', null, '함께 체크된 것을 보면'));
+      var ul = el('ul');
+      hits.forEach(function (c) { ul.appendChild(el('li', null, c.text)); });
+      cc.appendChild(ul);
+      sheet.appendChild(cc);
+    }
+
+    // 함께 해 보면 좋은 체크리스트
+    var sees = [];
+    idx.forEach(function (i) { var s = o.items[i].see; if (s && s !== key && sees.indexOf(s) === -1) sees.push(s); });
+    if (sees.length) {
+      var sc = el('div', 'card');
+      sc.appendChild(el('h3', null, '함께 해 보면 좋은 체크리스트'));
+      var wrap = el('div', 'see-btns');
+      sees.forEach(function (s) {
+        var bt = el('button', null, organLabel(ORGANS[s]));
+        bt.type = 'button';
+        bt.addEventListener('click', function () { go(s); });
+        wrap.appendChild(bt);
+      });
+      wrap.appendChild(el('span', 'why', '한의학에서는 장부를 따로 보지 않고 서로 주고받는 관계로 봐요'));
+      sc.appendChild(wrap);
+      sheet.appendChild(sc);
+    }
   }
 
-  document.getElementById('form-sheet').style.display = 'none';
-  document.getElementById('result').classList.add('on');
-  window.scrollTo(0, 0);
-  try { gtag('event', 'body_check_complete', { event_category: 'engagement', event_label: focusKeys.join(',') || 'calm' }); } catch (e) {}
+  var tc = el('div', 'card');
+  tc.appendChild(el('h3', null, '생활에서 해 볼 수 있는 것'));
+  var tul = el('ul');
+  o.tips.forEach(function (t) { tul.appendChild(el('li', null, t)); });
+  tc.appendChild(tul);
+  sheet.appendChild(tc);
+
+  if (n > 0) sheet.appendChild(el('p', 'res-sub', '730스킨 이어테라피 관리에서는 ' + o.name + '와(과) 이어진 귀의 반사점을 함께 살펴보며 관리 방향을 잡아요'.replace('와(과)', hasBatchim(o.name.slice(-1)) ? '과' : '와')));
+
+  var note = el('div', 'notice');
+  note.innerHTML = '이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>' + o.flags + '이 있다면 관리보다 병원 진료를 먼저 받아주세요';
+  sheet.appendChild(note);
+
+  var cta = el('a', 'calc-btn', '가까운 730 공식 인증점 찾기');
+  cta.href = '/#/certified';
+  cta.target = '_top';
+  sheet.appendChild(cta);
+  var other = el('button', 'ghost-btn', '다른 장부 체크하기');
+  other.type = 'button';
+  other.addEventListener('click', function () { go(''); });
+  sheet.appendChild(other);
+
+  v.appendChild(sheet);
+  show('v-result');
+  try { gtag('event', 'organ_check_complete', { event_category: 'engagement', event_label: key + ':' + n }); } catch (e) {}
 }
 
-document.getElementById('calc-btn').addEventListener('click', function () {
-  if (focusFirstMissing()) return;
-  calculate();
-});
+function hasBatchim(ch) {
+  var c = ch.charCodeAt(0);
+  if (c < 0xAC00 || c > 0xD7A3) return false;
+  return (c - 0xAC00) % 28 !== 0;
+}
 
-document.getElementById('retry-btn').addEventListener('click', function () {
-  Object.keys(answers).forEach(function (k) { answers[k] = null; rows[k].classList.add('unanswered'); });
-  document.querySelectorAll('.opt-btn.active').forEach(function (b) { b.classList.remove('active'); });
-  updateProgress();
-  document.getElementById('result').classList.remove('on');
-  document.getElementById('form-sheet').style.display = '';
-  window.scrollTo(0, 0);
-});
-
-buildForm();
-updateProgress();
+// 주소 뒤 #lung 처럼 장부를 붙이면 그 체크리스트로 바로 열린다
+function go(key) {
+  if (location.hash.replace('#', '') !== key) { location.hash = key; return; }
+  route();
+}
+function route() {
+  var k = location.hash.replace('#', '');
+  if (ORGANS[k]) renderCheck(k); else renderHome();
+}
+window.addEventListener('hashchange', route);
+route();
 </script>
 <script src="../js/content-protect.js?v=20261130a"></script>
 </body>
