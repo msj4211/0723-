@@ -82,7 +82,7 @@ window.translations = {
     navFavoritesNav: '관심 혈자리',
     navPendingPill: '승인 대기',
     authSignupPendingTitle: '회원가입이 완료되었습니다',
-    authSignupPendingBody: '이어포인트 자료와 자가 컨디션 체크 기능은<br>730스킨 이어테라피 교육생 확인 후 이용할 수 있습니다<br><br>교육생 확인이 완료되면 로그인 후 이용해 주세요',
+    authSignupPendingBody: '이어포인트 자료와 셀프 컨디션 체크 기능은<br>730스킨 이어테라피 교육생 확인 후 이용할 수 있습니다<br><br>교육생 확인이 완료되면 로그인 후 이용해 주세요',
     mypageTitle: '마이페이지',
     navShop: '파트너 전용몰',
     mypageEditProfileBtn: '프로필 수정',
@@ -114,8 +114,8 @@ window.translations = {
     mypageSeminarNote: '세미나 신청 내역 확인 기능은 준비 중입니다.',
     mypageApprovedSince: '교육생 승인일: {date}',
 
-    navEarCheck: '자가 컨디션 체크',
-    navBodyCheck: '오장육부 체크리스트',
+    navEarCheck: '셀프 컨디션 체크',
+    navBodyCheck: '속편한 체크',
     navDiary: 'PMS 다이어리',
     navTrouble: '트러블 다이어리',
     navConsent: '고객 동의서',
@@ -205,7 +205,7 @@ window.translations = {
     heroEyebrow: '730 SKIN EAR THERAPY',
     heroTitle: '귀에서 시작하는<br>가벼운 웰니스 루틴',
     heroDesc: '오늘의 몸 상태를 확인하고<br>나에게 필요한 귀 혈자리를 찾아보세요',
-    heroBtnPrimary: '자가 컨디션 체크 시작하기',
+    heroBtnPrimary: '셀프 컨디션 체크 시작하기',
     heroBtnSecondary: '이어포인트 둘러보기',
     heroVisualAlt: '꽃과 함께 연출된 귀 이미지',
     purposeHeading: '오늘 어떤 관리가 필요하신가요',
@@ -231,7 +231,7 @@ window.translations = {
 
     // 홈 푸터
     footerNavHeading: '메뉴 바로가기',
-    footerNavEarCheck: '자가 컨디션 체크',
+    footerNavEarCheck: '셀프 컨디션 체크',
     footerNavSeminar: '세미나 신청',
     footerSocialHeading: '외부 채널',
     instagram: 'Instagram',
@@ -587,7 +587,7 @@ window.translations = {
     mypageApprovedSince: 'Approved on {date}',
 
     navEarCheck: 'Self Condition Check',
-    navBodyCheck: 'Organ Checklists',
+    navBodyCheck: 'Inner Comfort Check',
     navDiary: 'PMS Diary',
     navTrouble: 'Trouble Diary',
     navConsent: 'Client Consent Form',

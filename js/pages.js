@@ -87,7 +87,7 @@ window.Pages = (function () {
               <h2 class="hero-title" data-i18n="heroTitle">귀에서 시작하는<br>가벼운 웰니스 루틴</h2>
               <p class="hero-desc" data-i18n="heroDesc">오늘의 몸 상태를 확인하고<br>나에게 필요한 귀 혈자리를 찾아보세요</p>
               <div class="hero-actions">
-                <a href="#/ear-check" class="hero-btn-primary" data-i18n="heroBtnPrimary">자가 컨디션 체크 시작하기</a>
+                <a href="#/ear-check" class="hero-btn-primary" data-i18n="heroBtnPrimary">셀프 컨디션 체크 시작하기</a>
                 <a href="#/ear-point" class="hero-btn-secondary" data-i18n="heroBtnSecondary">이어포인트 둘러보기</a>
               </div>
             </div>
@@ -126,7 +126,7 @@ window.Pages = (function () {
           <div class="home-footer-nav">
             <p class="home-footer-heading" data-i18n="footerNavHeading">메뉴 바로가기</p>
             <ul class="home-footer-nav-list">
-              <li><a href="#/ear-check" data-i18n="footerNavEarCheck">자가 컨디션 체크</a></li>
+              <li><a href="#/ear-check" data-i18n="footerNavEarCheck">셀프 컨디션 체크</a></li>
               <li><a href="#/ear-point" data-i18n="navEarPoints">이어포인트</a></li>
               <li><a href="#/products" data-i18n="navProducts">상품</a></li>
               <li><a href="#/seminar" data-i18n="footerNavSeminar">세미나 신청</a></li>
@@ -155,10 +155,10 @@ window.Pages = (function () {
     `);
   }
 
-  // iframe으로 띄우는 도구 페이지(자가 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
+  // iframe으로 띄우는 도구 페이지(셀프 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261203b';
+  var TOOL_PAGE_VERSION = '20261203r';
 
   function renderEarCheckEmbed(container, queryString) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
@@ -186,7 +186,7 @@ window.Pages = (function () {
         <iframe
           class="embed-frame"
           src="${EAR_CHECK_SRC}"
-          title="자가 컨디션 체크 결과지"
+          title="셀프 컨디션 체크 결과지"
           loading="lazy"></iframe>
       </div>
     `;
@@ -345,7 +345,7 @@ window.Pages = (function () {
     setupEmbedHeaderAutoHide(container.querySelector('.diary-frame'));
   }
 
-  // 오장육부 체크리스트: 고객이 장부(위·간·심장·비장·폐·신장·담낭·장·방광)를 골라 직접 체크하는 자가 체크.
+  // 속편한 체크: 고객이 장부(위·간·심장·비장·폐·신장·담낭·장·방광)를 골라 직접 체크하는 자가 체크.
   // 결과는 화면에만 보이고 저장하지 않는다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
   function renderBodyCheckEmbed(container) {
     container.innerHTML = `
@@ -353,7 +353,7 @@ window.Pages = (function () {
         <iframe
           class="embed-frame diary-frame body-check-frame"
           src="/body-check/?v=${TOOL_PAGE_VERSION}"
-          title="730 오장육부 체크리스트"
+          title="730 속편한 체크"
           loading="lazy"></iframe>
       </div>
     `;

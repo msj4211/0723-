@@ -76,7 +76,7 @@
     '귀로 시작하는 가벼운 셀프케어': 'Easy self-care that starts with your ears',
     '나에게 필요한 이어테라피를 만나보세요': 'Discover the ear therapy you need',
     '꽃과 함께 연출된 귀 이미지': 'An ear styled with a flower',
-    '자가 컨디션 체크 결과지': 'Self condition check results',
+    '셀프 컨디션 체크 결과지': 'Self condition check results',
     '730 PMS 다이어리': '730 PMS Diary',
     '730 트러블 다이어리': '730 Trouble Diary',
     '730 이어 리딩 가이드': '730 Ear Reading Guide',
