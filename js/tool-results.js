@@ -74,6 +74,10 @@ window.ToolResults = (function () {
 
   function summary(row) {
     var d = row.data || {};
+    if (row.tool === 'body-check' && d.mode === 'all') {
+      var top = (d.types || []).join(', ');
+      return L('오장육부 한 번에 · ' + (top ? '살펴볼 쪽: ' + top : '전체적으로 편안'), 'Whole-body · ' + (top ? 'Focus: ' + top : 'All calm'));
+    }
     if (row.tool === 'body-check') {
       return L((d.organName || '') + ' 체크리스트 · 체크 ' + (d.count || 0) + '/' + (d.total || 0), (d.organName || '') + ' · ' + (d.count || 0) + '/' + (d.total || 0) + ' checked');
     }
@@ -289,6 +293,11 @@ window.ToolResults = (function () {
   // ---------- 속편한 체크 비교 ----------
   function bodyCard(row) {
     var d = row.data || {};
+    if (d.mode === 'all') {
+      return '<div class="admin-card"><p><strong>' + L('오장육부 한 번에 체크', 'Whole-body check') + '</strong></p><ul>' +
+        (d.scores || []).map(function (x) { return '<li>' + esc(x.organ) + ' · ' + x.score + ' / 10</li>'; }).join('') + '</ul>' +
+        ((d.types || []).length ? '<p>' + L('살펴볼 쪽: ', 'Focus: ') + esc(d.types.join(', ')) + '</p>' : '') + '</div>';
+    }
     return '<div class="admin-card"><p><strong>' + esc((d.organName || '') + L(' 체크리스트', ' checklist')) + '</strong> · ' +
       L('체크 ', '') + (d.count || 0) + ' / ' + (d.total || 0) + '</p>' +
       ((d.checkedText || []).length ? '<ul>' + d.checkedText.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p>' + L('체크한 항목이 없어요', 'Nothing checked') + '</p>') +
@@ -296,6 +305,13 @@ window.ToolResults = (function () {
   }
   function compareBodyCheck(a, b) {
     var da = a.data || {}, db = b.data || {};
+    if (da.mode === 'all' && db.mode === 'all') {
+      var sa = {}; (da.scores || []).forEach(function (x) { sa[x.key] = x.score; });
+      return (db.scores || []).map(function (x) {
+        var before = sa[x.key] || 0;
+        return { k: x.score < before ? 'good' : (x.score > before ? 'bad' : 'same'), t: x.organ + ' ' + before + ' → ' + x.score };
+      });
+    }
     if (da.organ !== db.organ) {
       return [{ k: 'info', t: L('서로 다른 장부의 체크리스트예요 (' + (da.organName || '') + ' → ' + (db.organName || '') + '). 같은 장부끼리 골라 비교해 주세요',
         'These are different organ checklists. Pick two of the same organ to compare.') }];

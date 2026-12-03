@@ -36,6 +36,25 @@
   .group-title { font-size: 13px; font-weight: 700; color: var(--brown); margin: 18px 2px 8px; }
   .group-title:first-of-type { margin-top: 0; }
   .group-title span { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
+  .organ-card.all-card { width: 100%; margin: 0 0 6px; border-color: var(--brand); background: #FFFBEA; }
+  .organ-card.all-card:hover { background: #FFF4C7; }
+  .all-card b { font-size: 16px; }
+  .home-or { font-size: 12.5px; color: var(--sub); margin: 12px 2px 14px; }
+  .part-organ { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
+  .all-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-radius: 10px; }
+  .all-q { font-size: 14px; color: #3A3530; flex: 1 1 220px; }
+  .all-row.missing { box-shadow: inset 0 0 0 1.5px var(--terra); padding-left: 8px; }
+  .bars { margin: 10px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: 116px 1fr 58px; gap: 10px; align-items: center; padding: 7px 0; }
+  .bar-name { font-size: 13px; font-weight: 700; }
+  .bar-name span { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
+  .bar-track { height: 10px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .bar-fill { height: 100%; background: var(--line); border-radius: 999px; }
+  .bar-row.focus .bar-fill { background: var(--brand); }
+  .bar-row.focus .bar-name, .bar-row.focus .bar-level { color: var(--brown); }
+  .bar-level { font-size: 12px; color: var(--sub); text-align: right; }
+  .card h3.sub-h { font-size: 12.5px; margin: 12px 0 6px; }
+  @media (max-width: 420px) { .bar-row { grid-template-columns: 92px 1fr 50px; gap: 8px; } }
   .organ-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .organ-card {
     text-align: left; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 14px 14px 12px;
@@ -424,6 +443,14 @@ function renderHome() {
   document.getElementById('page-desc').textContent = L('궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요', 'Pick an organ you’re curious about and check what fits you lately');
   var v = document.getElementById('v-home');
   v.innerHTML = '';
+  var allCard = el('button', 'organ-card all-card');
+  allCard.type = 'button';
+  allCard.appendChild(el('b', null, L('오장육부 한 번에 체크', 'Whole-body Check')));
+  allCard.appendChild(el('small', null, L('내 오장육부가 전체적으로 어떤지 궁금할 때', 'When you want to see how all your organs are doing')));
+  allCard.appendChild(el('span', 'cnt', L('25문항', '25 questions')));
+  allCard.addEventListener('click', function () { if (checkInfo()) go('all'); });
+  v.appendChild(allCard);
+  v.appendChild(el('p', 'home-or', L('또는 궁금한 장부 하나를 골라 자세히 체크해요', 'Or pick one organ to check in detail')));
   [[L('오장', 'Five Zang organs'), L('저장하는 장부', 'organs that store'), ORDER_JANG], [L('육부', 'Six Fu organs'), L('받아서 내려보내는 장부', 'organs that receive and pass down'), ORDER_BU]].forEach(function (g) {
     var h = el('div', 'group-title', g[0]);
     h.appendChild(el('span', null, g[1]));
@@ -882,14 +909,282 @@ function hasBatchim(ch) {
   return (c - 0xAC00) % 28 !== 0;
 }
 
-// 주소 뒤 #lung 처럼 장부를 붙이면 그 체크리스트로 바로 열린다
+
+// ============================================================
+// 오장육부 한 번에 체크 (전체 흐름 보기)
+// '730스킨 오장육부 체크리스트(원장님 상담·교육용)' 1단계 빠른 체크 25문항.
+// 짝 장부 5묶음 × 5문항, 답은 3단계(없었다 0 · 가끔 1 · 자주 2) → 묶음마다 10점 만점.
+// 3점 이상인 묶음 중 높은 순으로 최대 2개를 '조금 더 살펴볼 쪽'으로 보여 주고,
+// 그 묶음의 장부별 체크리스트로 바로 넘어가게 한다.
+// ============================================================
+function T(x) { return LANG === 'en' ? x[1] : x[0]; }
+var ALL_OPTS = [['없었다', 'No'], ['가끔', 'Sometimes'], ['자주', 'Often']];
+var ALL_GROUPS = [
+  { key: 'liver', name: ['흐름과 감정', 'Flow & Emotions'], organ: ['간 · 담낭', 'Liver · Gallbladder'], organs: ['liver', 'gallbladder'], items: [
+    [1, '답답해서 한숨이 자주 나오거나 옆구리가 결렸다', 'Felt stifled, sighed often, or had tightness in your sides'],
+    [2, '화가 잘 나고 욱하거나 얼굴이 달아올랐다', 'Got angry easily, flared up, or felt your face flush'],
+    [3, '눈이 침침·뻑뻑하거나 손발이 저리고 쥐가 났다', 'Had blurry or dry eyes, or numbness and cramps in your hands and feet'],
+    [4, '기름진 음식을 먹으면 오른쪽 윗배가 묵직하고 더부룩했다', 'Felt heavy or bloated in the upper right belly after fatty food'],
+    [5, '작은 일에도 잘 놀라고 결정을 내리기 어려웠다', 'Startled easily and found it hard to make decisions']
+  ]},
+  { key: 'heart', name: ['마음과 잠', 'Mind & Sleep'], organ: ['심장 · 소장', 'Heart · Small Intestine'], organs: ['heart', 'intestine'], items: [
+    [6, '가만히 있어도 가슴이 두근거렸다', 'Felt your heart pounding even at rest'],
+    [7, '잠들기 어렵거나 꿈이 많고 자주 깼다', 'Had trouble falling asleep, many dreams, or woke often'],
+    [8, '깜빡깜빡 잊거나 집중이 잘 안 됐다', 'Forgot things often or found it hard to focus'],
+    [9, '입안이나 혀끝이 자주 헐었다', 'Often had sores in your mouth or on the tip of your tongue'],
+    [10, '마음이 들뜨고 초조하며 가슴이 답답했다', 'Felt restless and anxious with tightness in your chest']
+  ]},
+  { key: 'spleen', name: ['소화와 기운', 'Digestion & Energy'], organ: ['비장 · 위', 'Spleen · Stomach'], organs: ['spleen', 'stomach'], items: [
+    [11, '입맛이 없고, 밥 먹고 나면 졸리고 몸이 무거웠다', 'Had little appetite and felt sleepy and heavy after meals'],
+    [12, '변이 묽거나 퍼졌다', 'Had loose or soft stools'],
+    [13, '자주 체하거나 속쓰림·트림이 있었다', 'Often had indigestion, heartburn or burping'],
+    [14, '멍이 잘 들거나 생리가 길게 이어졌다', 'Bruised easily or had long periods'],
+    [15, '생각과 걱정이 많아 머리가 쉬지 않았다', 'Had so many thoughts and worries that your mind never rested']
+  ]},
+  { key: 'lung', name: ['호흡과 피부', 'Breath & Skin'], organ: ['폐 · 대장', 'Lungs · Large Intestine'], organs: ['lung', 'intestine'], items: [
+    [16, '감기에 자주 걸리고 잘 낫지 않았다', 'Caught colds often and they lingered'],
+    [17, '피부가 건조하거나 예민하고 가려웠다', 'Had dry, sensitive or itchy skin'],
+    [18, '비염이 있거나 코가 자주 막혔다', 'Had rhinitis or a frequently blocked nose'],
+    [19, '변비가 있었고, 그럴 때 피부도 같이 뒤집어졌다', 'Were constipated, and your skin broke out at the same time'],
+    [20, '이유 없이 서글프고 한숨이 났다', 'Felt sad and sighed for no reason']
+  ]},
+  { key: 'kidney', name: ['물과 온기', 'Water & Warmth'], organ: ['신장 · 방광', 'Kidneys · Bladder'], organs: ['kidney', 'bladder'], items: [
+    [21, '허리·무릎이 시큰하거나 귀에서 소리가 났다', 'Had aching lower back or knees, or ringing in your ears'],
+    [22, '추위를 많이 타고 손발·아랫배가 찼다', 'Felt the cold easily, with cold hands, feet and lower belly'],
+    [23, '소변을 자주 보거나 밤에 소변 때문에 깼다', 'Urinated often or woke at night to urinate'],
+    [24, '소변을 보고도 시원하지 않거나 볼 때 따끔했다', 'Felt you hadn’t emptied your bladder, or it stung when urinating'],
+    [25, '아침에 얼굴이 붓거나 오후에 다리가 부었다', 'Had a puffy face in the morning or swollen legs in the afternoon']
+  ]}
+];
+// 결과 설명: 원장님용 체크리스트의 '역할 → 못하면 보이는 모습 → 생활 관리'를 쉬운 말로 줄인 것
+var ALL_STORIES = {
+  liver: { title: ['흐름을 트는 부서, 간 · 담낭', 'The department that keeps things flowing: Liver · Gallbladder'],
+    role: ['간은 몸의 기운이 막힘없이 흐르도록 길을 터 주는 교통 관리자예요. 짝인 담낭은 소화를 돕는 담즙을 모아 두었다 내보내고, 한의학에서는 결단을 맡는다고 봐요',
+      'The liver is like a traffic manager that keeps energy flowing freely. Its partner, the gallbladder, stores and releases bile for digestion, and in Korean medicine it is said to govern decisiveness.'],
+    why: ['하고 싶은 말을 참거나 스트레스가 쌓이면 이 길이 막히기 쉬워요. 그러면 한숨이 늘고, 옆구리가 결리고, 별일 아닌데도 예민해질 수 있어요',
+      'Holding things in or piling up stress tends to block this flow. Then you may sigh more, feel tight in your sides, and get irritable over small things.'],
+    tips: [['밤 11시 전에 잠자리에 들어요 (간과 담낭이 쉬는 시간이에요)', '하루 한 번 기지개를 켜며 숨을 길게 내쉬어요', '늦은 밤 기름진 야식과 술은 줄여요'],
+      ['Go to bed before 11 pm (the time the liver and gallbladder rest)', 'Stretch once a day and breathe out slowly', 'Cut down on greasy late-night snacks and alcohol']] },
+  heart: { title: ['마음이 머무는 집, 심장 · 소장', 'The home of the mind: Heart · Small Intestine'],
+    role: ['심장은 피를 온몸으로 돌리는 펌프이면서, 한의학에서는 마음이 머무는 곳으로 봐요. 그래서 잠, 기억력, 집중, 마음의 안정이 모두 심장과 이어져 있어요',
+      'The heart is the pump that circulates blood, and in Korean medicine it is where the mind resides. Sleep, memory, focus and emotional calm are all linked to it.'],
+    why: ['긴장이 오래가면 심장이 쉬지 못하고 빨리 뛰어요. 생각이 많거나 몸의 물기가 부족해도 두근거림, 얕은 잠, 깜빡함이 함께 올 수 있어요',
+      'When tension lasts, the heart can’t rest and beats faster. Overthinking or a lack of moisture in the body can also bring palpitations, light sleep and forgetfulness.'],
+    tips: [['잠들기 1시간 전에는 휴대폰 화면을 꺼요', '오후 늦게는 커피를 줄여요', '숨을 4초 들이마시고 6초 동안 천천히 내쉬어요'],
+      ['Turn off your phone screen an hour before sleep', 'Cut back on coffee late in the day', 'Breathe in for 4 seconds and out slowly for 6']] },
+  spleen: { title: ['먹은 것을 내 몸으로 바꾸는 부엌, 비장 · 위', 'The kitchen that turns food into you: Spleen · Stomach'],
+    role: ['위는 음식을 받아 삭히고, 비장은 그 안에서 영양을 뽑아 기운과 피로 바꿔요. 한의학에서는 매일 먹어서 만드는 힘이라고 해서 아주 중요하게 봐요',
+      'The stomach receives and breaks down food, and the spleen draws out nutrients and turns them into energy and blood. Korean medicine treats it as the strength we build every day from eating.'],
+    why: ['불규칙한 식사, 찬 음식과 단 음식, 그리고 걱정이 많을 때 이 부엌이 지치기 쉬워요. 그러면 입맛이 없고, 식후에 졸리고, 몸이 무겁고 잘 부을 수 있어요',
+      'Irregular meals, cold and sweet foods, and lots of worry wear this kitchen out. Then appetite drops, you get sleepy after meals, and you may feel heavy and puffy.'],
+    tips: [['정해진 시간에 따뜻한 식사를 해요', '찬 음료와 단 간식을 조금씩 줄여요', '식후 10분 가볍게 걸어요', '머릿속 걱정은 종이에 적어 내려놓아요'],
+      ['Eat warm meals at regular times', 'Gradually cut down on cold drinks and sweet snacks', 'Take a light 10-minute walk after meals', 'Write your worries down on paper and set them aside']] },
+  lung: { title: ['숨과 피부를 지키는 부서, 폐 · 대장', 'The guardians of breath and skin: Lungs · Large Intestine'],
+    role: ['폐는 숨을 쉬고, 기운과 물기를 피부까지 뿌려 방어막을 쳐요. 짝인 대장은 찌꺼기를 내보내요. 그래서 한의학에서는 피부를 볼 때 폐와 대장을 함께 봐요',
+      'The lungs breathe and spread energy and moisture out to the skin as a protective layer. Their partner, the large intestine, clears out waste. That’s why Korean medicine looks at both when it looks at the skin.'],
+    why: ['건조한 공기, 찬 바람, 슬픔이 오래가면 폐가 약해지기 쉬워요. 그러면 감기가 잦고, 피부가 건조·예민해지고, 변비와 피부 트러블이 같이 올 수 있어요',
+      'Dry air, cold wind and long-lasting sadness can weaken the lungs. Then colds come more often, skin gets dry and sensitive, and constipation and breakouts may come together.'],
+    tips: [['실내가 건조하지 않게 습도를 맞춰요', '물은 한 번에 많이보다 자주 조금씩 마셔요', '아침에 화장실 가는 시간을 정해 두어요', '서운하고 슬픈 마음은 말이나 글로 꺼내요'],
+      ['Keep the air indoors from getting too dry', 'Drink water little and often rather than a lot at once', 'Set a regular morning bathroom time', 'Let sad or hurt feelings out in words or writing']] },
+  kidney: { title: ['물과 온기를 지키는 금고, 신장 · 방광', 'The vault of water and warmth: Kidneys · Bladder'],
+    role: ['신장은 피를 걸러 물과 소금의 양을 맞추고, 한의학에서는 타고난 힘을 저장하는 금고로 봐요. 짝인 방광은 신장이 데워 준 힘으로 소변을 모았다 내보내요',
+      'The kidneys filter blood and balance water and salt, and Korean medicine sees them as the vault of your inborn strength. Their partner, the bladder, stores and releases urine with the warmth the kidneys provide.'],
+    why: ['추위, 과로, 잠 부족이 이어지면 이 금고가 비기 쉬워요. 그러면 손발과 아랫배가 차고, 소변이 잦거나 시원하지 않고, 아침저녁으로 잘 부을 수 있어요',
+      'Cold, overwork and lack of sleep can empty this vault. Then hands, feet and lower belly get cold, urination becomes frequent or incomplete, and you may swell morning and evening.'],
+    tips: [['아랫배와 발을 따뜻하게 해요', '저녁 늦게는 물과 커피를 줄여요', '짠 음식을 조금씩 줄여요', '잠을 충분히 자요'],
+      ['Keep your lower belly and feet warm', 'Cut down on water and coffee late in the evening', 'Gradually reduce salty food', 'Get enough sleep']] }
+};
+var allAns = {};
+
+function renderAll(keep) {
+  state = { key: 'all', checked: [], pairs: [] };
+  if (!keep) { allAns = {}; ALL_GROUPS.forEach(function (g) { g.items.forEach(function (p) { allAns[p[0]] = null; }); }); }
+  document.getElementById('page-title').textContent = L('오장육부 한 번에 체크', 'Whole-body Check');
+  document.getElementById('page-desc').textContent = L('최근 한 달 동안의 내 모습에 가장 가까운 답을 골라주세요', 'Choose the answer closest to how you’ve been over the past month');
+  var v = document.getElementById('v-check');
+  v.innerHTML = '';
+  var back = el('button', 'back-link', L('← 처음으로', '← Back'));
+  back.type = 'button';
+  back.addEventListener('click', function () { go(''); });
+  v.appendChild(back);
+  var rcv = receiverChoice();
+  if (rcv) v.appendChild(el('p', 'send-line', L('결과를 ' + rcv.label + '께 보내요', 'Your result will be sent to ' + rcv.label)));
+
+  var sheet = el('div', 'sheet');
+  var intro = el('p', 'intro');
+  intro.innerHTML = L('한의학에서는 오장육부를 <b>짝을 이룬 다섯 부서</b>로 봐요. 질문 25개에 답하면 지금 어느 부서가 조금 더 애쓰고 있는지 한눈에 볼 수 있어요',
+    'Korean medicine sees the organs as <b>five paired departments</b>. Answer 25 questions to see at a glance which department is working a little harder right now.');
+  sheet.appendChild(intro);
+  var rows = {};
+  var count = el('p', 'count-row');
+  function upd() {
+    var n = 0; for (var k in allAns) if (allAns[k] !== null) n++;
+    count.textContent = L('응답 ' + n + ' / 25', 'Answered ' + n + ' / 25');
+  }
+  ALL_GROUPS.forEach(function (g) {
+    var h = el('p', 'part-title', T(g.name));
+    h.appendChild(el('span', 'part-organ', T(g.organ)));
+    sheet.appendChild(h);
+    g.items.forEach(function (p) {
+      var id = p[0];
+      var row = el('div', 'all-row');
+      rows[id] = row;
+      row.appendChild(el('div', 'all-q', LANG === 'en' ? p[2] : p[1]));
+      var bg = el('div', 'pair-btns');
+      ALL_OPTS.forEach(function (o, i) {
+        var b = el('button', 'opt-btn' + (allAns[id] === i ? ' active' : ''), T(o));
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          allAns[id] = i;
+          bg.querySelectorAll('.opt-btn').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          row.classList.remove('missing');
+          upd();
+        });
+        bg.appendChild(b);
+      });
+      row.appendChild(bg);
+      sheet.appendChild(row);
+    });
+  });
+  sheet.appendChild(count);
+  var calc = el('button', 'calc-btn', L('결과 확인하기', 'See results'));
+  calc.type = 'button';
+  calc.addEventListener('click', function () {
+    var first = null;
+    Object.keys(rows).forEach(function (id) { if (allAns[id] === null) { rows[id].classList.add('missing'); if (!first) first = rows[id]; } });
+    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    renderAllResult({ send: true });
+  });
+  sheet.appendChild(calc);
+  v.appendChild(sheet);
+  upd();
+  show('v-check');
+}
+
+function allLevel(s) { return s <= 2 ? L('편안', 'Calm') : (s <= 5 ? L('가끔', 'Some') : L('자주', 'Often')); }
+
+function renderAllResult(opt) {
+  opt = opt || {};
+  var fromSaved = !!opt.saved || !!opt.fromSaved;
+  if (opt.saved) {
+    allAns = {};
+    ALL_GROUPS.forEach(function (g) { g.items.forEach(function (p) { var a = (opt.saved.answers || {})[p[0]]; allAns[p[0]] = (a === 0 || a === 1 || a === 2) ? a : 0; }); });
+  }
+  state = { key: 'all', checked: [], pairs: [] };
+  var scores = ALL_GROUPS.map(function (g) {
+    var s = 0, often = [];
+    g.items.forEach(function (p) { s += allAns[p[0]] || 0; if (allAns[p[0]] === 2) often.push(LANG === 'en' ? p[2] : p[1]); });
+    return { g: g, score: s, often: often };
+  });
+  var focus = scores.filter(function (x) { return x.score >= 3; }).slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 2);
+  var focusKeys = focus.map(function (f) { return f.g.key; });
+
+  document.getElementById('page-title').textContent = L('오장육부 한 번에 체크', 'Whole-body Check');
+  document.getElementById('page-desc').textContent = opt.saved
+    ? (opt.saved.name || L('이름 없음', 'No name')) + (opt.saved.date ? ' · ' + opt.saved.date : '') + L(' 저장한 결과', ' · saved result')
+    : L('지금 내 오장육부의 흐름이에요', 'Here’s how your organs are doing right now');
+
+  var v = document.getElementById('v-result');
+  v.innerHTML = '';
+  var back = el('button', 'back-link', L('← 다시 체크하기', '← Check again'));
+  back.type = 'button';
+  back.addEventListener('click', function () { renderAll(true); });
+  v.appendChild(back);
+  var sheet = el('div', 'sheet');
+  var sendBox = el('div');
+  sheet.appendChild(sendBox);
+
+  var lead = el('p', 'res-lead');
+  if (focus.length) {
+    lead.appendChild(document.createTextNode(L('요즘 ', 'Lately, ')));
+    lead.appendChild(el('em', null, focus.map(function (f) { return T(f.g.organ); }).join(', ')));
+    lead.appendChild(document.createTextNode(L(' 쪽이 조금 더 애쓰고 있어요', ' are working a little harder')));
+  } else lead.textContent = L('다섯 부서 모두 비교적 편안한 흐름이에요', 'All five departments are fairly calm');
+  sheet.appendChild(lead);
+
+  var bars = el('div', 'bars');
+  scores.forEach(function (x) {
+    var r = el('div', 'bar-row' + (focusKeys.indexOf(x.g.key) !== -1 ? ' focus' : ''));
+    var nm = el('div', 'bar-name', T(x.g.name));
+    nm.appendChild(el('span', null, T(x.g.organ)));
+    r.appendChild(nm);
+    var tr = el('div', 'bar-track'); var fill = el('div', 'bar-fill'); fill.style.width = (x.score * 10) + '%'; tr.appendChild(fill);
+    r.appendChild(tr);
+    r.appendChild(el('div', 'bar-level', allLevel(x.score) + ' ' + x.score));
+    bars.appendChild(r);
+  });
+  sheet.appendChild(bars);
+  sheet.appendChild(el('p', 'res-sub', L('편안 0~2 · 가끔 3~5 · 자주 6~10 (부서마다 10점 만점)', 'Calm 0–2 · Some 3–5 · Often 6–10 (10 points per department)')));
+
+  if (!focus.length) {
+    sheet.appendChild(el('div', 'card', L('지금처럼 규칙적인 식사와 충분한 잠을 지켜 주세요. 계절이 바뀌거나 바쁜 시기가 지나면 한 번 더 체크해 보면 좋아요',
+      'Keep up regular meals and enough sleep. Check again when the season changes or after a busy stretch.')));
+  }
+  focus.forEach(function (f, i) {
+    var st = ALL_STORIES[f.g.key];
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, (i === 0 ? L('가장 먼저 살펴볼 부서 · ', 'Look at first · ') : L('함께 살펴볼 부서 · ', 'Also look at · ')) + T(st.title)));
+    card.appendChild(el('p', 'plain', T(st.role)));
+    var w = el('p', 'plain', T(st.why)); w.style.marginTop = '8px'; card.appendChild(w);
+    if (f.often.length) {
+      card.appendChild(el('h3', 'sub-h', L('자주라고 답한 것', 'What you answered “Often”')));
+      var ul = el('ul'); f.often.forEach(function (t) { ul.appendChild(el('li', null, t)); }); card.appendChild(ul);
+    }
+    card.appendChild(el('h3', 'sub-h', L('생활에서 해 볼 수 있는 것', 'Things you can try day to day')));
+    var ul2 = el('ul'); T(st.tips).forEach(function (t) { ul2.appendChild(el('li', null, t)); }); card.appendChild(ul2);
+    card.appendChild(el('h3', 'sub-h', L('자세히 체크해 보기', 'Check in more detail')));
+    var wrap = el('div', 'see-btns');
+    f.g.organs.forEach(function (k) {
+      var bt = el('button', null, organLabel(O(k)));
+      bt.type = 'button';
+      bt.addEventListener('click', function () { go(k); });
+      wrap.appendChild(bt);
+    });
+    card.appendChild(wrap);
+    sheet.appendChild(card);
+  });
+  if (focus.length) sheet.appendChild(el('p', 'res-sub', L('730스킨 이어테라피 관리에서는 이 부서와 이어진 귀의 반사점을 함께 살펴보며 관리 방향을 잡아요',
+    'In 730 Skin ear therapy, we look at the ear reflex points linked to these departments to set a care direction.')));
+
+  var note = el('div', 'notice');
+  note.innerHTML = L('이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>가슴 통증, 숨이 차서 말하기 힘듦, 피가 섞인 소변이나 검은 변, 눈·피부가 노래짐, 이유 없이 계속 빠지는 체중이 있다면 관리보다 병원 진료를 먼저 받아주세요',
+    'This check is <b>not a diagnosis</b>. It is a reference to help find a care direction together<br>If you have chest pain, breathlessness that makes it hard to talk, blood in your urine or black stools, yellowing of the eyes or skin, or unexplained ongoing weight loss, please see a doctor before any care');
+  sheet.appendChild(note);
+
+  var data = opt.saved || {
+    v: 1, mode: 'all', organ: 'all', organName: '오장육부 한 번에', total: 25,
+    count: Object.keys(allAns).filter(function (k) { return allAns[k] > 0; }).length,
+    answers: allAns,
+    scores: scores.map(function (x) { return { key: x.g.key, name: x.g.name[0], organ: x.g.organ[0], score: x.score }; }),
+    focus: focusKeys, types: focus.map(function (f) { return f.g.organ[0]; }),
+    checkedText: [], name: document.getElementById('name').value.trim().slice(0, 40), date: document.getElementById('date').value
+  };
+  lastResultData = data;
+  lastResultOpt = { fromSaved: fromSaved };
+  if (opt.send) sendToReceiver(data, sendBox);
+  if (!fromSaved) addSaveButton(data, sheet);
+
+  var cta = el('a', 'calc-btn', L('가까운 730 공식 인증점 찾기', 'Find a 730 certified shop near you'));
+  cta.href = '/#/certified'; cta.target = '_top';
+  sheet.appendChild(cta);
+  var other = el('button', 'ghost-btn', L('장부별로 체크하기', 'Check organ by organ'));
+  other.type = 'button';
+  other.addEventListener('click', function () { go(''); });
+  sheet.appendChild(other);
+  v.appendChild(sheet);
+  show('v-result');
+  try { gtag('event', 'organ_check_complete', { event_category: 'engagement', event_label: 'all:' + (focusKeys.join(',') || 'calm') }); } catch (e) {}
+}
+
+// 주소 뒤 #lung 처럼 장부를 붙이면 그 체크리스트로 바로 열린다 (#all 은 한 번에 체크)
 function go(key) {
   if (location.hash.replace('#', '') !== key) { location.hash = key; return; }
   route();
 }
 function route() {
   var k = location.hash.replace('#', '');
-  if (ORGANS[k]) renderCheck(k); else renderHome();
+  if (k === 'all') renderAll(); else if (ORGANS[k]) renderCheck(k); else renderHome();
 }
 window.addEventListener('hashchange', route);
 var lastResultOpt = {}, lastResultData = null;
@@ -899,7 +1194,11 @@ function setLang(lang) {
   LANG = lang;
   applyStatic();
   // 보고 있던 화면을 그 언어로 다시 그린다 (결과 화면은 다시 보내지 않는다)
-  if (document.getElementById('v-result').classList.contains('on') && lastResultData) {
+  if (document.getElementById('v-result').classList.contains('on') && lastResultData && lastResultData.mode === 'all') {
+    renderAllResult({ saved: lastResultOpt.fromSaved ? lastResultData : null, fromSaved: lastResultOpt.fromSaved });
+  } else if (document.getElementById('v-check').classList.contains('on') && state.key === 'all') {
+    renderAll(true);
+  } else if (document.getElementById('v-result').classList.contains('on') && lastResultData) {
     var keep = state.checked.slice(), keepPairs = state.pairs.slice();
     renderResult({ rerender: true, savedData: lastResultData, fromSaved: lastResultOpt.fromSaved });
     state.checked = keep; state.pairs = keepPairs;
@@ -928,7 +1227,8 @@ setupReceivers();
     var raw = window.parent !== window ? window.parent.sessionStorage.getItem('bodyCheckOpenSaved') : null;
     if (raw) { window.parent.sessionStorage.removeItem('bodyCheckOpenSaved'); saved = JSON.parse(raw); }
   } catch (e) { saved = null; }
-  if (saved && ORGANS[saved.organ]) renderResult({ saved: saved });
+  if (saved && saved.mode === 'all') renderAllResult({ saved: saved });
+  else if (saved && ORGANS[saved.organ]) renderResult({ saved: saved });
   else route();
 })();
 </script>
