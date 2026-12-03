@@ -1,5 +1,5 @@
 // 메인 화면 가입 안내 팝업(2026-12-01).
-// - 로그인하지 않은 방문자가 메인(#/)에 들어오면 한 번 띄운다.
+// - 로그인하지 않은 방문자가 로그인 없이 볼 수 있는 화면(메인·세미나·상품·인증점·셀프 컨디션 체크·속편한 체크 등)에 들어올 때마다 띄운다.
 // - 메인에 들어올 때마다(새로고침·다른 페이지에서 메인으로 돌아올 때 포함) 뜬다.
 //   '오늘 하루 그만 보기'에 체크하고 닫으면 그날 밤 12시까지 다시 뜨지 않는다(localStorage).
 // - 문구는 js/translations.js 의 welcomePopup* / accessBenefit* 키를 쓴다.
@@ -34,15 +34,17 @@
   var FREE_TOOLS = ['ear-check', 'body-check'];
   function routeName() { return (window.location.hash || '').replace(/^#\/?/, '').split('?')[0]; }
   function isFreeTool() { return FREE_TOOLS.indexOf(routeName()) !== -1; }
-  // 메인이 아니어도, 링크로 들어와 처음 본 화면이면 이번 방문에 한 번 띄운다
-  var ENTRY_KEY = 'welcomePopupEntryShown';
-  var entryRoute = routeName();
-  function isEntryPage() {
-    return routeName() === entryRoute && storageGet('sessionStorage', ENTRY_KEY) !== '1';
+  // 로그인하지 않아도 볼 수 있는 화면이면 들어올 때마다 띄운다 (2026-12-03)
+  // 팀 안내·신청(apply), 개인정보 처리방침, 검색 결과에서는 띄우지 않는다
+  var PUBLIC_ROUTES = ['', 'seminar', 'products', 'product-detail', 'certified', 'ear-check', 'body-check'];
+  function isPublicPage() {
+    var r = routeName();
+    if (r.indexOf('recommend') === 0) return true;
+    return PUBLIC_ROUTES.indexOf(r) !== -1;
   }
 
   function shouldShow() {
-    return (isHome() || isEntryPage()) && isLoggedOut() && !hiddenToday() && !overlay;
+    return (isHome() || isPublicPage()) && isLoggedOut() && !hiddenToday() && !overlay;
   }
 
   var hideTodayBox = null;
@@ -75,7 +77,6 @@
 
   function show() {
     if (!shouldShow()) return;
-    if (!isHome()) storageSet('sessionStorage', ENTRY_KEY, '1');
     var t = window.t;
     var onTool = isFreeTool();
 
@@ -165,8 +166,8 @@
       else close();
     });
     window.addEventListener('hashchange', function () {
-      if (isHome()) schedule();
-      else if (!isEntryPage()) close();
+      close();
+      if (isHome() || isPublicPage()) schedule();
     });
   }
 
