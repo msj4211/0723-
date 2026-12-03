@@ -284,11 +284,26 @@ window.ToolResults = (function () {
   // 결과가 내 '저장한 결과'로 바로 들어온다
   function renderReceiverCard(box) {
     var me = null, editing = false;
-    function link() { return window.location.origin + window.location.pathname + '#/ear-check?to=' + me.code; }
+    var shops = [];
+    function linkFor(code) { return window.location.origin + window.location.pathname + '#/ear-check?to=' + encodeURIComponent(code); }
+    function link() { return linkFor(me.code); }
+    function shopsHtml() {
+      if (!shops.length) return '';
+      return '<div class="rcv-shops"><p class="rcv-link-label">' + L('내 인증점 (고객 화면 담당자 목록에 자동으로 나와요)', 'Your certified shop (listed automatically)') + '</p>' +
+        shops.map(function (x) {
+          return '<p class="rcv-shop"><strong>' + esc(x.reader_name) + L(' 원장', '') + '</strong> · ' + esc(x.shop_name + ' ' + (x.branch || '')) +
+            (x.is_listed ? '' : ' <span class="notice-badge off">' + L('비공개라 목록에 안 나와요', 'Hidden') + '</span>') + '</p>' +
+            (x.is_listed ? '<div class="rcv-link"><code>' + esc(linkFor(x.cert_no)) + '</code><button type="button" class="admin-btn" data-copy="' + esc(linkFor(x.cert_no)) + '">' + L('복사', 'Copy') + '</button></div>' : '');
+        }).join('') + '</div>';
+    }
     function draw() {
       var head = '<h3 class="rcv-title">' + L('고객이 직접 한 체크 받기', 'Receive checks from clients') + '</h3>' +
         '<p class="rec-help">' + L('켜 두면 고객이 자가 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
           'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
+      if (shops.length && !me && !editing) {
+        box.innerHTML = head + shopsHtml();
+        return;
+      }
       if (!me || editing) {
         box.innerHTML = head +
           '<form class="rcv-form">' +
@@ -299,7 +314,7 @@ window.ToolResults = (function () {
           '</form>';
         return;
       }
-      box.innerHTML = head +
+      box.innerHTML = head + shopsHtml() +
         '<div class="rcv-status"><span class="notice-badge ' + (me.is_active ? 'on' : 'off') + '">' + (me.is_active ? L('켜짐', 'On') : L('꺼짐', 'Off')) + '</span>' +
           '<strong>' + esc(me.display_name) + '</strong>' + (me.shop_name ? '<span class="rec-saved">' + esc(me.shop_name) + '</span>' : '') + '</div>' +
         (me.is_active ? '<p class="rcv-link-label">' + L('내 전용 링크 (보내면 담당자가 나로 미리 골라져 있어요)', 'Your link (you are preselected)') + '</p>' +
@@ -314,7 +329,9 @@ window.ToolResults = (function () {
       });
     }
     function load() {
-      return client().rpc('my_check_receiver').then(function (r) {
+      return Promise.all([client().rpc('my_check_receiver'), client().rpc('my_certified_shops')]).then(function (rs) {
+        var r = rs[0];
+        shops = (rs[1] && rs[1].data) || [];
         me = (r.data && r.data[0]) || null;
         editing = false;
         draw();
@@ -327,6 +344,14 @@ window.ToolResults = (function () {
       save(dn, f.sn.value.trim(), me ? me.is_active : true);
     });
     box.addEventListener('click', function (e) {
+      var cp = e.target.closest('[data-copy]');
+      if (cp) {
+        var url = cp.getAttribute('data-copy');
+        var ok = function () { cp.textContent = L('복사됨', 'Copied'); setTimeout(function () { cp.textContent = L('복사', 'Copy'); }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { window.prompt(L('복사해 주세요', 'Copy this'), url); });
+        else window.prompt(L('복사해 주세요', 'Copy this'), url);
+        return;
+      }
       var b = e.target.closest('[data-act]');
       if (!b) return;
       var act = b.getAttribute('data-act');
