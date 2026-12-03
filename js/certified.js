@@ -427,7 +427,11 @@ window.Certified = (function () {
         }
         msg.textContent = '저장했어요. 지도 위치 찾는 중…';
         locate(certNo, addr).then(function (ok) {
-          lastNote = ok ? '' : '저장했지만 주소로 지도 위치를 찾지 못했어요. 주소를 도로명 주소로 고쳐 다시 저장해 주세요' + (window.KAKAO_MAP_JS_KEY ? '' : ' (카카오맵 키가 아직 없어요)');
+          // 해외 주소(한글이 없는 주소)는 카카오맵에 원래 안 나온다 → 오류처럼 보이지 않게
+          var overseas = !/[가-힣]/.test(addr);
+          lastNote = ok ? '' : overseas
+            ? '저장했어요. 해외 주소는 지도에 핀이 찍히지 않아요. 목록 카드와 지도 링크로 안내돼요'
+            : '저장했지만 주소로 지도 위치를 찾지 못했어요. 주소를 도로명 주소로 고쳐 다시 저장해 주세요' + (window.KAKAO_MAP_JS_KEY ? '' : ' (카카오맵 키가 아직 없어요)');
           load();
         });
       });
