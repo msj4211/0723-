@@ -957,6 +957,7 @@ body.no-scroll {
   max-width: 480px;
 }
 
+
 .hero-eyebrow {
   font-size: 0.8rem;
   font-weight: 600;
@@ -6088,3 +6089,20 @@ body.file-viewer-open { overflow: hidden; }
 .welcome-popup-tool-note { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 10px; background: #FFF6D6; font-size: 0.85rem; font-weight: 600; color: #3B352E; text-align: center; word-break: keep-all; }
 .welcome-popup-tool-go { grid-column: 1 / -1; width: 100%; padding: 0.75rem 1rem; border-radius: 999px; border: 1px solid #DDD6CE; background: #FFFFFF; color: #3B352E; font: inherit; font-weight: 700; cursor: pointer; }
 .auth-team-link { display: inline-block; margin-top: 0.4rem; font-weight: 700; color: #7A5C3E; text-decoration: underline; }
+
+/* 홈 첫 화면 버튼 3개(셀프 컨디션 체크 · 속편한 체크 · 이어포인트)를 넓은 화면에서는 한 줄로 나란히 둔다.
+   글자 영역은 그대로 480px 안에 두고, 버튼 줄만 더 넓게 쓴다. */
+@media (min-width: 1025px) {
+  .hero-content { max-width: 680px; }
+  .hero-content > :not(.hero-actions) { max-width: 480px; }
+  .hero-actions { flex-wrap: nowrap; }
+  .hero-actions .hero-btn-primary,
+  .hero-actions .hero-btn-secondary { padding: 0 1.4rem; white-space: nowrap; }
+}
+/* 노트북처럼 조금 좁은 화면: 오른쪽 사진을 조금 줄이고 버튼을 살짝 작게 해서 한 줄을 지킨다 */
+@media (min-width: 1025px) and (max-width: 1299px) {
+  .hero-visual { width: min(28vw, 500px); height: min(28vw, 500px); }
+  .hero-actions { gap: 0.6rem; }
+  .hero-actions .hero-btn-primary,
+  .hero-actions .hero-btn-secondary { padding: 0 1.05rem; font-size: 0.9rem; }
+}
