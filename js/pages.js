@@ -127,6 +127,7 @@ window.Pages = (function () {
             <p class="home-footer-heading" data-i18n="footerNavHeading">메뉴 바로가기</p>
             <ul class="home-footer-nav-list">
               <li><a href="#/ear-check" data-i18n="footerNavEarCheck">셀프 컨디션 체크</a></li>
+              <li><a href="#/body-check" data-i18n="navBodyCheck">속편한 체크</a></li>
               <li><a href="#/ear-point" data-i18n="navEarPoints">이어포인트</a></li>
               <li><a href="#/products" data-i18n="navProducts">상품</a></li>
               <li><a href="#/seminar" data-i18n="footerNavSeminar">세미나 신청</a></li>
@@ -346,7 +347,7 @@ window.Pages = (function () {
   }
 
   // 속편한 체크: 고객이 장부(위·간·심장·비장·폐·신장·담낭·장·방광)를 골라 직접 체크하는 자가 체크.
-  // 담당 원장님을 고르면 결과가 그 원장님의 '저장한 결과'로 간다. /body-check/ 주소로 로그인 없이도 쓸 수 있다.
+  // 담당 원장님을 고르면 결과가 그 원장님의 '저장한 결과'로 간다. 로그인 없이도 쓸 수 있다(비회원 메뉴·홈 바로가기에도 있음).
   function renderBodyCheckEmbed(container, queryString) {
     // 원장님 개인 링크(#/body-check?to=코드)로 들어오면 담당 원장님을 미리 골라 둔다
     // #/body-check?organ=lung 처럼 장부를 붙이면 그 체크리스트가 바로 열린다
