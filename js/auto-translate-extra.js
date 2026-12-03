@@ -322,7 +322,7 @@ window.AUTO_TRANSLATE_EXTRA = {
     '교육': 'Training',
     '심화 교육, 월간 오프라인 실습, 월간 줌, 매달 생리학 교육자료, 복습 영상': 'Advanced training, monthly in-person practice, monthly Zoom, monthly physiology materials, review videos',
     '도구': 'Tools',
-    '웹사이트 이용(40종 이혈도, 이어 리딩 가이드(전문가용), 자가 컨디션 체크, PMS·트러블 다이어리, 상담 차트, 동의서 등)': 'Website access (40 ear maps, Ear Reading Guide for professionals, Self Condition Check, PMS and trouble diaries, consultation chart, consent form and more)',
+    '웹사이트 이용(40종 이혈도, 이어 리딩 가이드(전문가용), 셀프 컨디션 체크, PMS·트러블 다이어리, 상담 차트, 동의서 등)': 'Website access (40 ear maps, Ear Reading Guide for professionals, Self Condition Check, PMS and trouble diaries, consultation chart, consent form and more)',
     '소속': 'Membership',
     '730 이어리더 디플로마, 공식 인증점 현판·인증번호, 팀 단체방, 본사 SNS 소개': '730 Ear Reader diploma, certified shop plaque and certificate number, team group chat, features on our social media',
     '제품·홍보': 'Products & promotion',

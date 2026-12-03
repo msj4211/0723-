@@ -1,4 +1,4 @@
-// 자가 컨디션 체크 · 이어 리딩 가이드 결과 저장 (2026-12-02)
+// 셀프 컨디션 체크 · 이어 리딩 가이드 결과 저장 (2026-12-02)
 // - 도구 화면(iframe, 같은 주소)이 window.parent.ToolResults.save(...)로 결과를 저장한다
 // - '저장한 결과'(#/records) 페이지에서 저장한 사람 본인 기록만 보고, 다시 열고, 지운다
 // - 다시 열 때는 sessionStorage에 결과를 넣어 두고 도구 페이지로 이동한다
@@ -6,7 +6,7 @@
 //   ear-reading → earReadingRestore (체크 상태를 그대로 되살림)
 window.ToolResults = (function () {
   var TOOLS = {
-    'ear-check': { ko: '자가 컨디션 체크', en: 'Self Condition Check' },
+    'ear-check': { ko: '셀프 컨디션 체크', en: 'Self Condition Check' },
     'ear-reading': { ko: '이어 리딩 가이드', en: 'Ear Reading Guide' }
   };
   function en() { return window.currentLanguage === 'en'; }
@@ -111,7 +111,7 @@ window.ToolResults = (function () {
     return '#/records' + (parts.length ? '?' + parts.join('&') : '');
   }
 
-  // ---------- 비교 문구 (자가 컨디션 체크) ----------
+  // ---------- 비교 문구 (셀프 컨디션 체크) ----------
   var EC = {
     domains: ['sleep', 'burden', 'recovery', 'tension', 'breathing', 'digestion', 'mind'],
     ko: { sleep: '수면과 아침 컨디션', burden: '일상 스트레스 부담', recovery: '회복 리듬', tension: '몸의 긴장과 이완',
@@ -261,7 +261,7 @@ window.ToolResults = (function () {
       '</div>';
   }
 
-  // 자가 컨디션 체크 영역별 비교표
+  // 셀프 컨디션 체크 영역별 비교표
   function ecTable(a, b) {
     var A = a.data || {}, B = b.data || {};
     var rows = EC.domains.map(function (k) {
@@ -280,7 +280,7 @@ window.ToolResults = (function () {
   }
 
   // ---------- 고객 체크 받기 설정 ----------
-  // 켜 두면 고객이 자가 컨디션 체크에서 '담당 원장님'으로 나를 고를 수 있고,
+  // 켜 두면 고객이 셀프 컨디션 체크에서 '담당 원장님'으로 나를 고를 수 있고,
   // 결과가 내 '저장한 결과'로 바로 들어온다
   function renderReceiverCard(box) {
     var me = null, editing = false;
@@ -309,7 +309,7 @@ window.ToolResults = (function () {
     }
     function draw() {
       var head = '<h3 class="rcv-title">' + L('고객이 직접 한 체크 받기', 'Receive checks from clients') + '</h3>' +
-        '<p class="rec-help">' + L('켜 두면 고객이 자가 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
+        '<p class="rec-help">' + L('켜 두면 고객이 셀프 컨디션 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
           'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
       if (shops.length && !me && !editing) {
         box.innerHTML = head + claimHtml() + shopsHtml();
@@ -568,7 +568,7 @@ window.ToolResults = (function () {
       slots[1].innerHTML = readingCard(b, L('최근', 'Latest'));
       return;
     }
-    // 자가 컨디션 체크: 결과지 두 장을 그대로 띄운다 (result.html?slot=a|b)
+    // 셀프 컨디션 체크: 결과지 두 장을 그대로 띄운다 (result.html?slot=a|b)
     try {
       sessionStorage.setItem('earCheckResult_a', JSON.stringify(a.data || {}));
       sessionStorage.setItem('earCheckResult_b', JSON.stringify(b.data || {}));
