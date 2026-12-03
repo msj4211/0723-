@@ -178,7 +178,7 @@ window.Pages = (function () {
       }
     } catch (e) {}
     // 원장님 개인 링크(#/ear-check?to=코드)로 들어오면 담당 원장님을 미리 골라 둔다
-    var toMatch = /(?:^|&)to=([A-Za-z0-9]{6,20})(?:&|$)/.exec(queryString || '');
+    var toMatch = /(?:^|&)to=([A-Za-z0-9-]{6,30})(?:&|$)/.exec(queryString || '');
     if (toMatch && EAR_CHECK_SRC.indexOf('/ear-check/?') === 0) EAR_CHECK_SRC += '&to=' + toMatch[1];
 
     container.innerHTML = `

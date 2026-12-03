@@ -303,7 +303,14 @@ window.Certified = (function () {
             '<p class="admin-order-who">' + esc(s.cert_no) + ' · <span>이어리더</span> ' + esc(s.reader_name) + ' · ' + esc(s.region) + ' · <span>인증일 ' + esc(fmtDate(s.certified_at)) + '</span></p>' +
             (s.address ? '<p class="apply-admin-meta">' + esc(s.address) + ' · <span>지도 위치</span> ' + (s.lat != null ? '<span>있음</span>' : '<b>없음</b>') + '</p>' : '<p class="apply-admin-meta">주소가 없어 지도에 표시되지 않아요</p>') +
             (s.admin_memo ? '<p class="apply-admin-meta">메모: ' + esc(s.admin_memo) + '</p>' : '') +
+            (function () {
+              var o = owners[s.cert_no] || {};
+              return '<p class="apply-admin-meta cert-owner">고객 체크 결과 받는 계정 · ' +
+                (o.owner_email ? '<span>' + esc(o.owner_email) + '</span>' : '<b>아직 연결 안 됨</b>') +
+                (o.pending_count > 0 ? ' · <b>받아 둔 결과 ' + o.pending_count + '건</b> (연결하면 바로 옮겨져요)' : '') + '</p>';
+            })() +
             '<div class="admin-order-edit"><button type="button" class="admin-btn" data-edit="' + s.id + '">수정</button>' +
+            '<button type="button" class="admin-btn" data-owner="' + esc(s.cert_no) + '">' + ((owners[s.cert_no] || {}).owner_email ? '받는 계정 바꾸기' : '받는 계정 연결') + '</button>' +
             '<button type="button" class="admin-btn" data-copy="' + esc(s.cert_no) + '">인증번호 복사</button>' +
             (s.address ? '<button type="button" class="admin-btn" data-locate="' + esc(s.cert_no) + '">지도 위치 다시 찾기</button>' : '') +
             '</div>' +
@@ -322,11 +329,15 @@ window.Certified = (function () {
       });
     }
 
+    var owners = {};
     function load() {
-      client.rpc('admin_list_certified_shops').then(function (r) {
+      Promise.all([client.rpc('admin_list_certified_shops'), client.rpc('admin_certified_shop_owners')]).then(function (rs) {
+        var r = rs[0];
         if (!card.isConnected) return;
         if (r.error) { card.innerHTML = '<p class="admin-empty">불러오지 못했어요: ' + esc(r.error.message) + '</p>'; return; }
         list = r.data || [];
+        owners = {};
+        ((rs[1] && rs[1].data) || []).forEach(function (o) { owners[o.cert_no] = o; });
         draw();
       });
     }
@@ -340,6 +351,24 @@ window.Certified = (function () {
         return;
       }
       if (e.target.closest('.cert-form-cancel')) { editing = null; draw(); return; }
+      // 고객 체크 결과를 받을 회원 계정 연결 (회원 이메일). 비우면 연결 해제
+      var ow = e.target.closest('[data-owner]');
+      if (ow) {
+        var cn = ow.getAttribute('data-owner');
+        var cur = (owners[cn] || {}).owner_email || '';
+        var email = window.prompt('이 인증점 원장님이 사이트에 가입한 이메일을 적어 주세요.\n고객이 담당자로 이 원장님을 고르면 결과가 이 계정의 \'저장한 결과\'로 들어가요.\n(비우고 확인하면 연결을 풀어요)', cur);
+        if (email === null) return;
+        ow.disabled = true;
+        client.rpc('admin_link_certified_shop_owner', { p_cert_no: cn, p_email: email.trim() }).then(function (r) {
+          if (r.error) { lastNote = r.error.message; }
+          else {
+            var moved = /^linked:(\d+)/.exec(r.data || '');
+            lastNote = r.data === 'unlinked' ? '연결을 풀었어요' : '연결했어요' + (moved && +moved[1] ? ' · 받아 둔 결과 ' + moved[1] + '건을 옮겼어요' : '');
+          }
+          load();
+        });
+        return;
+      }
       var lc = e.target.closest('[data-locate]');
       if (lc) {
         var row = list.filter(function (s) { return s.cert_no === lc.getAttribute('data-locate'); })[0];

@@ -6075,3 +6075,6 @@ body.file-viewer-open { overflow: hidden; }
 .rcv-link { display: flex; gap: 0.4rem; align-items: center; }
 .rcv-link code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; background: #F4F0EA; padding: 0.5rem 0.6rem; border-radius: 8px; }
 .rec-badge.is-cust { background: #FFF1C2; color: #6B4E00; }
+.rcv-shops { margin: 0.4rem 0 1rem; }
+.rcv-shop { margin: 0.3rem 0; font-size: 0.92rem; }
+.cert-owner b { color: #B4462E; }
