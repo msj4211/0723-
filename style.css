@@ -6112,3 +6112,7 @@ body.file-viewer-open { overflow: hidden; }
 .files-pick .files-pick-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; min-height: 40px; padding: 0 18px; margin: 0; line-height: 1; font-size: 0.88rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .files-pick-folder { background: #111111; border-color: #111111; color: #FFCC00; font-weight: 700; }
 .files-picked { font-size: 0.85rem; font-weight: 500; color: #6B6258; word-break: keep-all; }
+.files-picked-list { list-style: none; margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; max-height: 220px; overflow-y: auto; border: 1px solid #EFEAE4; border-radius: 12px; background: #FFFFFF; display: grid; gap: 0.3rem; }
+.files-picked-list li { font-size: 0.85rem; font-weight: 500; color: #3B352E; word-break: break-all; }
+.files-picked-list li b { color: #7A5C3E; }
+.files-picked-list li.is-skip { color: #B0A896; }

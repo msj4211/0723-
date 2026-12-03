@@ -304,7 +304,7 @@ window.EduFiles = (function () {
             '<label class="admin-btn files-pick-btn">파일 고르기<input name="file" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden></label>' +
             '<label class="admin-btn files-pick-btn files-pick-folder">폴더째 고르기<input name="folder" type="file" webkitdirectory directory multiple hidden></label>' +
             '<span class="files-picked">고른 파일 없음</span>' +
-          '</div></div>' +
+          '</div><ul class="files-picked-list" hidden></ul></div>' +
         '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="auto_publish" checked> <span><b>가맹점 폴더는 그 원장님께 바로 공개</b><small>폴더 이름이 인증점 지점명·샵 이름과 같으면(예: 구미점), 그 인증점에 연결된 원장님을 볼 사람으로 정하고 바로 공개해요</small></span></label>' +
         '<p class="vid-hint cert-form-field--wide files-multi-hint">가맹점별 폴더가 들어 있는 상위 폴더를 「폴더째 고르기」로 고르면 한 번에 다 올라가요. 제목은 「폴더 이름 · 파일 이름」으로 정해져요</p>' +
         '</div>' +
@@ -437,6 +437,20 @@ window.EduFiles = (function () {
       var list = Array.prototype.slice.call(inp.files || []).filter(function (x) { return !/^\./.test(x.name); });
       var out = f.querySelector('.files-picked');
       if (!out) return;
+      // 고른 파일 이름을 아래에 하나씩 보여 준다 (폴더째 고르면 「폴더 / 파일」)
+      var ul = f.querySelector('.files-picked-list');
+      if (ul) {
+        ul.innerHTML = '';
+        list.forEach(function (x) {
+          var li = document.createElement('li');
+          var g = inp.name === 'folder' ? folderOf(x) : '';
+          if (g) { var b = document.createElement('b'); b.textContent = g + ' / '; li.appendChild(b); }
+          li.appendChild(document.createTextNode(x.name));
+          if (!typeOf(x)) { var sm = document.createElement('small'); sm.textContent = ' (올릴 수 없는 형식이라 건너뛰어요)'; li.appendChild(sm); li.className = 'is-skip'; }
+          ul.appendChild(li);
+        });
+        ul.hidden = !list.length;
+      }
       if (!list.length) { out.textContent = '고른 파일 없음'; return; }
       if (inp.name === 'folder') {
         var groups = {};
