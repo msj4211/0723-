@@ -137,7 +137,7 @@
 <div class="wrap">
   <a href="/" target="_top" class="home-link">730</a>
   <header>
-    <div class="sub">730스킨 이어테라피</div>
+    <div class="sub" id="brand-sub">730스킨 이어테라피</div>
     <h1 id="page-title">속편한 체크</h1>
     <p id="page-desc">궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요</p>
   </header>
@@ -145,16 +145,16 @@
   <!-- 이름 · 날짜 · 담당 원장님: 장부를 여러 개 체크해도 한 번만 적는다 -->
   <div class="info-box" id="info-box">
     <div class="info-grid">
-      <div class="field"><label for="name" class="need-name">이름</label><input type="text" id="name" maxlength="40" placeholder="이름"></div>
-      <div class="field"><label for="date">상담 날짜</label><input type="date" id="date"></div>
+      <div class="field"><label for="name" class="need-name" id="name-label">이름</label><input type="text" id="name" maxlength="40" placeholder="이름"></div>
+      <div class="field"><label for="date" id="date-label">상담 날짜</label><input type="date" id="date"></div>
     </div>
     <div class="field receiver-field" id="receiver-field" hidden>
-      <label for="receiver">담당 원장님 (선택)</label>
-      <select id="receiver"><option value="">선택 안 함</option></select>
+      <label for="receiver" id="receiver-label">담당 원장님 (선택)</label>
+      <select id="receiver"><option value="" id="receiver-none">선택 안 함</option></select>
     </div>
     <label class="receiver-consent need" id="receiver-consent" hidden>
       <input type="checkbox" id="receiver-agree">
-      <span>이름·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요</span>
+      <span id="receiver-agree-text">이름·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요</span>
     </label>
     <p class="info-msg" id="info-msg"></p>
   </div>
@@ -163,9 +163,10 @@
   <section class="view" id="v-check"></section>
   <section class="view" id="v-result"></section>
 
-  <footer>730스킨 이어테라피</footer>
+  <footer id="page-footer">730스킨 이어테라피</footer>
 </div>
 
+<script src="en.js?v=20261203a"></script>
 <script>
 // ============================================================
 // 장부별 체크리스트
@@ -360,6 +361,36 @@ var ORDER_BU = ['gallbladder', 'intestine', 'stomach', 'bladder'];
 
 var state = { key: null, checked: [], pairs: [] };
 
+// ── 언어 (한국어 / 영어) ──
+// 화면 글만 바꾸고, 저장·전송하는 결과 데이터는 한국어로 둔다 (원장님 화면·비교용)
+var LANG = 'ko';
+try { if (window.parent !== window && window.parent.currentLanguage === 'en') LANG = 'en'; } catch (e) {}
+function L(ko, en) { return LANG === 'en' ? en : ko; }
+function O(k) {
+  var o = ORGANS[k], e = LANG === 'en' && window.BODY_EN ? window.BODY_EN.organs[k] : null;
+  if (!e) return o;
+  return { name: e.name, sub: e.sub, kind: o.kind, short: e.short, intro: e.intro,
+    items: o.items.map(function (it, i) { return { q: e.items[i].q, t: e.items[i].t, d: e.items[i].d, see: it.see }; }),
+    combos: (o.combos || []).map(function (c, i) { return { all: c.all, any: c.any, text: e.combos[i] }; }),
+    tips: e.tips, flags: e.flags };
+}
+function PAIRS() { return LANG === 'en' && window.BODY_EN ? window.BODY_EN.kidneyPairs : KIDNEY_PAIRS; }
+function KTYPES() { return LANG === 'en' && window.BODY_EN ? window.BODY_EN.kidneyTypes : KIDNEY_TYPES; }
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = L('속편한 체크 | 730스킨', 'Inner Comfort Check | 730 Skin');
+  var set = function (id, t) { var x = document.getElementById(id); if (x) x.textContent = t; };
+  set('brand-sub', L('730스킨 이어테라피', '730 Skin Ear Therapy'));
+  set('name-label', L('이름', 'Name'));
+  set('date-label', L('상담 날짜', 'Consultation date'));
+  set('receiver-label', L('담당 원장님 (선택)', 'Your therapist (optional)'));
+  set('receiver-none', L('선택 안 함', 'Not selected'));
+  set('receiver-agree-text', L('이름·상담 날짜와 체크 결과를 선택한 담당 원장님께 보내는 데 동의해요. 결과는 그 원장님만 볼 수 있어요',
+    'I agree to send my name, consultation date and results to the selected therapist. Only that therapist can see them.'));
+  set('page-footer', L('730스킨 이어테라피', '730 Skin Ear Therapy'));
+  var nm = document.getElementById('name'); if (nm) nm.placeholder = L('이름', 'Name');
+}
+
 function el(tag, cls, text) {
   var e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -371,26 +402,26 @@ function show(id) {
   document.getElementById('info-box').style.display = id === 'v-home' ? '' : 'none';
   window.scrollTo(0, 0);
 }
-function organLabel(o) { return o.name + ' 체크리스트'; }
+function organLabel(o) { return L(o.name + ' 체크리스트', o.name + ' Checklist'); }
 
 // ── 장부 고르기 ──
 function renderHome() {
-  document.getElementById('page-title').textContent = '속편한 체크';
-  document.getElementById('page-desc').textContent = '궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요';
+  document.getElementById('page-title').textContent = L('속편한 체크', 'Inner Comfort Check');
+  document.getElementById('page-desc').textContent = L('궁금한 장부를 골라 요즘 내 모습에 해당하는 것을 체크해주세요', 'Pick an organ you’re curious about and check what fits you lately');
   var v = document.getElementById('v-home');
   v.innerHTML = '';
-  [['오장', '저장하는 장부', ORDER_JANG], ['육부', '받아서 내려보내는 장부', ORDER_BU]].forEach(function (g) {
+  [[L('오장', 'Five Zang organs'), L('저장하는 장부', 'organs that store'), ORDER_JANG], [L('육부', 'Six Fu organs'), L('받아서 내려보내는 장부', 'organs that receive and pass down'), ORDER_BU]].forEach(function (g) {
     var h = el('div', 'group-title', g[0]);
     h.appendChild(el('span', null, g[1]));
     v.appendChild(h);
     var grid = el('div', 'organ-grid');
     g[2].forEach(function (k) {
-      var o = ORGANS[k];
+      var o = O(k);
       var c = el('button', 'organ-card');
       c.type = 'button';
       c.appendChild(el('b', null, o.name + (o.sub && o.sub.indexOf(o.name) === -1 ? ' (' + o.sub + ')' : '')));
       c.appendChild(el('small', null, o.short));
-      c.appendChild(el('span', 'cnt', o.items.length + '문항'));
+      c.appendChild(el('span', 'cnt', o.items.length + L('문항', ' questions')));
       c.addEventListener('click', function () { if (checkInfo()) go(k); });
       grid.appendChild(c);
     });
@@ -401,19 +432,19 @@ function renderHome() {
 
 // ── 체크리스트 ──
 function renderCheck(key) {
-  var o = ORGANS[key];
+  var o = O(key);
   state = { key: key, checked: o.items.map(function () { return false; }), pairs: KIDNEY_PAIRS.map(function () { return null; }) };
   document.getElementById('page-title').textContent = organLabel(o);
-  document.getElementById('page-desc').textContent = '최근 한 달 동안 해당하는 것을 모두 체크해주세요';
+  document.getElementById('page-desc').textContent = L('최근 한 달 동안 해당하는 것을 모두 체크해주세요', 'Check everything that applied to you over the past month');
 
   var v = document.getElementById('v-check');
   v.innerHTML = '';
-  var back = el('button', 'back-link', '← 다른 장부 고르기');
+  var back = el('button', 'back-link', L('← 다른 장부 고르기', '← Choose another organ'));
   back.type = 'button';
   back.addEventListener('click', function () { go(''); });
   v.appendChild(back);
   var rcv = receiverChoice();
-  if (rcv) v.appendChild(el('p', 'send-line', '결과를 ' + rcv.label + '께 보내요'));
+  if (rcv) v.appendChild(el('p', 'send-line', L('결과를 ' + rcv.label + '께 보내요', 'Your result will be sent to ' + rcv.label)));
 
   var sheet = el('div', 'sheet');
   var intro = el('p', 'intro');
@@ -423,14 +454,14 @@ function renderCheck(key) {
   var count = el('p', 'count-row');
   function updateCount() {
     var n = state.checked.filter(Boolean).length;
-    count.textContent = '체크 ' + n + ' / ' + o.items.length;
+    count.textContent = L('체크 ', 'Checked ') + n + ' / ' + o.items.length;
     if (key === 'kidney') {
       var p2 = document.getElementById('kidney-part2');
       if (p2) p2.classList.toggle('on', n >= 2);
     }
   }
 
-  if (key === 'kidney') sheet.appendChild(el('p', 'part-title', '1단계 · 신장이 지쳤는지 살펴보기'));
+  if (key === 'kidney') sheet.appendChild(el('p', 'part-title', L('1단계 · 신장이 지쳤는지 살펴보기', 'Step 1 · Are your kidneys worn out?')));
   o.items.forEach(function (it, i) {
     var b = el('button', 'chk');
     b.type = 'button';
@@ -447,9 +478,9 @@ function renderCheck(key) {
   if (key === 'kidney') {
     var p2 = el('div');
     p2.id = 'kidney-part2';
-    p2.appendChild(el('p', 'part-title', '2단계 · 어느 쪽으로 지쳤는지 살펴보기'));
-    p2.appendChild(el('p', 'part-note', '1단계에서 2개 이상 체크하셨네요. 아래 6가지도 더 가까운 쪽을 골라주세요'));
-    KIDNEY_PAIRS.forEach(function (pq, i) {
+    p2.appendChild(el('p', 'part-title', L('2단계 · 어느 쪽으로 지쳤는지 살펴보기', 'Step 2 · Which way are they worn out?')));
+    p2.appendChild(el('p', 'part-note', L('1단계에서 2개 이상 체크하셨네요. 아래 6가지도 더 가까운 쪽을 골라주세요', 'You checked 2 or more in Step 1. For these 6, pick the side closer to you')));
+    PAIRS().forEach(function (pq, i) {
       var row = el('div', 'pair');
       row.appendChild(el('p', 'pair-q', (i + 1) + '. ' + pq[0]));
       var btns = el('div', 'pair-btns');
@@ -470,7 +501,7 @@ function renderCheck(key) {
   }
 
   sheet.appendChild(count);
-  var calc = el('button', 'calc-btn', '결과 확인하기');
+  var calc = el('button', 'calc-btn', L('결과 확인하기', 'See my result'));
   calc.type = 'button';
   calc.addEventListener('click', function () { renderResult({ send: true }); });
   sheet.appendChild(calc);
@@ -493,10 +524,13 @@ function renderResult(opt) {
     if (!ORGANS[sd.organ]) { renderHome(); return; }
     state = { key: sd.organ, checked: ORGANS[sd.organ].items.map(function (x, i) { return (sd.checked || []).indexOf(i) !== -1; }),
       pairs: (sd.pairs && sd.pairs.length === KIDNEY_PAIRS.length) ? sd.pairs : KIDNEY_PAIRS.map(function () { return null; }) };
-    document.getElementById('page-title').textContent = organLabel(ORGANS[sd.organ]);
-    document.getElementById('page-desc').textContent = (sd.name || '이름 없음') + (sd.date ? ' · ' + sd.date : '') + ' 저장한 결과';
+    document.getElementById('page-title').textContent = organLabel(O(sd.organ));
+    document.getElementById('page-desc').textContent = (sd.name || L('이름 없음', 'No name')) + (sd.date ? ' · ' + sd.date : '') + L(' 저장한 결과', ' · saved result');
   }
-  var key = state.key, o = ORGANS[key];
+  var key = state.key, o = O(key), ko = ORGANS[key];
+  var fromSaved = opt.rerender ? !!opt.fromSaved : !!opt.saved;
+  lastResultOpt = { fromSaved: fromSaved };
+  if (opt.rerender) opt = { saved: opt.savedData };
   var idx = [];
   state.checked.forEach(function (on, i) { if (on) idx.push(i); });
   var n = idx.length, total = o.items.length;
@@ -504,7 +538,7 @@ function renderResult(opt) {
 
   var v = document.getElementById('v-result');
   v.innerHTML = '';
-  var back = el('button', 'back-link', '← 다시 체크하기');
+  var back = el('button', 'back-link', L('← 다시 체크하기', '← Check again'));
   back.type = 'button';
   back.addEventListener('click', function () { renderCheck(key); });
   v.appendChild(back);
@@ -512,7 +546,12 @@ function renderResult(opt) {
   var sheet = el('div', 'sheet');
   var lead = el('p', 'res-lead');
   var sub = el('p', 'res-sub');
-  if (n === 0) {
+  if (LANG === 'en') {
+    lead.innerHTML = '';
+    if (n === 0) { lead.textContent = 'Your ' + o.name.toLowerCase() + ' look comfortable for now'.replace(' look', /s$/.test(o.name) ? ' look' : ' looks'); sub.textContent = 'Nothing was checked'; }
+    else if (n <= 2) { lead.appendChild(document.createTextNode('Your ' + o.name.toLowerCase() + ' ' + (/s$/.test(o.name) ? 'show' : 'shows') + ' ')); lead.appendChild(el('em', null, 'occasional signals')); sub.textContent = 'You checked ' + n + ' of ' + total; }
+    else { lead.appendChild(document.createTextNode('Your ' + o.name.toLowerCase() + ' ' + (/s$/.test(o.name) ? 'are' : 'is') + ' ')); lead.appendChild(el('em', null, 'working a little harder')); sub.textContent = 'You checked ' + n + ' of ' + total + '. It’s worth setting a care direction together'; }
+  } else if (n === 0) {
     lead.textContent = o.name + '은(는) 지금 편안한 편이에요';
     sub.textContent = '체크한 항목이 없어요';
   } else if (n <= 2) {
@@ -540,7 +579,7 @@ function renderResult(opt) {
   if (n > 0) {
     // 체크한 문항 → 유형 (같은 유형은 한 번만)
     var card = el('div', 'card');
-    card.appendChild(el('h3', null, '체크한 것으로 본 지금의 모습'));
+    card.appendChild(el('h3', null, L('체크한 것으로 본 지금의 모습', 'What your checks suggest right now')));
     var seen = {};
     idx.forEach(function (i) {
       var it = o.items[i];
@@ -560,15 +599,16 @@ function renderResult(opt) {
       var yi = state.pairs.filter(function (p) { return p === 'yin'; }).length;
       var answered = y + yi;
       var kc = el('div', 'card');
-      kc.appendChild(el('h3', null, '2단계 · 어느 쪽으로 지쳤나요'));
+      kc.appendChild(el('h3', null, L('2단계 · 어느 쪽으로 지쳤나요', 'Step 2 · Which way are they worn out?')));
       if (answered < 6) {
-        kc.appendChild(el('p', 'plain', '2단계 6문항 중 ' + answered + '개만 답하셨어요. 모두 답하면 보일러가 약한 쪽인지, 냉각수가 부족한 쪽인지 볼 수 있어요'));
+        kc.appendChild(el('p', 'plain', L('2단계 6문항 중 ' + answered + '개만 답하셨어요. 모두 답하면 보일러가 약한 쪽인지, 냉각수가 부족한 쪽인지 볼 수 있어요', 'You answered ' + answered + ' of the 6 Step 2 questions. Answer all of them to see whether the boiler is weak or the coolant is low')));
       } else {
-        var kt = y >= 4 ? KIDNEY_TYPES.yang : (yi >= 4 ? KIDNEY_TYPES.yin : KIDNEY_TYPES.both);
-        kidneyTypeLabel = kt.t;
+        var ktKey = y >= 4 ? 'yang' : (yi >= 4 ? 'yin' : 'both');
+        var kt = KTYPES()[ktKey];
+        kidneyTypeLabel = KIDNEY_TYPES[ktKey].t;
         var t2 = el('div', 'type');
         var b2 = el('b', null, kt.t);
-        b2.appendChild(el('small', null, '추위 쪽 ' + y + ' · 더위 쪽 ' + yi));
+        b2.appendChild(el('small', null, L('추위 쪽 ' + y + ' · 더위 쪽 ' + yi, 'cold side ' + y + ' · heat side ' + yi)));
         t2.appendChild(b2);
         t2.appendChild(el('p', null, kt.d));
         kc.appendChild(t2);
@@ -580,7 +620,7 @@ function renderResult(opt) {
     var hits = (o.combos || []).filter(function (c) { return comboHit(c, idx); });
     if (hits.length) {
       var cc = el('div', 'card');
-      cc.appendChild(el('h3', null, '함께 체크된 것을 보면'));
+      cc.appendChild(el('h3', null, L('함께 체크된 것을 보면', 'Looking at what you checked together')));
       var ul = el('ul');
       hits.forEach(function (c) { ul.appendChild(el('li', null, c.text)); });
       cc.appendChild(ul);
@@ -592,52 +632,56 @@ function renderResult(opt) {
     idx.forEach(function (i) { var s = o.items[i].see; if (s && s !== key && sees.indexOf(s) === -1) sees.push(s); });
     if (sees.length) {
       var sc = el('div', 'card');
-      sc.appendChild(el('h3', null, '함께 해 보면 좋은 체크리스트'));
+      sc.appendChild(el('h3', null, L('함께 해 보면 좋은 체크리스트', 'Checklists worth doing too')));
       var wrap = el('div', 'see-btns');
       sees.forEach(function (s) {
-        var bt = el('button', null, organLabel(ORGANS[s]));
+        var bt = el('button', null, organLabel(O(s)));
         bt.type = 'button';
         bt.addEventListener('click', function () { go(s); });
         wrap.appendChild(bt);
       });
-      wrap.appendChild(el('span', 'why', '한의학에서는 장부를 따로 보지 않고 서로 주고받는 관계로 봐요'));
+      wrap.appendChild(el('span', 'why', L('한의학에서는 장부를 따로 보지 않고 서로 주고받는 관계로 봐요', 'Korean medicine sees the organs not separately but as partners that give and take')));
       sc.appendChild(wrap);
       sheet.appendChild(sc);
     }
   }
 
   var tc = el('div', 'card');
-  tc.appendChild(el('h3', null, '생활에서 해 볼 수 있는 것'));
+  tc.appendChild(el('h3', null, L('생활에서 해 볼 수 있는 것', 'Things you can try day to day')));
   var tul = el('ul');
   o.tips.forEach(function (t) { tul.appendChild(el('li', null, t)); });
   tc.appendChild(tul);
   sheet.appendChild(tc);
 
-  if (n > 0) sheet.appendChild(el('p', 'res-sub', '730스킨 이어테라피 관리에서는 ' + o.name + '와(과) 이어진 귀의 반사점을 함께 살펴보며 관리 방향을 잡아요'.replace('와(과)', hasBatchim(o.name.slice(-1)) ? '과' : '와')));
+  if (n > 0) sheet.appendChild(el('p', 'res-sub', LANG === 'en' ? 'In 730 Skin ear therapy care, we look at the ear reflex points linked to the ' + o.name.toLowerCase() + ' to set your care direction'
+    : '730스킨 이어테라피 관리에서는 ' + o.name + '와(과) 이어진 귀의 반사점을 함께 살펴보며 관리 방향을 잡아요'.replace('와(과)', hasBatchim(o.name.slice(-1)) ? '과' : '와')));
 
   var note = el('div', 'notice');
-  note.innerHTML = '이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>' + o.flags + '이 있다면 관리보다 병원 진료를 먼저 받아주세요';
+  note.innerHTML = LANG === 'en'
+    ? 'This check is <b>not a diagnosis</b>. It is a reference to help find a care direction together<br>If you have ' + o.flags + ', please see a doctor before any care'
+    : '이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>' + o.flags + '이 있다면 관리보다 병원 진료를 먼저 받아주세요';
   sheet.appendChild(note);
 
   // 결과 데이터 (담당 원장님께 보내기 · 원장님 저장용)
   var seenT = {}, types = [];
-  idx.forEach(function (i) { var t = o.items[i].t; if (!seenT[t]) { seenT[t] = 1; types.push(t); } });
+  idx.forEach(function (i) { var t = ko.items[i].t; if (!seenT[t]) { seenT[t] = 1; types.push(t); } });
   var data = opt.saved || {
-    v: 1, organ: key, organName: o.name, total: total, count: n, checked: idx,
-    checkedText: idx.map(function (i) { return o.items[i].q; }), types: types,
+    v: 1, organ: key, organName: ko.name, total: total, count: n, checked: idx,
+    checkedText: idx.map(function (i) { return ko.items[i].q; }), types: types,
     pairs: key === 'kidney' ? state.pairs : [], kidneyType: kidneyTypeLabel,
     name: document.getElementById('name').value.trim().slice(0, 40), date: document.getElementById('date').value
   };
   var sendBox = el('div');
   sheet.insertBefore(sendBox, sheet.firstChild);
+  lastResultData = data;
   if (opt.send) sendToReceiver(data, sendBox);
-  if (!opt.saved) addSaveButton(data, sheet);
+  if (!fromSaved) addSaveButton(data, sheet);
 
-  var cta = el('a', 'calc-btn', '가까운 730 공식 인증점 찾기');
+  var cta = el('a', 'calc-btn', L('가까운 730 공식 인증점 찾기', 'Find a 730 certified shop near you'));
   cta.href = '/#/certified';
   cta.target = '_top';
   sheet.appendChild(cta);
-  var other = el('button', 'ghost-btn', '다른 장부 체크하기');
+  var other = el('button', 'ghost-btn', L('다른 장부 체크하기', 'Check another organ'));
   other.type = 'button';
   other.addEventListener('click', function () { go(''); });
   sheet.appendChild(other);
@@ -667,7 +711,9 @@ function checkInfo() {
   if (!document.getElementById('receiver-agree').checked) need.push('보내기 동의');
   if (!need.length) return true;
   box.classList.add('is-missing');
-  msg.textContent = '담당 원장님께 보내려면 ' + (need.length === 2 ? '이름과 보내기 동의가' : (need[0] === '이름' ? '이름이' : '보내기 동의가')) + ' 필요해요';
+  msg.textContent = LANG === 'en'
+    ? 'To send to your therapist, please ' + (need.length === 2 ? 'enter your name and tick the consent box' : (need[0] === '이름' ? 'enter your name' : 'tick the consent box'))
+    : '담당 원장님께 보내려면 ' + (need.length === 2 ? '이름과 보내기 동의가' : (need[0] === '이름' ? '이름이' : '보내기 동의가')) + ' 필요해요';
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   return false;
 }
@@ -717,28 +763,28 @@ function sendToReceiver(data, box) {
   if (!to || !client) return;
   if (!document.getElementById('receiver-agree').checked) return;
   box.className = 'send-msg';
-  box.textContent = to.label + '께 보내는 중…';
+  box.textContent = L(to.label + '께 보내는 중…', 'Sending to ' + to.label + '…');
   client.rpc('submit_customer_check_tool', { p_code: to.code, p_tool: 'body-check', p_client_name: data.name || '', p_care_date: data.date || '', p_data: data }).then(function (r) {
-    if (r.error) { box.className = 'send-msg fail'; box.textContent = '결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요'; }
-    else box.textContent = to.label + '께 결과를 보냈어요';
-  }, function () { box.className = 'send-msg fail'; box.textContent = '결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요'; });
+    if (r.error) { box.className = 'send-msg fail'; box.textContent = L('결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요', 'Couldn’t send your result. Please let your therapist know.'); }
+    else box.textContent = L(to.label + '께 결과를 보냈어요', 'Your result was sent to ' + to.label + '.');
+  }, function () { box.className = 'send-msg fail'; box.textContent = L('결과를 보내지 못했어요. 담당 원장님께 말씀해 주세요', 'Couldn’t send your result. Please let your therapist know.'); });
 }
 // 로그인한 원장님은 결과를 '저장한 결과'에 저장할 수 있다
 function addSaveButton(data, sheet) {
   var TR = null;
   try { TR = window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
   if (!TR || !TR.canSave || TR.canSave() !== 'ok') return;
-  var btn = el('button', 'ghost-btn', '결과 저장');
+  var btn = el('button', 'ghost-btn', L('결과 저장', 'Save result'));
   btn.type = 'button';
   var msg = el('p', 'save-msg');
   btn.addEventListener('click', function () {
-    btn.disabled = true; btn.textContent = '저장 중…';
+    btn.disabled = true; btn.textContent = L('저장 중…', 'Saving…');
     TR.save('body-check', data.name, data.date, data).then(function () {
-      btn.textContent = '저장됨 ✓';
-      msg.textContent = '저장했어요. 저장한 결과에서 언제든 다시 볼 수 있어요';
+      btn.textContent = L('저장됨 ✓', 'Saved ✓');
+      msg.textContent = L('저장했어요. 저장한 결과에서 언제든 다시 볼 수 있어요', 'Saved. You can find it anytime in Saved results.');
     }, function () {
-      btn.disabled = false; btn.textContent = '결과 저장';
-      msg.textContent = '저장하지 못했어요. 다시 눌러 주세요';
+      btn.disabled = false; btn.textContent = L('결과 저장', 'Save result');
+      msg.textContent = L('저장하지 못했어요. 다시 눌러 주세요', 'Couldn’t save. Please try again.');
     });
   });
   sheet.appendChild(btn);
@@ -761,6 +807,34 @@ function route() {
   if (ORGANS[k]) renderCheck(k); else renderHome();
 }
 window.addEventListener('hashchange', route);
+var lastResultOpt = {}, lastResultData = null;
+function setLang(lang) {
+  if (lang !== 'ko' && lang !== 'en') return;
+  if (lang === LANG) return;
+  LANG = lang;
+  applyStatic();
+  // 보고 있던 화면을 그 언어로 다시 그린다 (결과 화면은 다시 보내지 않는다)
+  if (document.getElementById('v-result').classList.contains('on') && lastResultData) {
+    var keep = state.checked.slice(), keepPairs = state.pairs.slice();
+    renderResult({ rerender: true, savedData: lastResultData, fromSaved: lastResultOpt.fromSaved });
+    state.checked = keep; state.pairs = keepPairs;
+  } else if (document.getElementById('v-check').classList.contains('on')) {
+    var ck = state.checked.slice(), pr = state.pairs.slice(), k = state.key;
+    renderCheck(k);
+    var btns = document.querySelectorAll('#v-check .chk');
+    ck.forEach(function (on, i) { if (on && btns[i]) btns[i].click(); });
+    var rows = document.querySelectorAll('#v-check .pair');
+    pr.forEach(function (p, i) { if (p && rows[i]) rows[i].querySelectorAll('.opt-btn')[p === 'yang' ? 0 : 1].click(); });
+  } else renderHome();
+}
+// 메인 사이트에서 한국어/영어를 바꾸면 알려 준다 (같은 사이트에서 온 메시지만)
+window.addEventListener('message', function (event) {
+  if (event.origin !== window.location.origin || event.source !== window.parent) return;
+  var d = event.data;
+  if (!d || d.source !== '730-main-site' || d.type !== 'language-change') return;
+  setLang(d.language);
+});
+applyStatic();
 setupReceivers();
 (function () {
   // '저장한 결과'에서 연 경우: 저장한 결과를 바로 보여 준다

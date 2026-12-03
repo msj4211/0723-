@@ -362,7 +362,20 @@ window.Pages = (function () {
           loading="lazy"></iframe>
       </div>
     `;
-    setupEmbedHeaderAutoHide(container.querySelector('.body-check-frame'));
+    var bcFrame = container.querySelector('.body-check-frame');
+    setupEmbedHeaderAutoHide(bcFrame);
+    // 헤더의 한국어/EN을 바꾸면 속편한 체크에도 알려 준다 (같은 사이트 주소로만 보낸다)
+    if (window.i18nOnLanguageChange) {
+      if (window.__bodyCheckLangHook) {
+        var hi = window.i18nOnLanguageChange.indexOf(window.__bodyCheckLangHook);
+        if (hi !== -1) window.i18nOnLanguageChange.splice(hi, 1);
+      }
+      window.__bodyCheckLangHook = function () {
+        if (!bcFrame.isConnected || !bcFrame.contentWindow) return;
+        bcFrame.contentWindow.postMessage({ source: '730-main-site', type: 'language-change', language: window.currentLanguage }, window.location.origin);
+      };
+      window.i18nOnLanguageChange.push(window.__bodyCheckLangHook);
+    }
   }
 
   // 고객 관리 동의서: 승인된 원장님이 고객에게 보여주거나 인쇄해 서명받는 양식.
