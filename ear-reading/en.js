@@ -355,7 +355,6 @@ window.ER_EN = {
 "잠들기 어려움": "Trouble falling asleep",
 "장염": "Enteritis",
 "잦은 감기": "Frequent colds",
-"잦은 배뇨": "Frequent urination",
 "저혈당증": "Hypoglycemia",
 "저혈압": "Low blood pressure",
 "전장 침술": "Battlefield acupuncture",
