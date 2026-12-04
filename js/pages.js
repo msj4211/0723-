@@ -91,6 +91,7 @@ window.Pages = (function () {
                 <a href="#/body-check" class="hero-btn-primary" data-i18n="heroBtnBodyCheck">속편한 체크 시작하기</a>
                 <a href="#/ear-point" class="hero-btn-secondary" data-i18n="heroBtnSecondary">이어포인트 둘러보기</a>
               </div>
+              <p class="hero-check-note" data-i18n="heroBodyCheckNote"><b>속편한 체크</b>란? 위·장·간·폐·심장·신장 중 요즘 어디가 지쳐 있는지, 생활 속 신호로 살펴보는 체크예요</p>
             </div>
             <div class="hero-visual">
               <img

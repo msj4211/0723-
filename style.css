@@ -6131,3 +6131,8 @@ body.file-viewer-open { overflow: hidden; }
 /* 휴대폰에서 화면 밖으로 삐져나온 요소 때문에 페이지가 옆으로 밀리거나 살짝 커 보이지 않게 */
 html, body { overflow-x: clip; }
 @supports not (overflow-x: clip) { html, body { overflow-x: hidden; } }
+
+/* 홈 첫 화면: 속편한 체크가 무엇인지 한 줄 설명 */
+.hero-check-note { margin-top: 1.25rem; font-size: 0.92rem; line-height: 1.6; color: #6B6258; max-width: 36rem; word-break: keep-all; }
+@media (max-width: 768px) { .hero-check-note { margin-left: auto; margin-right: auto; text-align: center; padding: 0 0.5rem; } }
+.hero-check-note b { color: #292929; }
