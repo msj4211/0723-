@@ -356,7 +356,7 @@ window.Certified = (function () {
       if (ow) {
         var cn = ow.getAttribute('data-owner');
         var cur = (owners[cn] || {}).owner_email || '';
-        var email = window.prompt('이 인증점 원장님이 사이트에 가입한 이메일을 적어 주세요.\n고객이 담당자로 이 원장님을 고르면 결과가 이 계정의 \'저장한 결과\'로 들어가요.\n(비우고 확인하면 연결을 풀어요)', cur);
+        var email = window.prompt('이 인증점 원장님이 사이트에 가입한 이메일을 적어 주세요.\n고객이 담당자로 이 원장님을 고르면 결과가 이 계정의 \'고객 체크 기록\'으로 들어가요.\n(비우고 확인하면 연결을 풀어요)', cur);
         if (email === null) return;
         ow.disabled = true;
         client.rpc('admin_link_certified_shop_owner', { p_cert_no: cn, p_email: email.trim() }).then(function (r) {

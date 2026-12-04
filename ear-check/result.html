@@ -1151,7 +1151,7 @@ function renderResult() {
         saveMsg.innerHTML = '';
         saveMsg.appendChild(document.createTextNode(en ? 'Saved. See it anytime in ' : '저장했어요. '));
         var a = document.createElement('a');
-        a.href = '#'; a.textContent = en ? 'Saved results' : '저장한 결과';
+        a.href = '#'; a.textContent = en ? 'Client check records' : '고객 체크 기록';
         a.addEventListener('click', function (ev) { ev.preventDefault(); window.parent.location.hash = '#/records'; });
         saveMsg.appendChild(a);
         if (!en) saveMsg.appendChild(document.createTextNode('에서 언제든 다시 볼 수 있어요'));
