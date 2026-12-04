@@ -819,7 +819,7 @@ $("#saveRes").onclick=()=>{
   if(!sym.size&&!Object.keys(pts).length){$("#toast").textContent=U("체크한 증상이나 혈자리가 없다.","Nothing is checked yet.");return;}
   const b=$("#saveRes"); b.disabled=true; b.textContent=U("저장 중…","Saving…");
   TR.save("ear-reading",$("#cname").value,$("#cdate").value,stateData(),savedId).then(id=>{
-    savedId=id; setSaveLabel(); $("#toast").textContent=U("저장했다. 마이페이지 > 저장한 결과에서 다시 볼 수 있다.","Saved. Find it in My Page > Saved results.");
+    savedId=id; setSaveLabel(); $("#toast").textContent=U("저장했다. 마이페이지 > 고객 체크 기록에서 다시 볼 수 있다.","Saved. Find it in My Page > Client check records.");
   },()=>{ setSaveLabel(); $("#toast").textContent=U("저장하지 못했다. 다시 눌러 준다.","Couldn't save. Please try again."); });
 };
 $("#copy").onclick=()=>{

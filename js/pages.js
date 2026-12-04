@@ -161,7 +161,7 @@ window.Pages = (function () {
   // iframe으로 띄우는 도구 페이지(셀프 컨디션 체크·이어 리딩 가이드·PMS 다이어리)는
   // 브라우저가 옛 버전을 저장해 두고 계속 보여주는 경우가 있다. 도구 페이지를
   // 고칠 때마다 이 값을 바꾸면(예: 날짜) 모든 방문자가 새 버전을 바로 받는다.
-  var TOOL_PAGE_VERSION = '20261204a';
+  var TOOL_PAGE_VERSION = '20261204p';
 
   function renderEarCheckEmbed(container, queryString) {
     // 이어밸런스 체크(옛 별도 저장소 730skin-check)를 이 저장소의 /ear-check/
@@ -3107,7 +3107,7 @@ window.Pages = (function () {
       ['favorites', window.t('myNavFavorites')],
       ['videos', '교육 영상'],
       ['files', '자료실'],
-      ['records', '저장한 결과']
+      ['records', '고객 체크 기록']
     ];
     function itemHtml(route, label, extra) {
       return '<a class="my-area-link' + (route === active ? ' is-active' : '') + '" href="#/' + route + '"' +

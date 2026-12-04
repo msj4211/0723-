@@ -908,7 +908,7 @@ function addSaveButton(data, sheet) {
     btn.disabled = true; btn.textContent = L('저장 중…', 'Saving…');
     TR.save('body-check', data.name, data.date, data).then(function () {
       btn.textContent = L('저장됨 ✓', 'Saved ✓');
-      msg.textContent = L('저장했어요. 저장한 결과에서 언제든 다시 볼 수 있어요', 'Saved. You can find it anytime in Saved results.');
+      msg.textContent = L('저장했어요. 마이페이지 > 고객 체크 기록에서 언제든 다시 볼 수 있어요', 'Saved. You can find it anytime in My Page > Client check records.');
     }, function () {
       btn.disabled = false; btn.textContent = L('결과 저장', 'Save result');
       msg.textContent = L('저장하지 못했어요. 다시 눌러 주세요', 'Couldn’t save. Please try again.');

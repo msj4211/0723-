@@ -361,7 +361,7 @@ window.ToolResults = (function () {
     }
     function draw() {
       var head = '<h3 class="rcv-title">' + L('고객이 직접 한 체크 받기', 'Receive checks from clients') + '</h3>' +
-        '<p class="rec-help">' + L('켜 두면 고객이 셀프 컨디션 체크나 속편한 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 저장한 결과로 바로 들어오고, 나만 볼 수 있어요.',
+        '<p class="rec-help">' + L('켜 두면 고객이 셀프 컨디션 체크나 속편한 체크를 할 때 담당 원장님으로 나를 고를 수 있어요. 결과는 여기 고객 체크 기록으로 바로 들어오고, 나만 볼 수 있어요.',
           'When on, clients can pick you as their therapist in the Self Condition Check. Results arrive here and only you can see them.') + '</p>';
       if (shops.length && !me && !editing) {
         box.innerHTML = head + claimHtml() + shopsHtml();
@@ -418,7 +418,7 @@ window.ToolResults = (function () {
         cl.disabled = true;
         client().rpc('claim_my_certified_shop', { p_cert_no: cl.getAttribute('data-claim') }).then(function (r) {
           if (r.error) { cl.disabled = false; window.alert(r.error.message || L('연결하지 못했어요.', 'Couldn’t connect.')); return; }
-          if (r.data > 0) window.alert(L('연결했어요. 받아 둔 고객 결과 ' + r.data + '건을 저장한 결과로 옮겼어요.', 'Connected. Moved ' + r.data + ' saved client results.'));
+          if (r.data > 0) window.alert(L('연결했어요. 받아 둔 고객 결과 ' + r.data + '건을 고객 체크 기록으로 옮겼어요.', 'Connected. Moved ' + r.data + ' saved client results.'));
           if (r.data > 0) window.location.reload(); else load();
         });
         return;
@@ -474,9 +474,9 @@ window.ToolResults = (function () {
   function renderClients(container, rows, tab) {
     var q = '';
     container.innerHTML =
-      '<div class="section-title"><h2>' + L('저장한 결과', 'Saved results') + '</h2></div>' +
-      '<p class="rec-help">' + L('고객별로 저장한 결과를 모아 보고, 두 번의 결과를 나란히 놓고 비교할 수 있어요. 내가 저장한 결과만 보여요.',
-        'Results are grouped by client so you can compare two visits side by side. Only you can see results you saved.') + '</p>' +
+      '<div class="section-title"><h2>' + L('고객 체크 기록', 'Client check records') + '</h2></div>' +
+      '<p class="rec-help">' + L('내가 저장한 결과와 고객님이 보낸 결과가 고객별로 모여요. 두 번의 결과를 나란히 놓고 비교할 수 있고, 나만 볼 수 있어요.',
+        'Results you saved and results clients sent you are grouped by client, so you can compare two visits side by side. Only you can see them.') + '</p>' +
       '<div class="admin-card rcv-card"></div>' +
       '<div class="rec-tabs" role="tablist">' + Object.keys(TOOLS).map(function (k) {
         var c = rows.filter(function (r) { return r.tool === k; }).length;
@@ -497,7 +497,7 @@ window.ToolResults = (function () {
       var keys = order.filter(function (k) { return !q || (k !== '_' && k.indexOf(clientKey(q)) !== -1); });
       if (!keys.length) {
         list.innerHTML = '<p class="admin-empty">' + (q ? L('찾는 고객이 없어요.', 'No matching client.') :
-          L('아직 저장한 결과가 없어요.', 'No saved results yet.') + '<br><a href="#/' + tab + '">' + esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + L(' 하러 가기', ' — start now') + '</a>') + '</p>';
+          L('아직 고객 체크 기록이 없어요.', 'No client check records yet.') + '<br><a href="#/' + tab + '">' + esc(L(TOOLS[tab].ko, TOOLS[tab].en)) + L(' 하러 가기', ' — start now') + '</a>') + '</p>';
         return;
       }
       list.innerHTML = keys.map(function (k) {

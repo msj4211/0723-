@@ -94,6 +94,7 @@ window.AUTO_TRANSLATE_EXTRA = {
     '처음부터 보기': 'Start over',
     '공지 팝업': 'Notice popup',
     '저장한 결과': 'Saved results',
+    '고객 체크 기록': 'Client check records',
     '+ 새 공지 쓰기': '+ New notice',
     '켜 둔 공지는 로그인한 승인 회원에게 팝업으로 떠요. 손님에게는 뜨지 않아요.': 'Notices that are on pop up for signed-in approved members. Visitors never see them.',
     '아직 공지가 없어요.': 'No notices yet.',
