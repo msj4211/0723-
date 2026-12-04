@@ -402,7 +402,7 @@ window.EduFiles = (function () {
             '<label class="admin-btn files-pick-btn files-pick-folder">폴더째 고르기<input name="folder" type="file" webkitdirectory directory multiple hidden></label>' +
             '<span class="files-picked">고른 파일 없음</span>' +
           '</div><ul class="files-picked-list" hidden></ul></div>' +
-        '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="bundle" checked> <span><b>여러 파일을 자료 하나로 묶기</b><small>폴더째 고르면 폴더마다 자료 하나, 파일 고르기로 여러 개 고르면 전부 자료 하나가 돼요. 원장님은 한 번 열어 다 보고, 한 번에(ZIP) 내려받아요</small></span></label>' +
+        '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="bundle" checked> <span><b>여러 파일을 자료 하나로 묶기</b><small>폴더째 고르면 폴더마다 자료 하나, 파일 고르기로 여러 개 고르면 파일 이름에 든 인증점(지점명)끼리 자료 하나가 돼요. 원장님은 한 번 열어 다 보고, 한 번에(ZIP) 내려받아요</small></span></label>' +
         '<label class="file-dl-toggle cert-form-field--wide"><input type="checkbox" name="auto_publish" checked> <span><b>가맹점 폴더는 그 원장님께 바로 공개</b><small>폴더 이름이 인증점 지점명·샵 이름과 같으면(예: 구미점), 그 인증점에 연결된 원장님을 볼 사람으로 정하고 바로 공개해요</small></span></label>' +
         '<p class="vid-hint cert-form-field--wide files-multi-hint">가맹점별 폴더가 들어 있는 상위 폴더를 「폴더째 고르기」로 고르면 한 번에 다 올라가요. 묶으면 제목은 폴더 이름, 안 묶으면 「폴더 이름 · 파일 이름」이 돼요. 위 제목을 적으면 앞에 붙어요</p>' +
         '</div>' +
@@ -612,35 +612,56 @@ window.EduFiles = (function () {
         var done = [], failed = [], published = [], unmatched = {};
         var bundle = f.elements.bundle.checked;
         var fromFolder = !!f.__fromFolder;
-        // 올릴 단위: 묶으면 폴더마다(파일 고르기면 전부) 하나, 안 묶으면 파일마다 하나
+        // 올릴 단위: 묶으면 폴더마다 하나. 파일 고르기로 여러 개면 파일 이름에 든 인증점(지점명)끼리 하나,
+        // 인증점 이름이 없으면 끝 숫자만 다른 같은 이름끼리 하나. 안 묶으면 파일마다 하나
         var units = [];
-        if (bundle) {
+        var nk = function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); };
+        function shopInName(shops, fname) {
+          var fk = nk(stemOf(fname)), best = null, bestLen = 0;
+          shops.forEach(function (s) {
+            [s.branch, s.shop_name].forEach(function (v) {
+              var k = nk(v);
+              if (k.length >= 2 && fk.indexOf(k) !== -1 && k.length > bestLen) { best = s; bestLen = k.length; }
+            });
+          });
+          return best;
+        }
+        function buildUnits(shops) {
+          if (!bundle) { files.forEach(function (x) { units.push({ group: folderOf(x), files: [x] }); }); return; }
           var byG = {}, order = [];
           files.forEach(function (x) {
-            var g = fromFolder ? folderOf(x) : '__all';
-            if (fromFolder && !g) { units.push({ group: '', files: [x] }); return; }
-            if (!byG[g]) { byG[g] = []; order.push(g); }
-            byG[g].push(x);
+            var g, label, owner;
+            if (fromFolder) {
+              g = folderOf(x);
+              if (!g) { units.push({ group: '', files: [x] }); return; }
+              label = g;
+            } else {
+              var s = shopInName(shops, x.name);
+              if (s) { g = 'shop:' + (s.cert_no || s.shop_name + s.branch); label = s.branch || s.shop_name; owner = s.owner_user_id || null; }
+              else { label = stemOf(x.name).replace(/[\s_\-]*(\(\d+\)|\d+)$/, '').trim() || stemOf(x.name); g = 'name:' + nk(label); }
+            }
+            if (!byG[g]) { byG[g] = { group: label, files: [], bundled: true, loose: !fromFolder, owner: owner }; order.push(g); }
+            byG[g].files.push(x);
           });
-          order.forEach(function (g) { units.push({ group: g === '__all' ? '' : g, files: byG[g], bundled: true }); });
-        } else {
-          files.forEach(function (x) { units.push({ group: folderOf(x), files: [x] }); });
+          order.forEach(function (g) { units.push(byG[g]); });
         }
         var totalFiles = files.length, doneFiles = 0;
         client.rpc('admin_list_certified_shops').then(function (rs) {
           var shops = (rs && rs.data) || [];
+          buildUnits(shops);
           var chain = Promise.resolve();
           units.forEach(function (u, ui) {
             chain = chain.then(function () {
               var first = u.files[0], t = typeOf(first);
               var name;
-              if (u.bundled && u.group) name = (title ? title + ' · ' : '') + u.group;
+              if (u.bundled && u.loose && u.owner === undefined) name = units.length === 1 && title ? title : (title ? title + ' · ' : '') + u.group;
+              else if (u.bundled && u.group) name = (title ? title + ' · ' : '') + u.group;
               else if (u.bundled) name = title || stemOf(first.name);
               else if (u.group) name = (title ? title + ' · ' : '') + u.group + ' · ' + stemOf(first.name);
               else name = units.length === 1 && title ? title : (title ? title + ' · ' : '') + stemOf(first.name);
               var base = Object.assign({ p_title: name.slice(0, 120), p_is_active: false }, common);
-              var owner = u.group ? shopOwnerFor(shops, u.group) : null;
-              if (u.group && !owner) unmatched[u.group] = 1;
+              var owner = u.loose ? (u.owner || null) : (u.group ? shopOwnerFor(shops, u.group) : null);
+              if (u.group && !owner && !(u.loose && u.owner === undefined)) unmatched[u.group] = 1;
               var newId = null;
               var head = units.length > 1 ? (ui + 1) + '/' + units.length + ' ' : '';
               var upOne = function (file, objectName) {
