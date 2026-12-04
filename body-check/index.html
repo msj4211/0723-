@@ -60,6 +60,13 @@
   .bar-row.focus .bar-name, .bar-row.focus .bar-level { color: var(--brown); }
   .bar-level { font-size: 12px; color: var(--sub); text-align: right; }
   .card h3.sub-h { font-size: 12.5px; margin: 12px 0 6px; }
+  /* '자세히 체크해 보기' 버튼을 눌러 보라고 살짝 알려 주는 표시 */
+  .tap-hint { display: inline-block; margin-left: 8px; font-size: 11.5px; font-weight: 700; color: #000; background: #FFCC00; border-radius: 999px; padding: 2px 9px; animation: tapBounce 1.6s ease-in-out infinite; }
+  @keyframes tapBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .tap-btns button { animation: tapGlow 2.4s ease-in-out infinite; }
+  .tap-btns button:nth-child(2) { animation-delay: 1.2s; }
+  @keyframes tapGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0); } 50% { box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.45); } }
+  @media (prefers-reduced-motion: reduce) { .tap-hint, .tap-btns button { animation: none; } }
   @media (max-width: 420px) { .bar-row { grid-template-columns: 92px 1fr 50px; gap: 8px; } }
   .organ-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .organ-card {
@@ -1141,8 +1148,10 @@ function renderAllResult(opt) {
     }
     card.appendChild(el('h3', 'sub-h', L('생활에서 해 볼 수 있는 것', 'Things you can try day to day')));
     var ul2 = el('ul'); T(st.tips).forEach(function (t) { ul2.appendChild(el('li', null, t)); }); card.appendChild(ul2);
-    card.appendChild(el('h3', 'sub-h', L('자세히 체크해 보기', 'Check in more detail')));
-    var wrap = el('div', 'see-btns');
+    var sh = el('h3', 'sub-h', L('자세히 체크해 보기', 'Check in more detail'));
+    sh.appendChild(el('span', 'tap-hint', L('콕! 눌러 보세요 👇', 'Tap one! 👇')));
+    card.appendChild(sh);
+    var wrap = el('div', 'see-btns tap-btns');
     f.g.organs.forEach(function (k) {
       var bt = el('button', null, organLabel(O(k)));
       bt.type = 'button';
