@@ -6136,4 +6136,4 @@ html, body { overflow-x: clip; }
 .hero-check-note { margin-top: 1.25rem; font-size: 0.92rem; line-height: 1.6; color: #6B6258; max-width: 36rem; word-break: keep-all; }
 @media (max-width: 768px) { .hero-check-note { margin-left: auto; margin-right: auto; text-align: center; padding: 0 0.5rem; } }
 .hero-check-note b { color: #292929; }
-.hero-check-note--next { margin-top: 0.5rem; }
+.hero-check-note--next { margin-top: 1.1rem; }
