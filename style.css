@@ -721,7 +721,10 @@ body {
     background-color: #F7F3EC;
     box-shadow: -12px 0 32px rgba(17, 17, 17, 0.18);
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    /* 닫혀 있을 때는 숨겨서, 휴대폰(특히 아이폰)이 화면 밖 드로어 폭까지
+       페이지 너비로 잡아 화면이 살짝 커 보이거나 옆으로 밀리지 않게 한다 */
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
     z-index: 1100;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -730,6 +733,8 @@ body {
 
   .main-nav.is-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s ease, visibility 0s;
   }
 
   .main-nav ul {
@@ -6122,3 +6127,7 @@ body.file-viewer-open { overflow: hidden; }
 .files-picked-remove:hover { background: #FCE8E3; }
 .files-picked-clear-row { justify-content: flex-end !important; }
 .files-picked-clear { border: none; background: none; color: #B4462E; font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* 휴대폰에서 화면 밖으로 삐져나온 요소 때문에 페이지가 옆으로 밀리거나 살짝 커 보이지 않게 */
+html, body { overflow-x: clip; }
+@supports not (overflow-x: clip) { html, body { overflow-x: hidden; } }
