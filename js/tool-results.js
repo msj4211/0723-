@@ -85,7 +85,8 @@ window.ToolResults = (function () {
       var n = (d.sym || []).length, m = Object.keys(d.pts || {}).length;
       return L('증상 ' + n + '개 · 반응 혈자리 ' + m + '개', n + ' symptoms · ' + m + ' reacting points');
     }
-    return d.age ? L('나이 ' + d.age, 'Age ' + d.age) : '';
+    var rr = ecRec(d);
+    return (d.age ? L('나이 ' + d.age + ' · ', 'Age ' + d.age + ' · ') : '') + L('추천 혈자리 ', 'Points ') + [rr.base].concat(rr.pts).join(', ');
   }
 
   // ---------- 고객 묶기 ----------
@@ -273,6 +274,75 @@ window.ToolResults = (function () {
   }
 
   // 셀프 컨디션 체크 영역별 비교표
+  // ---------- 셀프 컨디션 체크 추천 혈자리 ----------
+  // 이어 리딩 가이드(ear-reading)의 730 상태 패턴 추천(rec)을 그대로 가져와 영역에 짝지었다.
+  // 기본 자리는 슈지 기준: 심하면 포인트0, 늘 있던 흔한 정도면 신문 (둘을 같이 넣지 않는다)
+  var EC_REC = {
+    sleep:     { p: '수면 · 마음 불안정', pe: 'Sleep & restless mind', pts: ['마스터대뇌', '불면증', '송과체', '심장F', '후두골'] },
+    mind:      { p: '수면 · 마음 불안정', pe: 'Sleep & restless mind', pts: ['마스터대뇌', '불면증', '송과체', '심장F', '후두골'] },
+    burden:    { p: '스트레스 · 긴장 과부하', pe: 'Stress & tension overload', pts: ['근육이완', '진정', '경추', '후두골', '간'] },
+    tension:   { p: '통증 · 근골격 뭉침', pe: 'Pain & muscle knots', pts: ['근육이완', '오메가2', '요추', '경추', '어깨(곰)'] },
+    breathing: { p: '자율신경 불균형', pe: 'Autonomic imbalance', pts: ['교감신경', '시상', '부신F', '신장F', '위'] },
+    recovery:  { p: '기력 저하 · 면역 약화', pe: 'Low energy & immunity', pts: ['활력', '흉선', '부신F', '비장C', '신장F'] },
+    digestion: { p: '소화 · 순환 정체', pe: 'Digestion & circulation', pts: ['오메가1', '위', '비장C', '대장', '삼초'] },
+    cycle:     { p: '호르몬 밸런스 흔들림', pe: 'Hormone balance', pts: ['내분비', '난소&고환', '자궁F', '간', '신장F'] }
+  };
+  function ecRec(d) {
+    d = d || {};
+    var res = (d.results || []).filter(function (x) { return x.pct > 0; }).slice().sort(function (x, y) { return y.pct - x.pct; });
+    var picked = res.filter(function (x, i) { return i < 2 || x.pct >= 60; }).map(function (x) { return { k: x.domainKey, pct: x.pct }; });
+    var cy = d.cycleCheck || {};
+    if (cy.included && cy.sum > 0 && cy.overallMaxScore) picked.push({ k: 'cycle', pct: Math.round(cy.sum / cy.overallMaxScore * 100) });
+    picked.sort(function (x, y) { return y.pct - x.pct; });
+    picked = picked.slice(0, 3);
+    // 영역마다 고르게: 1순위 자리를 영역별로 하나씩, 그다음 2순위… 6개까지
+    var pts = [], seen = {};
+    for (var i = 0; i < 5 && pts.length < 6; i++) {
+      picked.forEach(function (x) {
+        var m = EC_REC[x.k]; if (!m || pts.length >= 6) return;
+        var pt = m.pts[i]; if (pt && !seen[pt]) { seen[pt] = 1; pts.push(pt); }
+      });
+    }
+    var why = {};
+    var base = (d.overallTierIdx || 0) >= 2 ? '포인트0' : '신문';
+    return { base: base, pts: pts, why: why, areas: picked.map(function (x) { return x.k === 'cycle' ? L('생리 주기', 'Cycle') : dName(x.k); }) };
+  }
+  function recChips(list, strong) {
+    return list.length ? '<div class="cmp-chips">' + list.map(function (t) {
+      return '<span class="cmp-chip' + (strong && strong.indexOf(t) !== -1 ? ' is-strong' : '') + '">' + esc(t) + '</span>';
+    }).join('') + '</div>' : '<p class="rec-pt-none">' + L('특별히 더할 자리 없이 기본 자리로 충분해요', 'The base point is enough this time') + '</p>';
+  }
+  function recCard(r, label, when2, cls, both) {
+    return '<div class="admin-card rec-pt-card ' + cls + '"><p class="cmp-side-label' + (cls === 'is-b' ? ' is-b' : '') + '">' + label + ' · ' + esc(when2) + '</p>' +
+      '<p class="rec-pt-base">' + L('기본 자리', 'Base point') + ' <b>' + esc(r.base) + '</b></p>' +
+      recChips(r.pts, both) +
+      (r.areas.length ? '<p class="rec-pt-why">' + L('근거 영역: ', 'Based on: ') + esc(r.areas.join(', ')) + '</p>' : '') + '</div>';
+  }
+  function ecRecCompare(a, b) {
+    var ra = ecRec(a.data), rb = ecRec(b.data);
+    var both = rb.pts.filter(function (x) { return ra.pts.indexOf(x) !== -1; });
+    var newer = rb.pts.filter(function (x) { return ra.pts.indexOf(x) === -1; });
+    var gone = ra.pts.filter(function (x) { return rb.pts.indexOf(x) === -1; });
+    var final = both.concat(newer).slice(0, 6);
+    var sides = '<div class="rec-pt-sides">' + recCard(ra, L('과거', 'Earlier'), when(a), 'is-a', both) + recCard(rb, L('최근', 'Latest'), when(b), 'is-b', both) + '</div>' +
+      '<p class="rec-pt-legend">' + L('검은 칩은 두 번 모두 나온 자리예요', 'Dark chips appear in both results') + '</p>';
+    var fin = '<div class="rec-pt-final">' +
+      '<h4>' + L('최종 추천 혈자리', 'Final recommended points') + '</h4>' +
+      '<p class="rec-pt-line"><span>' + L('겹치는 자리', 'In both') + '</span>' + (both.length ? esc(both.join(', ')) : L('없어요', 'None')) + '</p>' +
+      (newer.length ? '<p class="rec-pt-line"><span>' + L('새로 생긴 자리', 'New this time') + '</span>' + esc(newer.join(', ')) + '</p>' : '') +
+      (gone.length ? '<p class="rec-pt-line"><span>' + L('이번엔 안 나온 자리', 'Not in latest') + '</span>' + esc(gone.join(', ')) + '</p>' : '') +
+      '<div class="rec-pt-final-chips"><span class="cmp-chip is-base">' + esc(rb.base) + '</span>' + final.map(function (t) {
+        return '<span class="cmp-chip' + (both.indexOf(t) !== -1 ? ' is-strong' : '') + '">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '<p class="rec-pt-tip">' + L(
+        (both.length ? '겹치는 자리(' + both.join(', ') + ')는 두 번 모두 반응이 이어진 쪽이라 이번에도 꼭 넣고, ' : '') +
+        (newer.length ? '새로 생긴 자리(' + newer.join(', ') + ')를 더해 보면 좋겠어요. ' : '최근 결과의 자리를 그대로 이어 가면 좋겠어요. ') +
+        '기본 자리는 지금 상태 기준으로 ' + rb.base + '를 써요. 리플렉서로 반응을 한 번 더 확인하고 넣어 주세요',
+        (both.length ? 'Keep the points found both times (' + both.join(', ') + '), ' : '') +
+        (newer.length ? 'and add the new ones (' + newer.join(', ') + '). ' : 'and continue with the latest points. ') +
+        'Use ' + rb.base + ' as the base point. Confirm with the reflexer before taping') + '</p></div>';
+    return { sides: sides, fin: fin };
+  }
+
   function ecTable(a, b) {
     var A = a.data || {}, B = b.data || {};
     var rows = EC.domains.map(function (k) {
@@ -581,6 +651,7 @@ window.ToolResults = (function () {
     if (two.length !== 2) { window.location.hash = href({ tool: tab, client: qp.client || '' }); return; }
     var a = two[0], b = two[1];
     var name = b.client_name || a.client_name || L('이름 없음', 'No name');
+    var recCmp = tab === 'ear-check' ? ecRecCompare(a, b) : null;
     var changes = tab === 'ear-check' ? compareEarCheck(a, b) : (tab === 'body-check' ? compareBodyCheck(a, b) : compareEarReading(a, b));
     container.innerHTML =
       '<a class="rec-back" href="' + href({ tool: tab, client: qp.client || clientKey(name) }) + '">‹ ' + esc(name) + L(' 기록', ' records') + '</a>' +
@@ -598,9 +669,10 @@ window.ToolResults = (function () {
           '</div>' +
         '</section>' +
         (tab === 'ear-check' ? '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">2</span>' + L('영역별로 이렇게 달라졌어요', 'How each area changed') + '</h3>' +
-          '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div></section>' : '') +
-        '<section class="cmp-block" id="cmp-result"><h3 class="cmp-h"><span class="cmp-num">' + (tab === 'ear-check' ? 3 : 2) + '</span>' + L('그래서 결론은', 'So, in conclusion') + '</h3>' +
-          '<div class="admin-card cmp-summary">' + changeHtml(changes) + '</div></section>' +
+          '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div></section>' +
+          '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">3</span>' + L('추천 혈자리', 'Recommended points') + '</h3>' + recCmp.sides + '</section>' : '') +
+        '<section class="cmp-block" id="cmp-result"><h3 class="cmp-h"><span class="cmp-num">' + (tab === 'ear-check' ? 4 : 2) + '</span>' + L('그래서 결론은', 'So, in conclusion') + '</h3>' +
+          '<div class="admin-card cmp-summary">' + changeHtml(changes) + (tab === 'ear-check' ? recCmp.fin : '') + '</div></section>' +
       '</div>';
     var jump = container.querySelector('.cmp-jump');
     jump.addEventListener('click', function (e) {
