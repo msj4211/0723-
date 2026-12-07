@@ -218,7 +218,7 @@
   <footer id="page-footer">730스킨 이어테라피</footer>
 </div>
 
-<script src="en.js?v=20261207c"></script>
+<script src="en.js?v=20261207d"></script>
 <script>
 // ============================================================
 // 장부별 체크리스트
@@ -888,10 +888,11 @@ function renderPoints(box, key, idx) {
     h.appendChild(el('span', 'lock', '승인 회원만 보여요'));
     card.appendChild(h);
     card.appendChild(el('p', 'pts-ear', '관찰 귀: ' + op.ear));
-    var tally = {}, order = [];
+    var tally = {}, order = [], rows = 0;
     idx.forEach(function (i) {
       var list = op.pts[i] || [];
       if (!list.length) return;
+      rows++;
       var row = el('div', 'pts-row');
       row.appendChild(el('b', null, o.items[i].t));
       row.appendChild(chips(list, list[0]));
@@ -910,7 +911,8 @@ function renderPoints(box, key, idx) {
         card.appendChild(kr);
       }
     }
-    if (idx.length > 1) {
+    // 두 문항 이상에 겹치는 자리가 있을 때만 '모아 보면'을 보여 준다
+    if (order.some(function (p) { return tally[p] > 1; })) {
       var sum = el('div', 'pts-sum');
       sum.appendChild(el('b', null, '모아 보면 (겹치는 횟수 순)'));
       var w = el('div', 'chips');
@@ -922,6 +924,7 @@ function renderPoints(box, key, idx) {
       sum.appendChild(w);
       card.appendChild(sum);
     }
+    if (!rows && !card.querySelector('.pts-row')) return;
     card.appendChild(el('p', 'pts-note', P.note || ''));
     box.appendChild(card);
   });
@@ -986,6 +989,7 @@ function setupReceivers() {
     var TR = window.parent.ToolResults;
     if (TR && TR.clientNames) TR.clientNames().then(function (list) {
       if (!list.length) return;
+      rows++;
       var dl = document.createElement('datalist'); dl.id = 'bcClients';
       list.forEach(function (n) { var o = document.createElement('option'); o.value = n; dl.appendChild(o); });
       document.body.appendChild(dl);
