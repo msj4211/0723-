@@ -207,34 +207,6 @@ window.BODY_EN = {
       tips: ["Don’t skip meals; eat at regular times", "Don’t take painkillers out of habit", "Cut down on smoking and too much coffee", "When stress piles up, rest first"],
       flags: "black stools or vomiting blood, sudden very severe abdominal pain, or dizziness and paleness"
     },
-    smallint: {
-      name: "Small Intestine", short: "The long road that absorbs nutrients",
-      intro: "The small intestine is <b>where most nutrients are absorbed</b>. It is several meters long and lined with folds and villi, so its absorbing surface is huge. In Korean medicine it separates the clear from the turbid, and as the heart’s partner, heat from the heart coming down makes urine dark and stinging",
-      items: [
-        { q: "Do milk or dairy products give you gas or diarrhea?", t: "Short on digestive enzymes", d: "When the small-intestine enzyme that breaks down milk sugar (lactose) is low, gas and diarrhea follow" },
-        { q: "Is the area around your navel bloated with a lot of gas?", t: "Contents lingering", d: "When small-intestine contents don’t move on time, gut bacteria overgrow and cause gas and bloating" },
-        { q: "Do you eat well but still can’t gain weight and lack energy?", t: "Poor absorption", d: "The power to take in what you eat has weakened" },
-        { q: "Are your stools loose, bulky and very smelly?", t: "Much left unabsorbed", d: "When food passes down without being fully digested and absorbed, stools become loose, bulky and smelly" },
-        { q: "Is your urine dark and stinging, with frequent mouth sores?", t: "Heart heat moving down to the small intestine", d: "The small intestine is the heart’s partner. When heart heat moves down, urine stings and the mouth gets sores" }
-      ],
-      combos: [],
-      tips: ["If dairy bothers you, try smaller amounts", "Eat slowly and walk lightly after meals", "Cut down on cold and greasy food"],
-      flags: "blood in your stool, ongoing diarrhea with fever, or unexplained weight loss"
-    },
-    largeint: {
-      name: "Large Intestine", short: "Where water is reclaimed and stool is formed",
-      intro: "The large intestine <b>reclaims water and forms stool</b> from what comes from the small intestine, storing it until it leaves. Its movement and sensation are tightly linked to the brain, so it is very sensitive to stress. In Korean medicine it is the lungs’ partner, so a blocked large intestine clouds the skin too",
-      items: [
-        { q: "Does your lower belly hurt and feel better after a bowel movement?", t: "Sensitive bowel", d: "Lower belly pain that rises and falls with bowel movements is a sign of a sensitive bowel" },
-        { q: "Do constipation and diarrhea alternate?", t: "Bowel rhythm out of balance", d: "The bowel speeds up and slows down by turns. Korean medicine says liver energy is unsettling the bowel" },
-        { q: "Are your stools hard, and do you go days without one?", t: "Dry bowel", d: "There isn’t enough moisture to move stool along (dry intestines)" },
-        { q: "Is there mucus on your stool, or do you feel you haven’t finished?", t: "Heat and dampness in the bowel", d: "Sticky dampness and heat have built up in the bowel" },
-        { q: "When you are tense, does your belly hurt and do you need the bathroom urgently?", t: "Bowel reacting to tension", d: "Emotions and stress commonly trigger bowel symptoms" }
-      ],
-      combos: ["Many checks on pain, alternating stools or tension point to a sensitive bowel; hard stools or mucus point to moisture and heat first"],
-      tips: ["Drink enough water and get fiber from vegetables and fruit", "Cut down on greasy food and coffee", "Set a regular morning bathroom time", "When tense, keep your belly warm"],
-      flags: "blood in your stool or black stools, fever, unexplained weight loss, or worsening abdominal pain"
-    },
     rectum: {
       name: "Rectum · Anus", short: "The last stretch that holds and releases stool",
       intro: "The rectum is <b>the last chamber where stool waits</b> before it leaves, and the anus is the exit that a ring of muscle opens and closes. When pressure stays on the blood vessels in their walls, they swell into hemorrhoids; when hard stool tears the lining, a fissure forms",
