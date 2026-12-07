@@ -164,6 +164,103 @@ window.BODY_EN = {
       ],
       tips: ['Keep your lower belly and feet warm', 'Cut down on water and coffee late in the evening', 'Don’t drink too little water (dark urine irritates the bladder)', 'Don’t hold urine for long'],
       flags: 'blood in the urine, flank/back pain with fever, or sudden worsening swelling or one swollen, painful leg'
+    },
+    esophagus: {
+      name: "Esophagus", short: "The passage that carries food from mouth to stomach",
+      intro: "The esophagus is <b>a hollow tube</b> running from the throat to the stomach. Food doesn’t just fall down: the esophageal muscles squeeze in waves (peristalsis) to push it along. A gatekeeper muscle (sphincter) at each end opens only when you swallow",
+      items: [
+        { q: "Does food feel stuck in your chest when you swallow?", t: "Weak downward push", d: "The wave-like squeezing (peristalsis) that pushes food down has weakened" },
+        { q: "Does it feel like something is stuck in your throat, though swallowing is fine?", t: "Energy knotted in the throat", d: "A lump-in-the-throat feeling without swallowing trouble. Korean medicine reads it as blocked liver energy and phlegm knotting in the throat (plum-pit qi)" },
+        { q: "Do your throat or chest feel tight when you are tense?", t: "Esophagus stiffening with tension", d: "When tension switches on, the esophageal muscles can squeeze out of rhythm and make the chest feel tight" },
+        { q: "Do you tend to eat fast without chewing much?", t: "A habit that burdens the esophagus", d: "Large, under-chewed pieces are hard for the esophagus to push down" },
+        { q: "Is your voice often hoarse, or do you have a dry cough?", t: "Rising acid irritating the throat", d: "When stomach contents flow back up, they can irritate not just the esophagus but also the vocal cords and airway" }
+      ],
+      combos: [],
+      tips: ["Take small bites and chew well before swallowing", "Sit up straight while eating", "When your throat feels tight, breathe out slowly"],
+      flags: "trouble swallowing even water or saliva, pain every time you swallow, unexplained weight loss, or chest pain"
+    },
+    cardia: {
+      name: "Cardia", sub: "stomach entrance", short: "The gate that keeps stomach acid from rising",
+      intro: "The cardia is <b>the entrance to the stomach</b>, where the esophagus meets it. A ring of muscle here (lower esophageal sphincter) normally stays closed so food and acid don’t flow back up. Reflux usually happens not because there is too much acid but because this gate doesn’t close properly",
+      items: [
+        { q: "Do you get a burning feeling behind your breastbone?", t: "Stomach contents rising back", d: "The cardia isn’t closing properly, so acid rises into the esophagus. Korean medicine says stomach energy that should go down is rising up instead" },
+        { q: "Does sour or bitter fluid come up into your throat?", t: "Stomach and gallbladder energy rising", d: "Sour fluid is stomach acid; bitter fluid means bile is coming up too" },
+        { q: "Does it get worse when you lie down right after eating?", t: "Weak closing power", d: "Lying down removes gravity’s help, so contents slip through the weak gate more easily" },
+        { q: "Does it come up more when you overeat or wear tight clothes?", t: "High pressure in the stomach", d: "A full stomach or pressure on the belly pushes the gate open" },
+        { q: "Do reflux or burping get worse with stress?", t: "Stress pressing on the stomach", d: "Blocked liver energy presses on the stomach and pushes energy upward (liver–stomach disharmony)" }
+      ],
+      combos: ["If it gets worse with big meals or tight clothes, pressure is the main side. Start with portion size and clothing", "If stress makes it worse, liver energy pressing on the stomach is the main side"],
+      tips: ["Don’t eat within 2–3 hours of bedtime", "Don’t lie down right after eating", "Avoid overeating and tight waistbands", "If it comes up often, raise the head of your bed a little"],
+      flags: "trouble swallowing, vomiting blood or black stools, unexplained weight loss, or chest pain"
+    },
+    duodenum: {
+      name: "Duodenum", short: "Where acid is cooled and digestive juices meet",
+      intro: "The duodenum is <b>the first part of the small intestine</b>, right after the stomach. Pancreatic juice neutralizes the acidic food from the stomach, and bile and pancreatic enzymes join here so real digestion begins. When the protective lining against acid weakens, sores (ulcers) form more easily",
+      items: [
+        { q: "Does the pit of your stomach burn when hungry and ease for a while after eating?", t: "Acid burden on an empty stomach", d: "On an empty stomach, acid irritates the duodenal lining. Food absorbs the acid, so it eases for a while" },
+        { q: "Does your stomach hurt again 2–3 hours after eating?", t: "Weak protective lining", d: "Once the food moves on, acid touches the lining again" },
+        { q: "Do you wake up at night with a burning stomach?", t: "Acid burden at night", d: "Waking at night from pain is a common pattern on the duodenal side" },
+        { q: "Do you take painkillers often?", t: "Weakened lining protection", d: "Painkillers such as aspirin and ibuprofen weaken the protective lining of the stomach and duodenum" },
+        { q: "Do you often skip meals or eat at irregular times?", t: "Irregular eating", d: "Irregular meals and stress are common reasons for strain on the duodenum" }
+      ],
+      combos: [],
+      tips: ["Don’t skip meals; eat at regular times", "Don’t take painkillers out of habit", "Cut down on smoking and too much coffee", "When stress piles up, rest first"],
+      flags: "black stools or vomiting blood, sudden very severe abdominal pain, or dizziness and paleness"
+    },
+    smallint: {
+      name: "Small Intestine", short: "The long road that absorbs nutrients",
+      intro: "The small intestine is <b>where most nutrients are absorbed</b>. It is several meters long and lined with folds and villi, so its absorbing surface is huge. In Korean medicine it separates the clear from the turbid, and as the heart’s partner, heat from the heart coming down makes urine dark and stinging",
+      items: [
+        { q: "Do milk or dairy products give you gas or diarrhea?", t: "Short on digestive enzymes", d: "When the small-intestine enzyme that breaks down milk sugar (lactose) is low, gas and diarrhea follow" },
+        { q: "Is the area around your navel bloated with a lot of gas?", t: "Contents lingering", d: "When small-intestine contents don’t move on time, gut bacteria overgrow and cause gas and bloating" },
+        { q: "Do you eat well but still can’t gain weight and lack energy?", t: "Poor absorption", d: "The power to take in what you eat has weakened" },
+        { q: "Are your stools loose, bulky and very smelly?", t: "Much left unabsorbed", d: "When food passes down without being fully digested and absorbed, stools become loose, bulky and smelly" },
+        { q: "Is your urine dark and stinging, with frequent mouth sores?", t: "Heart heat moving down to the small intestine", d: "The small intestine is the heart’s partner. When heart heat moves down, urine stings and the mouth gets sores" }
+      ],
+      combos: [],
+      tips: ["If dairy bothers you, try smaller amounts", "Eat slowly and walk lightly after meals", "Cut down on cold and greasy food"],
+      flags: "blood in your stool, ongoing diarrhea with fever, or unexplained weight loss"
+    },
+    largeint: {
+      name: "Large Intestine", short: "Where water is reclaimed and stool is formed",
+      intro: "The large intestine <b>reclaims water and forms stool</b> from what comes from the small intestine, storing it until it leaves. Its movement and sensation are tightly linked to the brain, so it is very sensitive to stress. In Korean medicine it is the lungs’ partner, so a blocked large intestine clouds the skin too",
+      items: [
+        { q: "Does your lower belly hurt and feel better after a bowel movement?", t: "Sensitive bowel", d: "Lower belly pain that rises and falls with bowel movements is a sign of a sensitive bowel" },
+        { q: "Do constipation and diarrhea alternate?", t: "Bowel rhythm out of balance", d: "The bowel speeds up and slows down by turns. Korean medicine says liver energy is unsettling the bowel" },
+        { q: "Are your stools hard, and do you go days without one?", t: "Dry bowel", d: "There isn’t enough moisture to move stool along (dry intestines)" },
+        { q: "Is there mucus on your stool, or do you feel you haven’t finished?", t: "Heat and dampness in the bowel", d: "Sticky dampness and heat have built up in the bowel" },
+        { q: "When you are tense, does your belly hurt and do you need the bathroom urgently?", t: "Bowel reacting to tension", d: "Emotions and stress commonly trigger bowel symptoms" }
+      ],
+      combos: ["Many checks on pain, alternating stools or tension point to a sensitive bowel; hard stools or mucus point to moisture and heat first"],
+      tips: ["Drink enough water and get fiber from vegetables and fruit", "Cut down on greasy food and coffee", "Set a regular morning bathroom time", "When tense, keep your belly warm"],
+      flags: "blood in your stool or black stools, fever, unexplained weight loss, or worsening abdominal pain"
+    },
+    rectum: {
+      name: "Rectum · Anus", short: "The last stretch that holds and releases stool",
+      intro: "The rectum is <b>the last chamber where stool waits</b> before it leaves, and the anus is the exit that a ring of muscle opens and closes. When pressure stays on the blood vessels in their walls, they swell into hemorrhoids; when hard stool tears the lining, a fissure forms",
+      items: [
+        { q: "Do you sit on the toilet a long time or strain a lot?", t: "Pressure on the anus", d: "Sitting and straining for long builds pressure in the anal blood vessels" },
+        { q: "Does your anus hurt during or after a bowel movement, or is there a little blood on the paper?", t: "Damaged anal lining", d: "Hard stool can tear the lining, or swollen vessels can bleed" },
+        { q: "Is there swelling or a lump around your anus?", t: "Swollen, congested vessels", d: "The anal blood vessels have swollen and blood is pooling" },
+        { q: "Does your anus often itch?", t: "Dampness and heat sinking down", d: "Dampness and heat have sunk and built up below. Over-washing or harsh soap also makes itching worse" },
+        { q: "Do you feel a dragging or slipping-down sensation?", t: "Weak holding power", d: "The spleen’s power to hold organs in place has weakened (sinking middle energy)" }
+      ],
+      combos: [],
+      tips: ["Don’t sit on the toilet too long or strain hard", "Get water and fiber to keep stools soft", "A warm sitz bath can help", "Wipe gently after a bowel movement"],
+      flags: "heavy bleeding or black stools, worsening pain or swelling, or fever"
+    },
+    pancreas: {
+      name: "Pancreas", short: "Maker of digestive enzymes and insulin",
+      intro: "The pancreas does two jobs. It <b>makes digestive enzymes</b> that it sends to the duodenum to break down fat, protein and carbohydrate, and it <b>makes insulin</b> to regulate blood sugar. When enzymes run short, food is under-digested and stools turn greasy; Korean medicine groups it with the spleen",
+      items: [
+        { q: "After greasy food, are your stools oily, floating and very smelly?", t: "Fat not fully broken down", d: "When pancreatic fat-digesting enzymes are short, fat passes straight into the stool" },
+        { q: "After eating, does your upper belly stay bloated and digestion feel slow?", t: "Short on digestive enzymes", d: "There aren’t enough enzymes to break food down, so digestion lags" },
+        { q: "Do you drink alcohol often?", t: "Strain building on the pancreas", d: "Alcohol is one of the most common reasons the pancreas wears out" },
+        { q: "After sweets, do you suddenly get sleepy or feel your energy crash?", t: "Strain on blood sugar control", d: "Sudden rises and falls in blood sugar bring sleepiness and energy crashes. Korean medicine reads it together with a tired spleen" }
+      ],
+      combos: [],
+      tips: ["Cut down on alcohol", "Don’t eat a lot of greasy food at once", "Eat moderate meals at regular times"],
+      flags: "severe pain spreading from the upper belly to the back, more thirst and urination with weight loss, or yellowing of the eyes or skin"
     }
   },
   kidneyPairs: [
