@@ -784,6 +784,7 @@ window.ToolResults = (function () {
   }
 
   return { save: save, canSave: canSave, openLogin: openLogin, renderPage: renderPage, clientNames: clientNames,
-    recFor: function (tool, data) { return tool === 'body-check' ? bcRec(data) : ecRec(data); },
+    // 결과지의 추천 혈자리는 승인된 원장님(로그인)에게만 보여 준다. 고객 화면에는 나오지 않는다
+    recFor: function (tool, data) { if (canSave() !== 'ok') return null; return tool === 'body-check' ? bcRec(data) : ecRec(data); },
     _compareEarCheck: compareEarCheck, _compareEarReading: compareEarReading };
 })();
