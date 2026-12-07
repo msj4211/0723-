@@ -39,7 +39,7 @@ window.BODY_EN = {
     },
     liver: {
       name: 'Liver', short: 'The traffic manager that keeps things flowing',
-      intro: 'In physiology, the liver is <b>the body’s chemical factory and detox center</b>. In Korean medicine, it is <b>the traffic manager that keeps energy and blood flowing, and a storehouse for blood</b>. Holding things in blocks it, and when blockage builds up it turns to heat and rises',
+      intro: 'In physiology, the liver is <b>a chemical factory that stores and releases blood sugar, detoxifies, makes bile and clears out used hormones</b>. In Korean medicine, it is <b>the traffic manager that keeps energy and blood flowing, and a storehouse for blood</b>. Holding things in blocks it, and when blockage builds up it turns to heat and rises. When the storehouse runs low, the eyes, nails and periods dry out first',
       items: [
         { q: 'Do you feel stuffy inside and sigh often? Is your side tight?', t: 'Blocked liver energy', d: 'The most common state, from holding in stress (liver qi stagnation)' },
         { q: 'Do you get angry easily or flare up? Does your face flush?', t: 'Blockage turned to fire', d: 'Blocked energy has turned to heat and is rising (liver fire)' },
@@ -48,15 +48,24 @@ window.BODY_EN = {
         { q: 'Do you often wake between 1 and 3 a.m.?', t: 'Liver not resting', d: '1–3 a.m. is the liver’s time. Deep sleep then is said to let the liver refill blood' },
         { q: 'Do you get irritable and have breast pain before your period?', t: 'Blocked liver energy', d: 'Blocked liver energy shows up as premenstrual irritability and breast pain' },
         { q: 'Has your pigmentation darkened or your face become dull?', t: 'Blood stagnant or dry', d: 'The liver is blocked so blood lingers, or the liver and kidneys both lack moisture' },
-        { q: 'Do you have headaches, a stiff neck or dizziness?', t: 'Energy floating upward', d: 'The lower body is empty, so energy floats upward (liver yang rising)' }
+        { q: 'Do you have headaches, a stiff neck or dizziness?', t: 'Energy floating upward', d: 'The lower body is empty, so energy floats upward (liver yang rising)' },
+        { q: 'Do your eyes often feel dry and gritty?', t: 'Liver moisture running dry', d: 'The liver’s moisture (yin) is too low to keep the eyes moist. It goes one step further than low blood (liver yin deficiency)' },
+        { q: 'Are your nails thin and brittle? Is your hair or skin dry and dull?', t: 'Blood storehouse running empty', d: 'Blood stored in the liver isn’t reaching the nails, hair and skin (liver blood deficiency)' },
+        { q: 'Has your period become lighter, or does it come late?', t: 'Blood storehouse running empty', d: 'The liver stores blood and releases it as the period. When the storehouse runs low, the flow shrinks first (liver blood deficiency)' },
+        { q: 'Do you wake up unrefreshed, with lots of dreams?', t: 'Blood storehouse running empty', d: 'With enough liver blood, the mind (hun) rests well. When blood is low, sleep is light and full of dreams (liver blood deficiency)' },
+        { q: 'Does it feel like something is stuck in your throat, though swallowing is fine?', t: 'Blocked liver energy', d: 'Blocked liver energy has gathered in the throat, as the liver’s pathway runs through it (plum-pit qi)' },
+        { q: 'Do constipation and loose stools come and go by turns?', t: 'Liver pressing on the spleen', d: 'Blocked liver energy presses on the spleen, which handles digestion, so the bowels swing back and forth' }
       ],
       combos: [
-        'If it leans toward stuffiness, indigestion and premenstrual irritability, blockage (liver qi stagnation) is at the center',
+        'If it leans toward stuffiness, indigestion, premenstrual irritability or a lump in the throat, blockage (liver qi stagnation) is at the center. What is blocked needs to be loosened so it can flow',
         'If it leans toward flaring up and a flushed face, the blockage has turned to fire',
-        'If it leans toward blurry eyes and numbness, blood is running low'
+        'If it leans toward blurry eyes, numbness, dry nails and hair, a lighter period or dream-filled sleep, the blood storehouse is running low (liver blood deficiency). What is lacking needs to be refilled',
+        'If your eyes feel dry and gritty, it may go beyond blood to the liver’s moisture (liver yin deficiency). Try the kidney check too',
+        'If constipation and loose stools alternate, the blocked liver is pressing on the spleen. Look at the liver and spleen together',
+        'If both the blockage side and the low-blood side show up, blockage is sitting on top of low blood. This is common in women'
       ],
-      tips: ['Go to bed early so you sleep deeply from 1 to 3 a.m.', 'Don’t hold in hurt or anger; let it out by talking or writing', 'Cut down on alcohol and late-night snacks', 'Once a day, stretch and breathe out long and slow'],
-      flags: 'yellowing of the whites of the eyes or skin'
+      tips: ['Go to bed early so you sleep deeply from 1 to 3 a.m.', 'Don’t hold in hurt or anger; let it out by talking or writing', 'Don’t sit for long stretches; get up and move often', 'Cut down on alcohol, greasy or fried food, spicy food, coffee and late-night snacks', 'Don’t skip meals; eat at regular times', 'Once a day, stretch and breathe out long and slow'],
+      flags: 'yellowing of the whites of the eyes or skin, or very heavy menstrual bleeding'
     },
     lung: {
       name: 'Lungs', short: 'The shield for breath and skin',
