@@ -76,10 +76,14 @@ window.ToolResults = (function () {
     var d = row.data || {};
     if (row.tool === 'body-check' && d.mode === 'all') {
       var top = (d.types || []).join(', ');
-      return L('오장육부 한 번에 · ' + (top ? '살펴볼 쪽: ' + top : '전체적으로 편안'), 'Whole-body · ' + (top ? 'Focus: ' + top : 'All calm'));
+      var br = bcRec(d);
+      return L('오장육부 한 번에 · ' + (top ? '살펴볼 쪽: ' + top : '전체적으로 편안'), 'Whole-body · ' + (top ? 'Focus: ' + top : 'All calm')) +
+        L(' · 추천 혈자리 ', ' · Points ') + [br.base].concat(br.pts).join(', ');
     }
     if (row.tool === 'body-check') {
-      return L((d.organName || '') + ' 체크리스트 · 체크 ' + (d.count || 0) + '/' + (d.total || 0), (d.organName || '') + ' · ' + (d.count || 0) + '/' + (d.total || 0) + ' checked');
+      var br1 = bcRec(d);
+      return L((d.organName || '') + ' 체크리스트 · 체크 ' + (d.count || 0) + '/' + (d.total || 0), (d.organName || '') + ' · ' + (d.count || 0) + '/' + (d.total || 0) + ' checked') +
+        L(' · 추천 혈자리 ', ' · Points ') + [br1.base].concat(br1.pts).join(', ');
     }
     if (row.tool === 'ear-reading') {
       var n = (d.sym || []).length, m = Object.keys(d.pts || {}).length;
@@ -287,6 +291,28 @@ window.ToolResults = (function () {
     digestion: { p: '소화 · 순환 정체', pe: 'Digestion & circulation', pts: ['오메가1', '위', '비장C', '대장', '삼초'] },
     cycle:     { p: '호르몬 밸런스 흔들림', pe: 'Hormone balance', pts: ['내분비', '난소&고환', '자궁F', '간', '신장F'] }
   };
+  // 이혈도에서 C와 F로 나뉜 자리는 둘 다 함께 넣는다 (슈지 기준)
+  var CF = { '부신': 1, '비장': 1, '신장': 1, '심장': 1, '자궁': 1, '직장': 1 };
+  function cfExpand(list) {
+    var out = [];
+    list.forEach(function (pt) {
+      var m = /^(.+)([CF])$/.exec(pt);
+      if (m && CF[m[1]]) { [m[1] + 'C', m[1] + 'F'].forEach(function (x) { if (out.indexOf(x) === -1) out.push(x); }); }
+      else if (out.indexOf(pt) === -1) out.push(pt);
+    });
+    return out;
+  }
+  function cfKey(pt) { var m = /^(.+)([CF])$/.exec(pt); return m && CF[m[1]] ? m[1] + 'CF' : pt; }
+  function pickRound(groups, max) {
+    var pts = [], seen = {};
+    for (var i = 0; i < 8 && pts.length < max; i++) {
+      groups.forEach(function (g) {
+        if (pts.length >= max) return;
+        var pt = g[i]; if (pt && !seen[cfKey(pt)]) { seen[cfKey(pt)] = 1; pts.push(pt); }
+      });
+    }
+    return cfExpand(pts);
+  }
   function ecRec(d) {
     d = d || {};
     var res = (d.results || []).filter(function (x) { return x.pct > 0; }).slice().sort(function (x, y) { return y.pct - x.pct; });
@@ -295,17 +321,37 @@ window.ToolResults = (function () {
     if (cy.included && cy.sum > 0 && cy.overallMaxScore) picked.push({ k: 'cycle', pct: Math.round(cy.sum / cy.overallMaxScore * 100) });
     picked.sort(function (x, y) { return y.pct - x.pct; });
     picked = picked.slice(0, 3);
-    // 영역마다 고르게: 1순위 자리를 영역별로 하나씩, 그다음 2순위… 6개까지
-    var pts = [], seen = {};
-    for (var i = 0; i < 5 && pts.length < 6; i++) {
-      picked.forEach(function (x) {
-        var m = EC_REC[x.k]; if (!m || pts.length >= 6) return;
-        var pt = m.pts[i]; if (pt && !seen[pt]) { seen[pt] = 1; pts.push(pt); }
-      });
-    }
+    // 영역마다 고르게: 1순위 자리를 영역별로 하나씩, 그다음 2순위… 6곳까지 (C·F는 한 곳으로 세고 둘 다 넣는다)
+    var pts = pickRound(picked.map(function (x) { return (EC_REC[x.k] || {}).pts || []; }), 6);
     var why = {};
     var base = (d.overallTierIdx || 0) >= 2 ? '포인트0' : '신문';
     return { base: base, pts: pts, why: why, areas: picked.map(function (x) { return x.k === 'cycle' ? L('생리 주기', 'Cycle') : dName(x.k); }) };
+  }
+  // ---------- 속편한 체크 추천 혈자리 ----------
+  // 부서마다 그 장부의 반사점 + 이어 리딩 가이드 730 상태 패턴 추천(rec)
+  var BC_REC = {
+    liver:  ['간', '담낭', '근육이완', '진정', '경추', '후두골'],
+    heart:  ['심장C', '소장', '마스터대뇌', '불면증', '송과체'],
+    spleen: ['비장C', '위', '오메가1', '대장', '삼초'],
+    lung:   ['폐', '대장', '풍류', '히스타민', '흉선'],
+    kidney: ['신장C', '방광', '삼초', '하체자율신경', '부신C']
+  };
+  var BC_NAME = { liver: ['흐름과 감정', 'Flow & Emotions'], heart: ['마음과 잠', 'Mind & Sleep'], spleen: ['소화와 기운', 'Digestion & Energy'],
+    lung: ['호흡과 피부', 'Breath & Skin'], kidney: ['물과 온기', 'Water & Warmth'] };
+  function bcRec(d) {
+    d = d || {};
+    var keys = [], strong = false;
+    if (d.mode === 'all') {
+      var sc = (d.scores || []).filter(function (x) { return x.score > 0; }).sort(function (x, y) { return y.score - x.score; });
+      keys = (d.focus && d.focus.length ? d.focus : sc.map(function (x) { return x.key; })).slice(0, 3);
+      strong = sc.length && sc[0].score >= 6;
+    } else if (d.organ && BC_REC[d.organ] && d.count > 0) {
+      keys = [d.organ];
+      strong = d.total && d.count / d.total >= 0.5;
+    }
+    var pts = pickRound(keys.map(function (k) { return BC_REC[k] || []; }), keys.length > 1 ? 6 : 5);
+    return { base: strong ? '포인트0' : '신문', pts: pts,
+      areas: keys.map(function (k) { return BC_NAME[k] ? L(BC_NAME[k][0], BC_NAME[k][1]) : k; }) };
   }
   function recChips(list, strong) {
     return list.length ? '<div class="cmp-chips">' + list.map(function (t) {
@@ -318,12 +364,18 @@ window.ToolResults = (function () {
       recChips(r.pts, both) +
       (r.areas.length ? '<p class="rec-pt-why">' + L('근거 영역: ', 'Based on: ') + esc(r.areas.join(', ')) + '</p>' : '') + '</div>';
   }
-  function ecRecCompare(a, b) {
-    var ra = ecRec(a.data), rb = ecRec(b.data);
+  function ecRecCompare(a, b, fn) {
+    fn = fn || ecRec;
+    var ra = fn(a.data), rb = fn(b.data);
     var both = rb.pts.filter(function (x) { return ra.pts.indexOf(x) !== -1; });
     var newer = rb.pts.filter(function (x) { return ra.pts.indexOf(x) === -1; });
     var gone = ra.pts.filter(function (x) { return rb.pts.indexOf(x) === -1; });
-    var final = both.concat(newer).slice(0, 6);
+    // 최대 6곳 (C·F 짝은 한 곳으로 세서 둘 다 넣는다)
+    var final = [], units = {};
+    both.concat(newer).forEach(function (t) {
+      var k = cfKey(t);
+      if (units[k] || Object.keys(units).length < 6) { units[k] = 1; final.push(t); }
+    });
     var sides = '<div class="rec-pt-sides">' + recCard(ra, L('과거', 'Earlier'), when(a), 'is-a', both) + recCard(rb, L('최근', 'Latest'), when(b), 'is-b', both) + '</div>' +
       '<p class="rec-pt-legend">' + L('검은 칩은 두 번 모두 나온 자리예요', 'Dark chips appear in both results') + '</p>';
     var fin = '<div class="rec-pt-final">' +
@@ -651,7 +703,7 @@ window.ToolResults = (function () {
     if (two.length !== 2) { window.location.hash = href({ tool: tab, client: qp.client || '' }); return; }
     var a = two[0], b = two[1];
     var name = b.client_name || a.client_name || L('이름 없음', 'No name');
-    var recCmp = tab === 'ear-check' ? ecRecCompare(a, b) : null;
+    var recCmp = tab === 'ear-check' ? ecRecCompare(a, b) : (tab === 'body-check' ? ecRecCompare(a, b, bcRec) : null);
     var changes = tab === 'ear-check' ? compareEarCheck(a, b) : (tab === 'body-check' ? compareBodyCheck(a, b) : compareEarReading(a, b));
     container.innerHTML =
       '<a class="rec-back" href="' + href({ tool: tab, client: qp.client || clientKey(name) }) + '">‹ ' + esc(name) + L(' 기록', ' records') + '</a>' +
@@ -671,8 +723,9 @@ window.ToolResults = (function () {
         (tab === 'ear-check' ? '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">2</span>' + L('영역별로 이렇게 달라졌어요', 'How each area changed') + '</h3>' +
           '<div class="admin-card cmp-table-box">' + ecTable(a, b) + '</div></section>' +
           '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">3</span>' + L('추천 혈자리', 'Recommended points') + '</h3>' + recCmp.sides + '</section>' : '') +
-        '<section class="cmp-block" id="cmp-result"><h3 class="cmp-h"><span class="cmp-num">' + (tab === 'ear-check' ? 4 : 2) + '</span>' + L('그래서 결론은', 'So, in conclusion') + '</h3>' +
-          '<div class="admin-card cmp-summary">' + changeHtml(changes) + (tab === 'ear-check' ? recCmp.fin : '') + '</div></section>' +
+        (tab === 'body-check' ? '<section class="cmp-block"><h3 class="cmp-h"><span class="cmp-num">2</span>' + L('추천 혈자리', 'Recommended points') + '</h3>' + recCmp.sides + '</section>' : '') +
+        '<section class="cmp-block" id="cmp-result"><h3 class="cmp-h"><span class="cmp-num">' + (tab === 'ear-check' ? 4 : (tab === 'body-check' ? 3 : 2)) + '</span>' + L('그래서 결론은', 'So, in conclusion') + '</h3>' +
+          '<div class="admin-card cmp-summary">' + changeHtml(changes) + (recCmp ? recCmp.fin : '') + '</div></section>' +
       '</div>';
     var jump = container.querySelector('.cmp-jump');
     jump.addEventListener('click', function (e) {
