@@ -63,6 +63,10 @@
   .section-card p { font-size: 13px; color: #3A3530; line-height: 1.65; margin: 0 0 8px; }
   .section-card p:last-child { margin-bottom: 0; }
   .section-card .muted-note { font-size: 12.5px; color: #8A8378; margin: 0; }
+  .rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+  .rp-chip { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: #F4F0EA; color: #3B352E; }
+  .rp-chip.is-base { background: #FFCC00; color: #111; font-weight: 700; }
+  .section-card .muted-note + .muted-note { margin-top: 4px; }
   .section-card ol, .section-card ul.plain-list {
     margin: 0; padding-left: 18px; font-size: 13px; color: #3A3530; line-height: 1.7;
   }
@@ -1101,6 +1105,8 @@ function renderResult() {
   if (data.cycleCheck && data.cycleCheck.included) contentEl.appendChild(buildCycleBlock(data, d));
 
   // 11단계: 안전 안내
+  var recBlock = buildRecPointsBlock(data);
+  if (recBlock) contentEl.appendChild(recBlock);
   contentEl.appendChild(buildSafetyBlock(d));
 
   var actionRow = document.createElement('div');
@@ -1750,6 +1756,41 @@ function buildCycleBlock(data, d) {
   addParagraph(card, d.cycleExpertNotice);
   addParagraph(card, d.cycleNonDiagnosticNote, 'muted-note');
 
+  return card;
+}
+
+// 추천 혈자리: 계산은 사이트(바깥 창)의 ToolResults.recFor로 한다 — 고객 체크 기록과 같은 기준
+function buildRecPointsBlock(data) {
+  var TR = null;
+  try { TR = window.parent && window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
+  if (!TR || !TR.recFor) return null;
+  var r;
+  try { r = TR.recFor('ear-check', data); } catch (e) { return null; }
+  if (!r) return null;
+  var en = currentLang === 'en';
+  var card = makeSectionCard(true);
+  addStepTitle(card, en ? 'Recommended ear points' : '추천 혈자리');
+  var wrap = document.createElement('div');
+  wrap.className = 'rp-chips';
+  [r.base].concat(r.pts).forEach(function (t, i) {
+    var c = document.createElement('span');
+    c.className = 'rp-chip' + (i === 0 ? ' is-base' : '');
+    c.textContent = t;
+    wrap.appendChild(c);
+  });
+  card.appendChild(wrap);
+  if (r.areas && r.areas.length) {
+    var why = document.createElement('p');
+    why.className = 'muted-note';
+    why.textContent = (en ? 'Based on: ' : '근거 영역: ') + r.areas.join(', ');
+    card.appendChild(why);
+  }
+  var tip = document.createElement('p');
+  tip.className = 'muted-note';
+  tip.textContent = en
+    ? 'The first point is the base point. Your practitioner confirms the reaction with the ear reflexer before taping'
+    : '맨 앞은 기본 자리예요. 원장님이 리플렉서로 반응을 확인한 뒤 붙여 드려요';
+  card.appendChild(tip);
   return card;
 }
 

@@ -334,7 +334,17 @@ window.ToolResults = (function () {
     heart:  ['심장C', '소장', '마스터대뇌', '불면증', '송과체'],
     spleen: ['비장C', '위', '오메가1', '대장', '삼초'],
     lung:   ['폐', '대장', '풍류', '히스타민', '흉선'],
-    kidney: ['신장C', '방광', '삼초', '하체자율신경', '부신C']
+    kidney: ['신장C', '방광', '삼초', '하체자율신경', '부신C'],
+    // 장부 하나만 체크했을 때 (위의 다섯 키는 그대로 함께 쓴다)
+    stomach:     ['위', '비장C', '오메가1', '피질하(소화)', '복부'],
+    intestine:   ['대장', '소장', '오메가1', '복부', '삼초'],
+    gallbladder: ['담낭', '간', '근육이완', '진정'],
+    bladder:     ['방광', '신장C', '요관', '하체자율신경', '삼초'],
+    esophagus:   ['식도', '분문', '위', '진정'],
+    cardia:      ['분문', '식도', '위', '오메가1'],
+    duodenum:    ['십이지장', '위', '비장C', '오메가1'],
+    rectum:      ['직장C', '대장', '항문', '변비C', '오메가1'],
+    pancreas:    ['췌장', '비장C', '위', '내분비', '오메가1']
   };
   var BC_NAME = { liver: ['흐름과 감정', 'Flow & Emotions'], heart: ['마음과 잠', 'Mind & Sleep'], spleen: ['소화와 기운', 'Digestion & Energy'],
     lung: ['호흡과 피부', 'Breath & Skin'], kidney: ['물과 온기', 'Water & Warmth'] };
@@ -351,7 +361,7 @@ window.ToolResults = (function () {
     }
     var pts = pickRound(keys.map(function (k) { return BC_REC[k] || []; }), keys.length > 1 ? 6 : 5);
     return { base: strong ? '포인트0' : '신문', pts: pts,
-      areas: keys.map(function (k) { return BC_NAME[k] ? L(BC_NAME[k][0], BC_NAME[k][1]) : k; }) };
+      areas: d.mode === 'all' ? keys.map(function (k) { return BC_NAME[k] ? L(BC_NAME[k][0], BC_NAME[k][1]) : k; }) : (keys.length ? [d.organName || keys[0]] : []) };
   }
   function recChips(list, strong) {
     return list.length ? '<div class="cmp-chips">' + list.map(function (t) {
@@ -774,5 +784,6 @@ window.ToolResults = (function () {
   }
 
   return { save: save, canSave: canSave, openLogin: openLogin, renderPage: renderPage, clientNames: clientNames,
+    recFor: function (tool, data) { return tool === 'body-check' ? bcRec(data) : ecRec(data); },
     _compareEarCheck: compareEarCheck, _compareEarReading: compareEarReading };
 })();

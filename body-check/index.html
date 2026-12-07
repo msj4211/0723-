@@ -122,6 +122,12 @@
   .res-lead { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
   .res-lead em { font-style: normal; color: var(--brown); }
   .res-sub { font-size: 13px; color: var(--sub); margin: 0 0 16px; }
+  .rp-box { border: 2px solid #FFCC00; border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; background: #fff; }
+  .rp-title { font-size: 15px; margin: 0 0 10px; }
+  .rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .rp-chip { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: #F4F0EA; color: #3B352E; }
+  .rp-chip.is-base { background: #FFCC00; color: #111; font-weight: 700; }
+  .rp-note { font-size: 12.5px; color: var(--sub); margin: 4px 0 0; line-height: 1.5; }
   .meter { display: flex; gap: 4px; margin: 0 0 18px; }
   .meter i { flex: 1; height: 8px; border: 1px solid var(--line); border-radius: 999px; }
   .meter i.f { background: var(--brand); border-color: var(--brand); }
@@ -494,6 +500,23 @@ function O(k) {
     combos: (o.combos || []).map(function (c, i) { return { all: c.all, any: c.any, text: e.combos[i] }; }),
     tips: e.tips, flags: e.flags };
 }
+// 추천 혈자리: 계산은 사이트(바깥 창)의 ToolResults.recFor로 한다 — 고객 체크 기록과 같은 기준
+function addRecPoints(sheet, data, before) {
+  var TR = null;
+  try { TR = window.parent && window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
+  if (!TR || !TR.recFor) return;
+  var r; try { r = TR.recFor('body-check', data); } catch (e) { return; }
+  if (!r || (!r.pts.length && !(data.count > 0))) return;
+  var box = el('div', 'rp-box');
+  box.appendChild(el('h3', 'rp-title', L('추천 혈자리', 'Recommended ear points')));
+  var wrap = el('div', 'rp-chips');
+  [r.base].concat(r.pts).forEach(function (t, i) { wrap.appendChild(el('span', 'rp-chip' + (i === 0 ? ' is-base' : ''), t)); });
+  box.appendChild(wrap);
+  if (r.areas && r.areas.length) box.appendChild(el('p', 'rp-note', L('근거: ', 'Based on: ') + r.areas.join(', ')));
+  box.appendChild(el('p', 'rp-note', L('맨 앞은 기본 자리예요. 원장님이 리플렉서로 반응을 확인한 뒤 붙여 드려요',
+    'The first point is the base point. Your practitioner confirms the reaction with the ear reflexer before taping')));
+  if (before && before.parentNode === sheet) sheet.insertBefore(box, before); else sheet.appendChild(box);
+}
 function PAIRS() { return LANG === 'en' && window.BODY_EN ? window.BODY_EN.kidneyPairs : KIDNEY_PAIRS; }
 function KTYPES() { return LANG === 'en' && window.BODY_EN ? window.BODY_EN.kidneyTypes : KIDNEY_TYPES; }
 function applyStatic() {
@@ -809,6 +832,7 @@ function renderResult(opt) {
   var sendBox = el('div');
   sheet.insertBefore(sendBox, sheet.firstChild);
   lastResultData = data;
+  addRecPoints(sheet, data, note);
   if (opt.send) sendToReceiver(data, sendBox);
   if (!fromSaved) addSaveButton(data, sheet);
 
@@ -1252,6 +1276,7 @@ function renderAllResult(opt) {
     checkedText: [], name: document.getElementById('name').value.trim().slice(0, 40), date: document.getElementById('date').value
   };
   lastResultData = data;
+  addRecPoints(sheet, data, note);
   lastResultOpt = { fromSaved: fromSaved };
   if (opt.send) sendToReceiver(data, sendBox);
   if (!fromSaved) addSaveButton(data, sheet);
