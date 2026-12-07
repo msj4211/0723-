@@ -344,7 +344,11 @@ window.ToolResults = (function () {
     cardia:      ['분문', '식도', '위', '오메가1'],
     duodenum:    ['십이지장', '위', '비장C', '오메가1'],
     rectum:      ['직장C', '대장', '항문', '변비C', '오메가1'],
-    pancreas:    ['췌장', '비장C', '위', '내분비', '오메가1']
+    pancreas:    ['췌장', '비장C', '위', '내분비', '오메가1'],
+    thyroid:     ['갑상선', '갑상선자극', '내분비', '뇌하수체'],
+    uterus:      ['자궁C', '자궁F', '내분비', '골반', '간'],
+    ovary:       ['난소&고환', '내분비', '에스트로겐', '뇌하수체'],
+    breast:      ['유방', '유선', '내분비', '가슴', '간']
   };
   var BC_NAME = { liver: ['흐름과 감정', 'Flow & Emotions'], heart: ['마음과 잠', 'Mind & Sleep'], spleen: ['소화와 기운', 'Digestion & Energy'],
     lung: ['호흡과 피부', 'Breath & Skin'], kidney: ['물과 온기', 'Water & Warmth'] };

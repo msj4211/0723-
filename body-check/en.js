@@ -242,6 +242,63 @@ window.BODY_EN = {
       combos: [],
       tips: ["Cut down on alcohol", "Don’t eat a lot of greasy food at once", "Eat moderate meals at regular times"],
       flags: "severe pain spreading from the upper belly to the back, more thirst and urination with weight loss, or yellowing of the eyes or skin"
+    },
+    thyroid: {
+      name: "Thyroid", short: "The regulator that sets your body’s speed",
+      intro: "The thyroid is a butterfly-shaped gland at the front of the neck. Its hormone sets <b>your body’s speed</b>: how fast you burn calories, your heart rate and your body temperature. Too little hormone slows everything down; too much speeds it up. Symptoms alone can’t tell you it’s the thyroid, so a blood test is used to check",
+      items: [
+        { q: "Do you feel the cold more than others?", t: "Body running slow", d: "When the body makes heat more slowly, you feel the cold more" },
+        { q: "Do you feel tired and sluggish even after enough sleep?", t: "Body running slow", d: "When the whole body slows down, sleep doesn’t refresh you" },
+        { q: "Are you gaining weight or swelling though you eat the same?", t: "Body running slow", d: "When calorie burning slows, the same food adds weight and swelling" },
+        { q: "Is your skin rough and dry, and are you losing a lot of hair?", t: "Body running slow", d: "How fast skin and hair renew also depends on thyroid hormone" },
+        { q: "Has your heart been racing for no reason, with shaky hands, more heat and sweating?", t: "Body running fast", d: "Too much thyroid hormone makes the heart race and brings more heat and sweat" },
+        { q: "Are you losing weight even though you eat well?", t: "Body running fast", d: "When the body runs too fast, it burns more than you eat" }
+      ],
+      combos: ["Cold, tiredness, weight gain and dryness point to the body slowing down. If they continue, check with a thyroid blood test", "Racing heart, shaking and weight loss point to the body speeding up. Get a medical check before any care"],
+      tips: ["If these changes last more than a few weeks, get a thyroid blood test (TSH)", "Sleep enough and move regularly", "If you already take thyroid medication, don’t stop it on your own even if you feel better"],
+      flags: "swelling or a lump at the front of your neck, a very fast heartbeat with breathlessness or fever, or a feeling that your eyes are bulging"
+    },
+    uterus: {
+      name: "Uterus", short: "The home that holds the monthly rhythm",
+      intro: "Each month the uterus builds up its lining to prepare for a baby, and if no pregnancy happens, it sheds that lining. That is <b>your period</b>. Period pain is usually worst about a day after bleeding starts and eases within 2–3 days. Korean medicine sees cold and blockage as what makes the uterus hurt",
+      items: [
+        { q: "Does period pain make daily life hard?", t: "Strong uterine cramping", d: "The uterus cramps hard to shed its lining, causing lower belly pain. Korean medicine sees blocked energy and blood" },
+        { q: "During your period, does the pain spread to your back or legs?", t: "Pain spreading to the back", d: "Period pain can spread to the lower back or legs" },
+        { q: "Is your flow heavy, or do you pass clots?", t: "Weak hold on blood", d: "Heavy flow drains a lot of blood. Korean medicine sees a spleen that can’t hold blood, or congealed blood" },
+        { q: "Is your lower belly cold, and does warmth ease the pain?", t: "Cold uterus", d: "Cold lingers in the uterus so blood can’t circulate well" },
+        { q: "During your period, do headaches, nausea, diarrhea or constipation come along?", t: "Whole body shaken by the period", d: "Headaches, nausea and constipation or diarrhea often come with period pain" },
+        { q: "Apart from your period, does your lower belly feel heavy, or is there pressure on your bladder or rectum?", t: "Pelvic pressure", d: "An enlarged or heavy uterus can press on the bladder and rectum. If it persists, get it checked" }
+      ],
+      combos: ["If the pain is severe and warmth helps, cold is the main side", "Heavy flow drains blood. If you get dizzy or breathless, see a doctor first"],
+      tips: ["Keep your lower belly and feet warm", "Track your period dates and pain level", "Cut down on cold food around your period", "Walk gently or do stretches that loosen the pelvis"],
+      flags: "period pain that gets worse year by year, pelvic pain unrelated to your period, bleeding between periods or after menopause, dizziness and breathlessness, or sudden severe lower belly pain"
+    },
+    ovary: {
+      name: "Ovaries", short: "The clock of female hormones and ovulation",
+      intro: "The ovaries release an egg each month (<b>ovulation</b>) and make <b>female hormones</b> (estrogen and progesterone). Your cycle, skin, sleep and emotions all follow their rhythm. With age, their hormones decline and you move into menopause",
+      items: [
+        { q: "Is your cycle irregular, or do you skip months?", t: "Ovulation rhythm disrupted", d: "When ovulation doesn’t happen on time, the cycle becomes irregular" },
+        { q: "Do you have stubborn acne around the jaw and mouth, and has body hair become thicker?", t: "Leaning toward male hormones", d: "Higher male hormones can cause acne and thicker body hair" },
+        { q: "Has the skin on the back of your neck or armpits become dark and thick?", t: "A sign on the sugar-control side", d: "This skin change can appear when hormones and sugar control are both unsettled" },
+        { q: "Do you get sudden hot flushes in your face with sweating?", t: "Female hormones declining", d: "A common sign as ovarian hormones decline. Korean medicine sees a lack of cooling yin" },
+        { q: "Is your sleep restless, and are your mood swings bigger?", t: "Mind shaken by hormonal change", d: "When hormones shift, sleep and mood shift with them" }
+      ],
+      combos: ["If an irregular cycle, acne, thicker hair or skin changes come together, consider a hormone check with a gynecologist", "Hot flushes, sleep and mood point to declining female hormones"],
+      tips: ["Track your period dates to see your cycle", "Move regularly and sleep enough", "Avoid sudden weight gain or loss"],
+      flags: "periods stopping or menopause symptoms before age 40, no period for over 3 months (including possible pregnancy), or sudden severe pain on one side of the lower belly"
+    },
+    breast: {
+      name: "Breasts", short: "Tissue that responds to female hormones every month",
+      intro: "The breasts <b>swell and settle each month</b> with female hormones. Swelling, tenderness or a lumpy feel before your period is common. These fibrocystic changes do not raise breast cancer risk. But a lump that stays regardless of your cycle must be checked by a doctor",
+      items: [
+        { q: "Do your breasts swell and hurt before your period?", t: "Cyclical hormonal change", d: "Breasts swell and hurt as female hormones rise and fall each month. Korean medicine reads it with blocked liver energy" },
+        { q: "Do your breasts feel lumpy but settle after your period?", t: "Fibrocystic change", d: "A common change that comes and goes with hormones. It does not raise breast cancer risk" },
+        { q: "When stressed, does your chest feel tight with tightness down to your sides?", t: "Blocked liver energy", d: "In Korean medicine the liver channel passes the chest and sides, so stress blockage tightens the chest" },
+        { q: "Are your breasts heavy enough that your shoulders or back often ache?", t: "Supporting tissue strained", d: "Large or heavy breasts stretch their supporting tissue, causing pain and shoulder tension" }
+      ],
+      combos: ["Pain and lumps that follow your cycle are common hormonal changes. Anything that stays regardless of your cycle should be checked"],
+      tips: ["Feel your breasts at the same point after each period to notice changes", "Get regular check-ups", "Wear a comfortable, supportive bra", "When stress makes your chest feel tight, open your chest and breathe out slowly"],
+      flags: "a lump that stays regardless of your cycle (especially hard and fixed), skin dimpling like orange peel or an inverted nipple, nipple discharge, redness, swelling and heat, or a lump in the armpit"
     }
   },
   kidneyPairs: [
