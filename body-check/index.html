@@ -639,7 +639,7 @@ function renderHome() {
   allCard.appendChild(el('b', null, L('오장육부 한 번에 체크', 'Whole-body Check')));
   allCard.appendChild(el('span', 'reco-line', L('처음 하시는 분은 여기부터 해 보세요', 'New here? Start with this one')));
   allCard.appendChild(el('small', null, L('내 오장육부가 전체적으로 어떤지 궁금할 때', 'When you want to see how all your organs are doing')));
-  allCard.appendChild(el('span', 'cnt', L('25문항', '25 questions')));
+  allCard.appendChild(el('span', 'cnt', L('35문항', '35 questions')));
   allCard.addEventListener('click', function () { if (checkInfo()) go('all'); });
   v.appendChild(allCard);
   v.appendChild(el('p', 'home-or', L('또는 궁금한 장부 하나를 골라 자세히 체크해요', 'Or pick one organ to check in detail')));
@@ -1111,8 +1111,8 @@ function hasBatchim(ch) {
 
 // ============================================================
 // 오장육부 한 번에 체크 (전체 흐름 보기)
-// '730스킨 오장육부 체크리스트(원장님 상담·교육용)' 1단계 빠른 체크 25문항.
-// 짝 장부 5묶음 × 5문항, 답은 3단계(없었다 0 · 가끔 1 · 자주 2) → 묶음마다 10점 만점.
+// '730스킨 오장육부 체크리스트(원장님 상담·교육용)' 1단계 빠른 체크 25문항 + 소화의 길 5 + 몸의 속도와 리듬 5 = 35문항 (2026-12-08).
+// 7묶음 × 5문항 (짝 장부 5 + 소화의 길 + 몸의 속도와 리듬), 답은 3단계(없었다 0 · 가끔 1 · 자주 2) → 묶음마다 10점 만점.
 // 3점 이상인 묶음 중 높은 순으로 최대 2개를 '조금 더 살펴볼 쪽'으로 보여 주고,
 // 그 묶음의 장부별 체크리스트로 바로 넘어가게 한다.
 // ============================================================
@@ -1153,6 +1153,22 @@ var ALL_GROUPS = [
     [23, '소변을 자주 보거나 밤에 소변 때문에 깼다', 'Urinated often or woke at night to urinate'],
     [24, '소변을 보고도 시원하지 않거나 볼 때 따끔했다', 'Felt you hadn’t emptied your bladder, or it stung when urinating'],
     [25, '아침에 얼굴이 붓거나 오후에 다리가 부었다', 'Had a puffy face in the morning or swollen legs in the afternoon']
+  ]},
+  // 2026-12-08 추가: 장기별로 따로 만든 소화관·호르몬 체크리스트를 한 번에 체크에도 넣음 (각 장기 체크리스트의 대표 문항)
+  { key: 'gi', name: ['소화의 길', 'The Digestive Road'], organ: ['식도 · 십이지장 · 직장 · 췌장', 'Esophagus · Duodenum · Rectum · Pancreas'], organs: ['esophagus', 'cardia', 'duodenum', 'rectum', 'pancreas'], items: [
+    [26, '음식이 목이나 가슴에 걸린 듯 잘 안 내려갔다', 'Felt food sticking in your throat or chest'],
+    [27, '누우면 신물이 목까지 올라오거나 가슴 뒤쪽이 타는 듯했다', 'Had acid rising to your throat or a burning behind your breastbone when lying down'],
+    [28, '배고플 때나 새벽에 윗배가 쓰렸다', 'Had a burning upper belly when hungry or in the early morning'],
+    [29, '볼일 볼 때 항문이 아프거나 휴지에 피가 조금 묻었다', 'Had pain in your anus or a little blood on the paper after a bowel movement'],
+    [30, '기름진 음식을 먹으면 변이 기름지고 물에 떴다', 'Had oily, floating stools after greasy food']
+  ]},
+  { key: 'hw', name: ['몸의 속도와 리듬', 'Body Speed & Rhythm'], organ: ['갑상선 · 자궁 · 난소 · 유방', 'Thyroid · Uterus · Ovaries · Breasts'], organs: ['thyroid', 'uterus', 'ovary', 'breast'],
+    note: ['생리·가슴 질문이 해당 없으면 \'없었다\'를 골라요', 'If the period or breast questions don’t apply to you, choose “No”'], items: [
+    [31, '먹는 양은 그대로인데 살이 붙고, 피부·머리카락이 푸석해졌다', 'Gained weight without eating more, and your skin and hair became dry and brittle'],
+    [32, '잘 먹는데도 살이 빠지고, 더위와 땀이 늘었다', 'Lost weight despite eating well, and felt more heat and sweat'],
+    [33, '생리통이 심하거나 생리 양이 많았다', 'Had severe period pain or heavy periods'],
+    [34, '생리 주기가 들쑥날쑥하거나 갑자기 얼굴이 화끈 달아올랐다', 'Had an irregular cycle or sudden hot flushes in your face'],
+    [35, '생리 전에 가슴이 붓고 아팠다', 'Had swollen, painful breasts before your period']
   ]}
 ];
 // 결과 설명: 원장님용 체크리스트의 '역할 → 못하면 보이는 모습 → 생활 관리'를 쉬운 말로 줄인 것
@@ -1191,9 +1207,24 @@ var ALL_STORIES = {
     why: ['추위, 과로, 잠 부족이 이어지면 이 금고가 비기 쉬워요. 그러면 손발과 아랫배가 차고, 소변이 잦거나 시원하지 않고, 아침저녁으로 잘 부을 수 있어요',
       'Cold, overwork and lack of sleep can empty this vault. Then hands, feet and lower belly get cold, urination becomes frequent or incomplete, and you may swell morning and evening.'],
     tips: [['아랫배와 발을 따뜻하게 해요', '저녁 늦게는 물과 커피를 줄여요', '짠 음식을 조금씩 줄여요', '잠을 충분히 자요'],
-      ['Keep your lower belly and feet warm', 'Cut down on water and coffee late in the evening', 'Gradually reduce salty food', 'Get enough sleep']] }
+      ['Keep your lower belly and feet warm', 'Cut down on water and coffee late in the evening', 'Gradually reduce salty food', 'Get enough sleep']] },
+  gi: { title: ['입에서 항문까지 이어진 길, 식도 · 십이지장 · 직장 · 췌장', 'The road from mouth to anus: Esophagus · Duodenum · Rectum · Pancreas'],
+    role: ['식도는 음식을 위로 내려보내고, 위 입구(분문)는 위산이 거꾸로 올라오지 않게 막아요. 십이지장에서는 췌장의 소화효소와 담즙이 합류해 본격적인 소화가 시작되고, 직장·항문은 변을 모았다 내보내는 마지막 길이에요',
+      'The esophagus carries food down to the stomach, and the stomach’s entrance (cardia) keeps acid from coming back up. In the duodenum, pancreatic enzymes and bile join so real digestion can begin, and the rectum and anus are the last stretch that holds and releases stool.'],
+    why: ['위 입구가 느슨해지면 신물이 올라오고, 위산을 막는 보호막이 약해지면 십이지장이 쓰려요. 췌장 효소가 부족하면 기름이 그대로 변으로 나오고, 오래 앉아 힘을 주면 항문 혈관에 압력이 쌓여요',
+      'When the stomach’s entrance loosens, acid rises; when the protective lining weakens, the duodenum burns. When pancreatic enzymes run short, fat passes into the stool, and sitting and straining for long builds pressure in the anal vessels.'],
+    tips: [['먹고 나서 바로 눕지 않아요', '끼니를 거르지 말고 정해진 시간에 먹어요', '술과 기름진 음식을 한꺼번에 많이 먹지 않아요', '변기에 오래 앉아 있거나 세게 힘주지 않아요'],
+      ['Don’t lie down right after eating', 'Don’t skip meals; eat at regular times', 'Don’t have a lot of alcohol or greasy food at once', 'Don’t sit on the toilet too long or strain hard']] },
+  hw: { title: ['몸의 속도와 한 달의 리듬, 갑상선 · 자궁 · 난소 · 유방', 'Your body’s speed and monthly rhythm: Thyroid · Uterus · Ovaries · Breasts'],
+    role: ['갑상선 호르몬은 열량을 태우는 속도, 심장 박동, 체온 같은 몸의 속도를 정해요. 난소는 배란을 하고 여성호르몬을 만들며, 자궁과 유방은 그 호르몬에 따라 매달 변해요',
+      'Thyroid hormone sets your body’s speed: how fast you burn calories, your heart rate and body temperature. The ovaries ovulate and make female hormones, and the uterus and breasts change each month with those hormones.'],
+    why: ['갑상선 호르몬이 모자라면 몸 전체가 느려지고, 넘치면 빨라져요. 증상만으로는 알 수 없어서 혈액검사로 확인해요. 여성호르몬이 오르내리면 생리통, 주기 변화, 생리 전 가슴 통증이 나타날 수 있어요',
+      'Too little thyroid hormone slows everything down; too much speeds it up. Symptoms alone can’t tell, so a blood test is used. As female hormones rise and fall, period pain, cycle changes and breast pain before your period can appear.'],
+    tips: [['이런 변화가 몇 주 넘게 이어지면 병원에서 혈액검사를 받아 봐요', '생리 날짜와 통증 정도를 기록해 두어요', '아랫배와 발을 따뜻하게 해요', '잠을 충분히 자고 규칙적으로 움직여요'],
+      ['If these changes last more than a few weeks, get a blood test', 'Track your period dates and pain level', 'Keep your lower belly and feet warm', 'Sleep enough and move regularly']] }
 };
 var allAns = {};
+var ALL_TOTAL = ALL_GROUPS.reduce(function (n, g) { return n + g.items.length; }, 0);
 
 function renderAll(keep) {
   state = { key: 'all', checked: [], pairs: [] };
@@ -1211,19 +1242,20 @@ function renderAll(keep) {
 
   var sheet = el('div', 'sheet');
   var intro = el('p', 'intro');
-  intro.innerHTML = L('한의학에서는 오장육부를 <b>짝을 이룬 다섯 부서</b>로 봐요. 질문 25개에 답하면 지금 어느 부서가 조금 더 애쓰고 있는지 한눈에 볼 수 있어요',
-    'Korean medicine sees the organs as <b>five paired departments</b>. Answer 25 questions to see at a glance which department is working a little harder right now.');
+  intro.innerHTML = L('한의학에서는 오장육부를 <b>짝을 이룬 다섯 부서</b>로 봐요. 여기에 <b>소화의 길</b>과 <b>몸의 속도와 리듬</b>을 더해 일곱 부서를 살펴요. 질문 35개에 답하면 지금 어느 부서가 조금 더 애쓰고 있는지 한눈에 볼 수 있어요',
+    'Korean medicine sees the organs as <b>five paired departments</b>. We add <b>the digestive road</b> and <b>body speed & rhythm</b> to look at seven departments. Answer 35 questions to see at a glance which department is working a little harder right now.');
   sheet.appendChild(intro);
   var rows = {};
   var count = el('p', 'count-row');
   function upd() {
     var n = 0; for (var k in allAns) if (allAns[k] !== null) n++;
-    count.textContent = L('응답 ' + n + ' / 25', 'Answered ' + n + ' / 25');
+    count.textContent = L('응답 ' + n + ' / ' + ALL_TOTAL, 'Answered ' + n + ' / ' + ALL_TOTAL);
   }
   ALL_GROUPS.forEach(function (g) {
     var h = el('p', 'part-title', T(g.name));
     h.appendChild(el('span', 'part-organ', T(g.organ)));
     sheet.appendChild(h);
+    if (g.note) sheet.appendChild(el('p', 'res-sub', T(g.note)));
     g.items.forEach(function (p) {
       var id = p[0];
       var row = el('div', 'all-row');
@@ -1297,9 +1329,9 @@ function renderAllResult(opt) {
   var lead = el('p', 'res-lead');
   if (focus.length) {
     lead.appendChild(document.createTextNode(L('요즘 ', 'Lately, ')));
-    lead.appendChild(el('em', null, focus.map(function (f) { return T(f.g.organ); }).join(', ')));
+    lead.appendChild(el('em', null, focus.map(function (f) { return T(f.g.organs.length > 2 ? f.g.name : f.g.organ); }).join(', ')));
     lead.appendChild(document.createTextNode(L(' 쪽이 조금 더 애쓰고 있어요', ' are working a little harder')));
-  } else lead.textContent = L('다섯 부서 모두 비교적 편안한 흐름이에요', 'All five departments are fairly calm');
+  } else lead.textContent = L('모든 부서가 비교적 편안한 흐름이에요', 'All departments are fairly calm');
   sheet.appendChild(lead);
 
   var bars = el('div', 'bars');
@@ -1349,12 +1381,12 @@ function renderAllResult(opt) {
     'In 730 Skin ear therapy, we look at the ear reflex points linked to these departments to set a care direction.')));
 
   var note = el('div', 'notice');
-  note.innerHTML = L('이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>가슴 통증, 숨이 차서 말하기 힘듦, 피가 섞인 소변이나 검은 변, 눈·피부가 노래짐, 이유 없이 계속 빠지는 체중이 있다면 관리보다 병원 진료를 먼저 받아주세요',
-    'This check is <b>not a diagnosis</b>. It is a reference to help find a care direction together<br>If you have chest pain, breathlessness that makes it hard to talk, blood in your urine or black stools, yellowing of the eyes or skin, or unexplained ongoing weight loss, please see a doctor before any care');
+  note.innerHTML = L('이 체크는 <b>진단이 아니에요</b>. 관리 방향을 함께 찾기 위한 참고 자료예요<br>가슴 통증, 숨이 차서 말하기 힘듦, 피가 섞인 소변이나 검은 변, 눈·피부가 노래짐, 이유 없이 계속 빠지는 체중, 음식이 계속 걸려 삼키기 힘듦, 생리 사이나 폐경 뒤의 출혈, 생리와 상관없이 계속 만져지는 가슴 몽우리가 있다면 관리보다 병원 진료를 먼저 받아주세요',
+    'This check is <b>not a diagnosis</b>. It is a reference to help find a care direction together<br>If you have chest pain, breathlessness that makes it hard to talk, blood in your urine or black stools, yellowing of the eyes or skin, unexplained ongoing weight loss, food that keeps sticking when you swallow, bleeding between periods or after menopause, or a breast lump that stays regardless of your cycle, please see a doctor before any care');
   sheet.appendChild(note);
 
   var data = opt.saved || {
-    v: 1, mode: 'all', organ: 'all', organName: '오장육부 한 번에', total: 25,
+    v: 1, mode: 'all', organ: 'all', organName: '오장육부 한 번에', total: ALL_TOTAL,
     count: Object.keys(allAns).filter(function (k) { return allAns[k] > 0; }).length,
     answers: allAns,
     scores: scores.map(function (x) { return { key: x.g.key, name: x.g.name[0], organ: x.g.organ[0], score: x.score }; }),

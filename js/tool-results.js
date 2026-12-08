@@ -348,10 +348,14 @@ window.ToolResults = (function () {
     thyroid:     ['갑상선', '갑상선자극', '내분비', '뇌하수체'],
     uterus:      ['자궁C', '자궁F', '내분비', '골반', '간'],
     ovary:       ['난소&고환', '내분비', '에스트로겐', '뇌하수체'],
-    breast:      ['유방', '유선', '내분비', '가슴', '간']
+    breast:      ['유방', '유선', '내분비', '가슴', '간'],
+    // 한 번에 체크의 새 묶음 (2026-12-08)
+    gi:          ['식도', '분문', '십이지장', '직장F', '췌장'],
+    hw:          ['갑상선', '내분비', '난소&고환', '자궁C', '자궁F', '유방']
   };
   var BC_NAME = { liver: ['흐름과 감정', 'Flow & Emotions'], heart: ['마음과 잠', 'Mind & Sleep'], spleen: ['소화와 기운', 'Digestion & Energy'],
-    lung: ['호흡과 피부', 'Breath & Skin'], kidney: ['물과 온기', 'Water & Warmth'] };
+    lung: ['호흡과 피부', 'Breath & Skin'], kidney: ['물과 온기', 'Water & Warmth'],
+    gi: ['소화의 길', 'The Digestive Road'], hw: ['몸의 속도와 리듬', 'Body Speed & Rhythm'] };
   function bcRec(d) {
     d = d || {};
     var keys = [], strong = false;
@@ -444,6 +448,7 @@ window.ToolResults = (function () {
     if (da.mode === 'all' && db.mode === 'all') {
       var sa = {}; (da.scores || []).forEach(function (x) { sa[x.key] = x.score; });
       return (db.scores || []).map(function (x) {
+        if (!(x.key in sa)) return { k: 'info', t: x.organ + ' ' + x.score + L(' (이전 체크에는 없던 묶음)', ' (not in the earlier check)') };
         var before = sa[x.key] || 0;
         return { k: x.score < before ? 'good' : (x.score > before ? 'bad' : 'same'), t: x.organ + ' ' + before + ' → ' + x.score };
       });
