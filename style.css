@@ -6156,3 +6156,42 @@ html, body { overflow-x: clip; }
 .rec-pt-final-chips .cmp-chip { font-size: 0.95rem; padding: 0.35rem 0.8rem; }
 .cmp-chip.is-base { background: #FFCC00; color: #111; font-weight: 700; }
 .rec-pt-tip { font-size: 0.9rem; line-height: 1.6; color: #3B352E; background: #FFF8DB; border-radius: 12px; padding: 0.8rem 1rem; word-break: keep-all; }
+
+/* 홈: 고객/원장님 갈림길 */
+.path-section { padding: 4.5rem 1.5rem 1rem; max-width: 1100px; margin: 0 auto; }
+.path-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+@media (max-width: 720px) { .path-grid { grid-template-columns: 1fr; } .path-section { padding-top: 3rem; } }
+.path-card { display: block; border-radius: 24px; padding: 2rem 1.8rem; text-decoration: none; color: #111; transition: transform .2s ease; }
+.path-card:hover { transform: translateY(-3px); }
+.path-card--care { background: #FFCC00; }
+.path-card--learn { background: #161616; color: #fff; }
+.path-card h3 { font-size: 1.4rem; margin: 0.7rem 0 0.6rem; word-break: keep-all; }
+.path-card p { font-size: 0.98rem; line-height: 1.65; margin: 0 0 1.3rem; opacity: 0.85; word-break: keep-all; }
+.path-tag { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; background: rgba(0,0,0,0.1); }
+.path-card--learn .path-tag { background: #FFCC00; color: #111; }
+.path-go { font-weight: 700; font-size: 1rem; }
+.path-card--learn .path-go { color: #FFCC00; }
+/* 홈: 만든 사람 · 후기 (자료가 있을 때만 나옴) */
+.maker-section { max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem; }
+.maker-inner { display: flex; gap: 2rem; align-items: center; }
+@media (max-width: 720px) { .maker-inner { flex-direction: column; text-align: center; } }
+.maker-photo { width: 240px; height: 240px; object-fit: cover; border-radius: 50%; flex: 0 0 auto; }
+.maker-eyebrow { font-size: 0.85rem; color: #8A8178; margin: 0 0 0.4rem; }
+.maker-title { font-size: 1.6rem; margin: 0 0 0.8rem; }
+.maker-body { line-height: 1.75; color: #3B352E; word-break: keep-all; }
+.maker-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 2rem; }
+.maker-gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 16px; }
+.review-section { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
+.review-heading { text-align: center; font-size: 1.5rem; margin-bottom: 1.8rem; }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.review-card { margin: 0; background: #FFFBEA; border-radius: 20px; padding: 1.5rem; }
+.review-card.is-teacher { background: #F4F0EA; }
+.review-card blockquote { margin: 0 0 0.9rem; font-size: 1.05rem; line-height: 1.6; word-break: keep-all; }
+.review-card figcaption { font-size: 0.85rem; color: #8A8178; }
+/* 세미나 없음 · 상품 더 보기 */
+.seminar-state-more { margin-top: 0.8rem; color: #6B6258; font-size: 0.95rem; word-break: keep-all; }
+.seminar-state-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.2rem; }
+.seminar-state-btn { padding: 0.7rem 1.3rem; border-radius: 999px; border: 1px solid #DDD6C8; color: #111; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.seminar-state-btn.is-primary { background: #FFCC00; border-color: #FFCC00; }
+.products-more { text-align: center; margin-top: 2rem; }
+.products-more a { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; border: 1px solid #DDD6C8; color: #111; text-decoration: none; font-weight: 600; }

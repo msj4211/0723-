@@ -1585,6 +1585,13 @@ window.Pages = (function () {
       var seminars = res.data || [];
       if (seminars.length === 0) {
         renderMessageState('seminar-state--empty', 'seminarEmpty');
+        var st = container.querySelector('.seminar-state--empty');
+        if (st) st.insertAdjacentHTML('beforeend',
+          '<p class="seminar-state-more" data-i18n="seminarEmptyMore">' + window.t('seminarEmptyMore') + '</p>' +
+          '<div class="seminar-state-actions">' +
+          '<a class="seminar-state-btn is-primary" href="https://www.instagram.com/730_skin/" target="_blank" rel="noopener" data-i18n="seminarEmptyFollow">' + window.t('seminarEmptyFollow') + '</a>' +
+          '<a class="seminar-state-btn" href="#/apply" data-i18n="seminarEmptyTeam">' + window.t('seminarEmptyTeam') + '</a>' +
+          '</div>');
         return;
       }
 
@@ -2044,6 +2051,7 @@ window.Pages = (function () {
             '</div>';
         }).join('') +
         '</div>';
+      stateEl.insertAdjacentHTML('beforeend', '<p class="products-more"><a href="https://smartstore.naver.com/730pelises" target="_blank" rel="noopener" data-i18n="productsMoreStore">' + window.t('productsMoreStore') + ' →</a></p>');
     }
 
     // 언어를 바꿨을 때, 이미 불러온 상품 목록을 새 요청 없이 다시 그려서

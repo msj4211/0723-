@@ -122,6 +122,8 @@
   .res-lead { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
   .res-lead em { font-style: normal; color: var(--brown); }
   .res-sub { font-size: 13px; color: var(--sub); margin: 0 0 16px; }
+  .care-cta { border: 2px solid #FFCC00; border-radius: 18px; padding: 14px 16px; margin: 16px 0; background: #FFFBEA; }
+  .care-cta-btn { display: inline-block; margin-top: 10px; padding: 10px 18px; border-radius: 999px; background: #FFCC00; color: #111; font-weight: 700; font-size: 14px; text-decoration: none; }
   .rp-box { border: 2px solid #FFCC00; border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; background: #fff; }
   .rp-title { font-size: 15px; margin: 0 0 10px; }
   .rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -581,6 +583,15 @@ function O(k) {
     tips: e.tips, flags: e.flags };
 }
 // 추천 혈자리: 계산은 사이트(바깥 창)의 ToolResults.recFor로 한다 — 고객 체크 기록과 같은 기준
+function addCareCta(sheet) {
+  var box = el('div', 'care-cta');
+  box.appendChild(el('h3', 'rp-title', L('체크한 내용으로 관리를 받아 보고 싶다면', 'Want care based on this check?')));
+  box.appendChild(el('p', 'rp-note', L('730 공식 인증점에서 원장님이 귀 반응을 직접 확인하고 관리해 드려요', 'At a 730 certified shop, a practitioner checks your ear response in person')));
+  var a = el('a', 'care-cta-btn', L('가까운 인증점 찾기 →', 'Find a certified shop →'));
+  a.href = '/#/certified'; a.target = '_top';
+  box.appendChild(a);
+  sheet.appendChild(box);
+}
 function addRecPoints(sheet, data, before) {
   var TR = null;
   try { TR = window.parent && window.parent !== window ? window.parent.ToolResults : null; } catch (e) { TR = null; }
@@ -914,6 +925,7 @@ function renderResult(opt) {
   sheet.insertBefore(sendBox, sheet.firstChild);
   lastResultData = data;
   addRecPoints(sheet, data, note);
+  addCareCta(sheet);
   if (opt.send) sendToReceiver(data, sendBox);
   if (!fromSaved) addSaveButton(data, sheet);
 
@@ -1395,6 +1407,7 @@ function renderAllResult(opt) {
   };
   lastResultData = data;
   addRecPoints(sheet, data, note);
+  addCareCta(sheet);
   lastResultOpt = { fromSaved: fromSaved };
   if (opt.send) sendToReceiver(data, sendBox);
   if (!fromSaved) addSaveButton(data, sheet);

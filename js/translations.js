@@ -250,19 +250,31 @@ window.translations = {
     offerProductDesc: '셀프케어와 전문 관리를 위한<br>이어테라피 제품을 확인해보세요',
     offerProductBtn: '상품 보러가기',
     offerSeminarTitle: '이어테라피를 더 깊이 배우고 싶다면',
-    offerSeminarDesc: '현재 진행 중인 세미나와<br>교육 일정을 확인해보세요',
-    offerSeminarBtn: '세미나 일정 보기',
+    offerSeminarDesc: '세미나 일정과 원장님 교육 소식을<br>여기서 가장 먼저 알려 드려요',
+    offerSeminarBtn: '교육 소식 보기',
+    pathHeading: '어떤 걸 찾고 오셨나요',
+    pathCareTag: '고객님',
+    pathCareTitle: '730 관리를 받고 싶어요',
+    pathCareDesc: '730 공식 인증점에서<br>같은 제품, 같은 방식으로 관리받을 수 있어요',
+    pathCareGo: '가까운 인증점 찾기 →',
+    pathLearnTag: '원장님',
+    pathLearnTitle: '이어테라피를 배우고 싶어요',
+    pathLearnDesc: '730스킨이어테라피 팀에서<br>교육과 리딩을 함께 배워요',
+    pathLearnGo: '팀 안내 보기 →',
+    makerEyebrow: '730을 만든 사람',
+    makerTitle: '문원장',
+    makerBody: '피부관리 8년, 이혈요법을 공부하며<br>소개만으로 고객 2,000명 넘게 만났어요<br>지금은 전국 원장님들과 같은 방식으로 관리하는 팀을 꾸리고 있어요',
+    reviewHeading: '다녀가신 분들의 이야기',
+    seminarEmptyMore: '다음 일정은 인스타그램 @730_skin에서 가장 먼저 알려 드려요',
+    seminarEmptyFollow: '인스타그램에서 소식 받기',
+    seminarEmptyTeam: '원장님 팀 안내 보기',
+    productsMoreStore: '스킨스토어에서 더 많은 제품 보기',
+    checkCtaTitle: '체크한 내용으로 관리를 받아 보고 싶다면',
+    checkCtaDesc: '730 공식 인증점에서 원장님이 귀 반응을 직접 확인하고 관리해 드려요',
+    checkCtaBtn: '가까운 인증점 찾기',
     landingAriaLabel: '730 스킨이어테라피 소개',
-    landingIntroTitle: '당신의 몸은<br>작은 신호를 보내고 있습니다.',
-    landingIntroBody:
-      '피곤함, 스트레스, 수면 부족,<br>' +
-      '몸은 늘 작은 신호를 보내지만<br>' +
-      '우리는 쉽게 지나치곤 합니다.' +
-      '<br><br>' +
-      '이어테라피는 귀를 통해<br>' +
-      '몸의 균형을 이해하고<br>' +
-      '건강한 일상을 위한 셀프케어를 제안합니다.',
-
+    landingIntroTitle: '피부에 미쳤다,<br>그래서 730',
+    landingIntroBody: '730은 ‘미쳤다’라는 뜻이에요<br><br>늘 건조하고 당기던 피부,<br>출산 뒤 올라온 기미까지<br>원장이 직접 겪어 본 피부라서<br>더 오래 들여다봤어요<br><br>그러다 알게 됐어요<br>피부가 달라지려면 몸이 먼저 편해야 한다는 걸<br><br>그래서 730은 귀를 통해<br>몸이 보내는 작은 신호를 함께 읽어요',
     // 이어포인트 목록
     // 관심 혈자리는 RLS상 본인 데이터만 조회할 수 있어(다른 교육생이 몇 명
     // 관심 표시했는지는 알 수 없다), "N명이 관심있어요" 같은 전체 집계가
@@ -431,7 +443,7 @@ window.translations = {
     seminarPageDesc: '이어테라피 세미나 일정을 확인하고 신청해 보세요',
     seminarLoading: '세미나 정보를 불러오는 중...',
     seminarLoadError: '세미나 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요',
-    seminarEmpty: '현재 공개된 세미나가 없어요. 다음 일정을 기다려 주세요',
+    seminarEmpty: '지금은 모집 중인 세미나가 없어요',
     seminarStatusUpcoming: '신청 예정',
     seminarStatusOpen: '신청 가능',
     seminarStatusClosed: '신청 마감',
@@ -727,19 +739,31 @@ window.translations = {
     offerProductDesc: 'Check out ear therapy products<br>for self-care and expert care',
     offerProductBtn: 'Browse Products',
     offerSeminarTitle: 'Want to learn ear therapy in more depth?',
-    offerSeminarDesc: 'Check out our current seminar<br>and education schedule',
-    offerSeminarBtn: 'View Seminar Schedule',
+    offerSeminarDesc: 'Seminar dates and education news<br>are announced here first',
+    offerSeminarBtn: 'See education news',
+    pathHeading: 'What brings you here?',
+    pathCareTag: 'For clients',
+    pathCareTitle: 'I want to receive 730 care',
+    pathCareDesc: 'Official 730 certified shops<br>use the same products and the same method',
+    pathCareGo: 'Find a certified shop →',
+    pathLearnTag: 'For practitioners',
+    pathLearnTitle: 'I want to learn ear therapy',
+    pathLearnDesc: 'Learn care and ear reading together<br>in the 730 Skin Ear Therapy team',
+    pathLearnGo: 'See team info →',
+    makerEyebrow: 'The person behind 730',
+    makerTitle: 'Director Moon',
+    makerBody: '8 years in skincare, studying auriculotherapy,<br>and more than 2,000 clients met through word of mouth<br>Now leading a team of practitioners who care the same way',
+    reviewHeading: 'What our clients say',
+    seminarEmptyMore: 'Next dates are announced first on Instagram @730_skin',
+    seminarEmptyFollow: 'Get updates on Instagram',
+    seminarEmptyTeam: 'Team info for practitioners',
+    productsMoreStore: 'See more products at Skin Store',
+    checkCtaTitle: 'Want care based on this check?',
+    checkCtaDesc: 'At a 730 certified shop, a practitioner checks your ear response in person',
+    checkCtaBtn: 'Find a certified shop',
     landingAriaLabel: 'About 730 Skin Ear Therapy',
-    landingIntroTitle: 'Your body is sending<br>small signals.',
-    landingIntroBody:
-      'Fatigue, stress, lack of sleep —<br>' +
-      'your body is always sending small signals,<br>' +
-      'but they are easy to overlook.' +
-      '<br><br>' +
-      'Ear therapy helps you understand<br>' +
-      "your body's balance through the ear<br>" +
-      'and suggests self-care for a healthier daily life.',
-
+    landingIntroTitle: 'Crazy about skin,<br>that is 730',
+    landingIntroBody: 'In Korean, 730 sounds like “crazy about it”<br><br>Dry, tight skin that never settled,<br>and the spots that came after giving birth<br>— our founder lived with that skin herself,<br>so she looked at it longer than anyone<br><br>Along the way she learned<br>that skin changes only when the body feels at ease<br><br>So at 730, we read the small signals<br>your body sends, through the ear',
     // Ear point list
     likeCountLoading: 'Loading...',
     likeAriaLabelSuffix: ' interest',
@@ -905,7 +929,7 @@ window.translations = {
     seminarPageDesc: 'Check the ear therapy seminar schedule and apply',
     seminarLoading: 'Loading seminar information...',
     seminarLoadError: 'Failed to load seminar information. Please try again shortly',
-    seminarEmpty: 'No seminars are currently open for registration. Please check back soon',
+    seminarEmpty: 'There are no seminars open for registration right now',
     seminarStatusUpcoming: 'Coming Soon',
     seminarStatusOpen: 'Open for Registration',
     seminarStatusClosed: 'Registration Closed',
