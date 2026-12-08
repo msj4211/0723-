@@ -46,17 +46,17 @@ window.Landing = (function () {
           <h2 data-i18n="pathHeading">${window.t('pathHeading')}</h2>
         </div>
         <div class="path-grid">
-          <a href="#/certified" class="path-card path-card--care reveal">
-            <span class="path-tag" data-i18n="pathCareTag">${window.t('pathCareTag')}</span>
-            <h3 data-i18n="pathCareTitle">${window.t('pathCareTitle')}</h3>
-            <p data-i18n="pathCareDesc">${window.t('pathCareDesc')}</p>
-            <span class="path-go" data-i18n="pathCareGo">${window.t('pathCareGo')}</span>
-          </a>
           <a href="#/apply" class="path-card path-card--learn reveal">
             <span class="path-tag" data-i18n="pathLearnTag">${window.t('pathLearnTag')}</span>
             <h3 data-i18n="pathLearnTitle">${window.t('pathLearnTitle')}</h3>
             <p data-i18n="pathLearnDesc">${window.t('pathLearnDesc')}</p>
             <span class="path-go" data-i18n="pathLearnGo">${window.t('pathLearnGo')}</span>
+          </a>
+          <a href="#/certified" class="path-card path-card--care reveal">
+            <span class="path-tag" data-i18n="pathCareTag">${window.t('pathCareTag')}</span>
+            <h3 data-i18n="pathCareTitle">${window.t('pathCareTitle')}</h3>
+            <p data-i18n="pathCareDesc">${window.t('pathCareDesc')}</p>
+            <span class="path-go" data-i18n="pathCareGo">${window.t('pathCareGo')}</span>
           </a>
         </div>
       </section>

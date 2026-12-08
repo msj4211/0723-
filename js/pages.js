@@ -56,10 +56,10 @@ window.Pages = (function () {
     }).join('');
 
     var rollingBannerPhrases = [
-      '오늘의 컨디션을 확인해 보세요',
-      '증상에 맞는 귀 혈자리를 찾아보세요',
-      '귀로 시작하는 가벼운 셀프케어',
-      '나에게 필요한 이어테라피를 만나보세요'
+      '같은 제품',
+      '같은 프로토콜',
+      '같은 리딩',
+      '730스킨이어테라피 팀'
     ];
 
     // 두 그룹을 나란히 이어붙이고 트랙을 -50% 만큼 옮기면, 그룹1이 화면
@@ -84,11 +84,12 @@ window.Pages = (function () {
           <div class="hero-inner">
             <div class="hero-content">
               <p class="hero-eyebrow" data-i18n="heroEyebrow">730 SKIN EAR THERAPY</p>
-              <h2 class="hero-title" data-i18n="heroTitle">귀에서 시작하는<br>가벼운 웰니스 루틴</h2>
-              <p class="hero-desc" data-i18n="heroDesc">오늘의 몸 상태를 확인하고<br>나에게 필요한 귀 혈자리를 찾아보세요</p>
+              <h2 class="hero-title" data-i18n="heroTitle">${window.t('heroTitle')}</h2>
+              <p class="hero-desc" data-i18n="heroDesc">${window.t('heroDesc')}</p>
               <div class="hero-actions">
-                <a href="#/ear-check" class="hero-btn-primary" data-i18n="heroBtnPrimary">셀프 컨디션 체크 시작하기</a>
-                <a href="#/body-check" class="hero-btn-primary" data-i18n="heroBtnBodyCheck">속편한 체크 시작하기</a>
+                <a href="#/apply" class="hero-btn-primary" data-i18n="heroBtnTeam">${window.t('heroBtnTeam')}</a>
+                <a href="#/ear-check" class="hero-btn-secondary" data-i18n="heroBtnPrimary">${window.t('heroBtnPrimary')}</a>
+                <a href="#/body-check" class="hero-btn-secondary" data-i18n="heroBtnBodyCheck">${window.t('heroBtnBodyCheck')}</a>
                 <a href="#/ear-point" class="hero-btn-secondary" data-i18n="heroBtnSecondary">이어포인트 둘러보기</a>
               </div>
               <p class="hero-check-note" data-i18n="heroEarCheckNote"><b>셀프 컨디션 체크</b>란? 최근 7일 동안의 수면·스트레스·긴장·호흡·속 편안함을 체크해서, 요즘 내 몸 컨디션을 살펴보는 체크예요</p>
@@ -109,8 +110,8 @@ window.Pages = (function () {
 
         <section class="purpose-section">
           <div class="section-heading">
-            <h2 data-i18n="purposeHeading">오늘 어떤 관리가 필요하신가요</h2>
-            <p data-i18n="purposeDesc">지금 필요한 관리를 선택하면<br>관련 이어포인트를 쉽게 확인할 수 있어요</p>
+            <h2 data-i18n="purposeHeading">${window.t('purposeHeading')}</h2>
+            <p data-i18n="purposeDesc">${window.t('purposeDesc')}</p>
           </div>
           <div class="purpose-grid">${purposeCardsHtml}</div>
         </section>
