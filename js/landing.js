@@ -109,6 +109,10 @@ window.Landing = (function () {
 
   function init(container) {
     container.insertAdjacentHTML('beforeend', template());
+    // 730 이야기는 눈에 잘 띄게 '이런 고객, 자주 만나시죠' 위로 올린다
+    var story = container.querySelector('.landing');
+    var purpose = container.querySelector('.purpose-section');
+    if (story && purpose) purpose.parentNode.insertBefore(story, purpose);
     initReveal(container);
   }
 
