@@ -647,9 +647,9 @@ function renderHome() {
   var allCard = el('button', 'organ-card all-card');
   allCard.type = 'button';
   allCard.appendChild(el('span', 'reco-badge', L('추천', 'Recommended')));
-  allCard.appendChild(el('b', null, L('오장육부 한 번에 체크', 'Whole-body Check')));
+  allCard.appendChild(el('b', null, L('내 몸 한 번에 체크', 'Whole-body Check')));
   allCard.appendChild(el('span', 'reco-line', L('처음 하시는 분은 여기부터 해 보세요', 'New here? Start with this one')));
-  allCard.appendChild(el('small', null, L('내 오장육부가 전체적으로 어떤지 궁금할 때', 'When you want to see how all your organs are doing')));
+  allCard.appendChild(el('small', null, L('내 몸이 전체적으로 어떤지 궁금할 때', 'When you want to see how all your organs are doing')));
   allCard.appendChild(el('span', 'cnt', L('35문항', '35 questions')));
   allCard.addEventListener('click', function () { if (checkInfo()) go('all'); });
   v.appendChild(allCard);
@@ -1122,7 +1122,7 @@ function hasBatchim(ch) {
 
 
 // ============================================================
-// 오장육부 한 번에 체크 (전체 흐름 보기)
+// 내 몸 한 번에 체크 (전체 흐름 보기, 2026-12-08 '오장육부 한 번에 체크'에서 이름 바꿈)
 // '730스킨 오장육부 체크리스트(원장님 상담·교육용)' 1단계 빠른 체크 25문항 + 소화의 길 5 + 몸의 속도와 리듬 5 = 35문항 (2026-12-08).
 // 7묶음 × 5문항 (짝 장부 5 + 소화의 길 + 몸의 속도와 리듬), 답은 3단계(없었다 0 · 가끔 1 · 자주 2) → 묶음마다 10점 만점.
 // 3점 이상인 묶음 중 높은 순으로 최대 2개를 '조금 더 살펴볼 쪽'으로 보여 주고,
@@ -1241,7 +1241,7 @@ var ALL_TOTAL = ALL_GROUPS.reduce(function (n, g) { return n + g.items.length; }
 function renderAll(keep) {
   state = { key: 'all', checked: [], pairs: [] };
   if (!keep) { allAns = {}; ALL_GROUPS.forEach(function (g) { g.items.forEach(function (p) { allAns[p[0]] = null; }); }); }
-  document.getElementById('page-title').textContent = L('오장육부 한 번에 체크', 'Whole-body Check');
+  document.getElementById('page-title').textContent = L('내 몸 한 번에 체크', 'Whole-body Check');
   document.getElementById('page-desc').textContent = L('최근 한 달 동안의 내 모습에 가장 가까운 답을 골라주세요', 'Choose the answer closest to how you’ve been over the past month');
   var v = document.getElementById('v-check');
   v.innerHTML = '';
@@ -1323,10 +1323,10 @@ function renderAllResult(opt) {
   var focus = scores.filter(function (x) { return x.score >= 3; }).slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 2);
   var focusKeys = focus.map(function (f) { return f.g.key; });
 
-  document.getElementById('page-title').textContent = L('오장육부 한 번에 체크', 'Whole-body Check');
+  document.getElementById('page-title').textContent = L('내 몸 한 번에 체크', 'Whole-body Check');
   document.getElementById('page-desc').textContent = opt.saved
     ? (opt.saved.name || L('이름 없음', 'No name')) + (opt.saved.date ? ' · ' + opt.saved.date : '') + L(' 저장한 결과', ' · saved result')
-    : L('지금 내 오장육부의 흐름이에요', 'Here’s how your organs are doing right now');
+    : L('지금 내 몸의 흐름이에요', 'Here’s how your organs are doing right now');
 
   var v = document.getElementById('v-result');
   v.innerHTML = '';
@@ -1398,7 +1398,7 @@ function renderAllResult(opt) {
   sheet.appendChild(note);
 
   var data = opt.saved || {
-    v: 1, mode: 'all', organ: 'all', organName: '오장육부 한 번에', total: ALL_TOTAL,
+    v: 1, mode: 'all', organ: 'all', organName: '내 몸 한 번에', total: ALL_TOTAL,
     count: Object.keys(allAns).filter(function (k) { return allAns[k] > 0; }).length,
     answers: allAns,
     scores: scores.map(function (x) { return { key: x.g.key, name: x.g.name[0], organ: x.g.organ[0], score: x.score }; }),
