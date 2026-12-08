@@ -274,7 +274,7 @@ window.translations = {
     checkCtaDesc: '730 공식 인증점에서 원장님이 귀 반응을 직접 확인하고 관리해 드려요',
     checkCtaBtn: '가까운 인증점 찾기',
     landingAriaLabel: '730 스킨이어테라피 소개',
-    landingIntroTitle: '피부에 미쳤다,<br>그래서 730',
+    landingIntroTitle: '피부를 오래 들여다본<br>사람의 이야기',
     landingIntroBody: '늘 건조하고 당기던 피부,<br>출산 뒤 올라온 기미까지<br>직접 겪어 본 피부라서 더 오래 들여다봤어요<br><br>그러다 알게 됐어요<br>어려운 기미는 몸이 달라져야 달라진다는 걸<br><br>그래서 피부 관리에 이어테라피를 더했어요<br>진단하지 않고, 확신하지 않고,<br>고객의 마음을 먼저 읽는 관리<br><br>이 방식을 전국 원장님들과 함께 나누고 있어요',
     // 이어포인트 목록
     // 관심 혈자리는 RLS상 본인 데이터만 조회할 수 있어(다른 교육생이 몇 명
@@ -764,7 +764,7 @@ window.translations = {
     checkCtaDesc: 'At a 730 certified shop, a practitioner checks your ear response in person',
     checkCtaBtn: 'Find a certified shop',
     landingAriaLabel: 'About 730 Skin Ear Therapy',
-    landingIntroTitle: 'Crazy about skin,<br>that is 730',
+    landingIntroTitle: 'The story of someone<br>who looked at skin for a long time',
     landingIntroBody: 'Dry, tight skin that never settled,<br>and the spots that came after giving birth<br>— skin our founder lived with herself<br><br>Along the way she learned<br>that stubborn pigmentation changes only when the body changes<br><br>So she added ear therapy to skin care<br>No diagnosing, no overpromising,<br>care that reads the client’s heart first<br><br>Now we share this way with practitioners across Korea',
     // Ear point list
     likeCountLoading: 'Loading...',
