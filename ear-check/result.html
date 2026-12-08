@@ -63,6 +63,8 @@
   .section-card p { font-size: 13px; color: #3A3530; line-height: 1.65; margin: 0 0 8px; }
   .section-card p:last-child { margin-bottom: 0; }
   .section-card .muted-note { font-size: 12.5px; color: #8A8378; margin: 0; }
+  .care-cta { border: 2px solid #FFCC00; }
+  .care-cta-btn { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 999px; background: #FFCC00; color: #111; font-weight: 700; font-size: 14px; text-decoration: none; }
   .rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
   .rp-chip { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: #F4F0EA; color: #3B352E; }
   .rp-chip.is-base { background: #FFCC00; color: #111; font-weight: 700; }
@@ -1108,6 +1110,7 @@ function renderResult() {
   var recBlock = buildRecPointsBlock(data);
   if (recBlock) contentEl.appendChild(recBlock);
   contentEl.appendChild(buildSafetyBlock(d));
+  contentEl.appendChild(buildCareCta());
 
   var actionRow = document.createElement('div');
   actionRow.className = 'action-row';
@@ -1756,6 +1759,22 @@ function buildCycleBlock(data, d) {
   addParagraph(card, d.cycleExpertNotice);
   addParagraph(card, d.cycleNonDiagnosticNote, 'muted-note');
 
+  return card;
+}
+
+// 결과를 본 뒤 갈 곳: 가까운 730 공식 인증점
+function buildCareCta() {
+  var en = currentLang === 'en';
+  var card = makeSectionCard(false);
+  card.classList.add('care-cta');
+  addStepTitle(card, en ? 'Want care based on this check?' : '체크한 내용으로 관리를 받아 보고 싶다면');
+  addParagraph(card, en ? 'At a 730 certified shop, a practitioner checks your ear response in person' : '730 공식 인증점에서 원장님이 귀 반응을 직접 확인하고 관리해 드려요');
+  var a = document.createElement('a');
+  a.className = 'care-cta-btn';
+  a.href = '/#/certified';
+  a.target = '_top';
+  a.textContent = en ? 'Find a certified shop →' : '가까운 인증점 찾기 →';
+  card.appendChild(a);
   return card;
 }
 
