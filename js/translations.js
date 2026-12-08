@@ -205,8 +205,8 @@ window.translations = {
 
     // 홈
     heroEyebrow: '730 SKIN EAR THERAPY',
-    heroTitle: '이론을 외워도<br>고객의 귀 앞에선 막막했다면',
-    heroDesc: '730스킨이어테라피 팀은 같은 제품, 같은 프로토콜,<br>같은 리딩으로 고객의 귀를 함께 읽어요',
+    heroTitle: '관리해도 풀리지 않는<br>피부 앞에서 고민이라면',
+    heroDesc: '피부 겉만이 아니라 고객의 몸과 마음까지 들여다보는 관리<br>730스킨이어테라피 팀이 함께 고민해요',
     heroBtnPrimary: '셀프 컨디션 체크 써 보기',
     heroBtnBodyCheck: '속편한 체크 써 보기',
     heroEarCheckNote: '<b>셀프 컨디션 체크</b>란? 최근 7일 동안의 수면·스트레스·긴장·호흡·속 편안함을 체크해서, 요즘 내 몸 컨디션을 살펴보는 체크예요',
@@ -695,8 +695,8 @@ window.translations = {
 
     // Home
     heroEyebrow: '730 SKIN EAR THERAPY',
-    heroTitle: 'You memorized the theory,<br>but a real ear still felt unclear?',
-    heroDesc: 'The 730 Skin Ear Therapy team reads clients’ ears together<br>with the same products, protocol and reading',
+    heroTitle: 'When a client’s skin<br>just won’t respond to care',
+    heroDesc: 'Care that looks beyond the surface, to the client’s body and mind<br>The 730 Skin Ear Therapy team works through it with you',
     heroBtnPrimary: 'Try the Self Condition Check',
     heroBtnBodyCheck: 'Try the Inner Comfort Check',
     heroEarCheckNote: '<b>What is the Self Condition Check?</b> It looks at your sleep, stress, tension, breathing and digestion over the past 7 days to see how your body is doing lately',
