@@ -77,7 +77,7 @@ window.ToolResults = (function () {
     if (row.tool === 'body-check' && d.mode === 'all') {
       var top = (d.types || []).join(', ');
       var br = bcRec(d);
-      return L('내 몸 한 번에 · ' + (top ? '살펴볼 쪽: ' + top : '전체적으로 편안'), 'Whole-body · ' + (top ? 'Focus: ' + top : 'All calm')) +
+      return L('속편한 전체 체크 · ' + (top ? '살펴볼 쪽: ' + top : '전체적으로 편안'), 'Full check · ' + (top ? 'Focus: ' + top : 'All calm')) +
         L(' · 추천 혈자리 ', ' · Points ') + [br.base].concat(br.pts).join(', ');
     }
     if (row.tool === 'body-check') {
@@ -434,7 +434,7 @@ window.ToolResults = (function () {
   function bodyCard(row) {
     var d = row.data || {};
     if (d.mode === 'all') {
-      return '<div class="admin-card"><p><strong>' + L('내 몸 한 번에 체크', 'Whole-body check') + '</strong></p><ul>' +
+      return '<div class="admin-card"><p><strong>' + L('속편한 전체 체크', 'Full Inner Comfort Check') + '</strong></p><ul>' +
         (d.scores || []).map(function (x) { return '<li>' + esc(x.organ) + ' · ' + x.score + ' / 10</li>'; }).join('') + '</ul>' +
         ((d.types || []).length ? '<p>' + L('살펴볼 쪽: ', 'Focus: ') + esc(d.types.join(', ')) + '</p>' : '') + '</div>';
     }
