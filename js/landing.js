@@ -6,6 +6,7 @@ window.Landing = (function () {
   var PEOPLE = {
     photo: './images/about/moon.jpg',   // 문원장 실제 사진
     shopPhotos: ['./images/about/shop-desk.jpg', './images/about/shop-sink.jpg', './images/about/shop-hall.jpg'],
+    eduPhotos: ['./images/about/edu-class.jpg', './images/about/edu-tools.jpg', './images/about/edu-poster.jpg', './images/about/edu-ball.jpg'],
     video: '',          // 샵 내부 영상 (쓰지 않음)
     videoPoster: '',
   };
@@ -17,7 +18,7 @@ window.Landing = (function () {
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function peopleHtml() {
-    if (!PEOPLE.photo && !PEOPLE.shopPhotos.length && !PEOPLE.video) return '';
+    if (!PEOPLE.photo && !PEOPLE.shopPhotos.length && !(PEOPLE.eduPhotos || []).length && !PEOPLE.video) return '';
     return '<section class="maker-section reveal">' +
       '<div class="maker-head">' +
       '<p class="maker-head-eyebrow">ABOUT 730</p>' +
@@ -31,8 +32,10 @@ window.Landing = (function () {
       '<p class="maker-body" data-i18n="makerBody">' + window.t('makerBody') + '</p>' +
       '</div></div>' +
       (PEOPLE.video ? '<div class="maker-video"><video src="' + esc(PEOPLE.video) + '" poster="' + esc(PEOPLE.videoPoster || '') + '" autoplay muted loop playsinline preload="metadata" aria-label="730스킨 샵 내부"></video></div>' : '') +
-      (PEOPLE.shopPhotos.length ? '<div class="maker-gallery">' + PEOPLE.shopPhotos.map(function (src) {
-        return '<img src="' + esc(src) + '" alt="730스킨 관리 모습" loading="lazy">'; }).join('') + '</div>' : '') +
+      (PEOPLE.shopPhotos.length ? '<p class="maker-gallery-label" data-i18n="makerShopLabel">' + window.t('makerShopLabel') + '</p><div class="maker-gallery">' + PEOPLE.shopPhotos.map(function (src) {
+        return '<img src="' + esc(src) + '" alt="730스킨 샵" loading="lazy">'; }).join('') + '</div>' : '') +
+      (PEOPLE.eduPhotos && PEOPLE.eduPhotos.length ? '<p class="maker-gallery-label" data-i18n="makerEduLabel">' + window.t('makerEduLabel') + '</p><div class="maker-gallery maker-gallery--4">' + PEOPLE.eduPhotos.map(function (src) {
+        return '<img src="' + esc(src) + '" alt="730스킨이어테라피 교육" loading="lazy"' + (/edu-class/.test(src) ? ' style="object-position: 72% 50%"' : '') + '>'; }).join('') + '</div>' : '') +
       '</section>';
   }
 
