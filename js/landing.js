@@ -5,9 +5,9 @@ window.Landing = (function () {
   // 자료를 받으면 여기만 채우면 된다.
   var PEOPLE = {
     photo: './images/about/moon.jpg',   // 문원장 실제 사진
-    shopPhotos: [],
-    video: './images/about/shop.mp4?v=2',          // 샵 내부 영상 (소리 없이 자동 반복)
-    videoPoster: './images/about/shop-poster.jpg?v=2',
+    shopPhotos: ['./images/about/shop-desk.jpg', './images/about/shop-sink.jpg', './images/about/shop-hall.jpg'],
+    video: '',          // 샵 내부 영상 (쓰지 않음)
+    videoPoster: '',
   };
   var REVIEWS = [
     // { text: '이렇게 푹 잘 줄 몰랐어요', who: '30대 직장인 김○○님', kind: 'customer' },
