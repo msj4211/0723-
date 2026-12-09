@@ -19,10 +19,14 @@ window.Landing = (function () {
   function peopleHtml() {
     if (!PEOPLE.photo && !PEOPLE.shopPhotos.length && !PEOPLE.video) return '';
     return '<section class="maker-section reveal">' +
+      '<div class="maker-head">' +
+      '<p class="maker-head-eyebrow">ABOUT 730</p>' +
+      '<h2 class="maker-head-title" data-i18n="makerEyebrow">' + window.t('makerEyebrow') + '</h2>' +
+      '<p class="maker-head-sub" data-i18n="makerHeadSub">' + window.t('makerHeadSub') + '</p>' +
+      '</div>' +
       '<div class="maker-inner">' +
       (PEOPLE.photo ? '<img class="maker-photo" src="' + esc(PEOPLE.photo) + '" alt="730스킨 문원장">' : '') +
       '<div class="maker-text">' +
-      '<p class="maker-eyebrow" data-i18n="makerEyebrow">' + window.t('makerEyebrow') + '</p>' +
       '<h2 class="maker-title" data-i18n="makerTitle">' + window.t('makerTitle') + '</h2>' +
       '<p class="maker-body" data-i18n="makerBody">' + window.t('makerBody') + '</p>' +
       '</div></div>' +
