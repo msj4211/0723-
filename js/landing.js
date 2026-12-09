@@ -49,6 +49,35 @@ window.Landing = (function () {
       }).join('') + '</div></section>';
   }
 
+  // 사진을 누르면 원래 비율 그대로 크게 본다 (좌우 넘기기, 바깥·✕·Esc로 닫기)
+  function initLightbox(container) {
+    var imgs = [].slice.call(container.querySelectorAll('.maker-gallery img, .maker-photo'));
+    if (!imgs.length) return;
+    var box = document.createElement('div');
+    box.className = 'lb';
+    box.innerHTML = '<button class="lb-close" aria-label="닫기">✕</button><button class="lb-prev" aria-label="이전">‹</button>' +
+      '<img class="lb-img" alt=""><button class="lb-next" aria-label="다음">›</button><p class="lb-count"></p>';
+    document.body.appendChild(box);
+    var big = box.querySelector('.lb-img'), cnt = box.querySelector('.lb-count'), cur = 0;
+    function show(i) { cur = (i + imgs.length) % imgs.length; big.src = imgs[cur].currentSrc || imgs[cur].src; big.alt = imgs[cur].alt || ''; cnt.textContent = (cur + 1) + ' / ' + imgs.length; }
+    function open(i) { show(i); box.classList.add('is-open'); document.documentElement.style.overflow = 'hidden'; }
+    function close() { box.classList.remove('is-open'); document.documentElement.style.overflow = ''; }
+    imgs.forEach(function (im, i) { im.classList.add('lb-able'); im.addEventListener('click', function () { open(i); }); });
+    box.addEventListener('click', function (e) {
+      if (e.target.classList.contains('lb-prev')) { show(cur - 1); return; }
+      if (e.target.classList.contains('lb-next')) { show(cur + 1); return; }
+      if (e.target !== big) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!box.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    var sx = null;
+    box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+    window.addEventListener('hashchange', close);
+  }
+
   function template() {
     return `
       <section class="path-section">
@@ -123,6 +152,7 @@ window.Landing = (function () {
     var story = container.querySelector('.landing');
     var purpose = container.querySelector('.purpose-section');
     if (story && purpose) purpose.parentNode.insertBefore(story, purpose);
+    initLightbox(container);
     // 만든 사람 칸은 730 이야기 바로 아래에
     var maker = container.querySelector('.maker-section');
     if (story && maker) story.parentNode.insertBefore(maker, story.nextSibling);
