@@ -6201,3 +6201,7 @@ html, body { overflow-x: clip; }
 
 /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다 → 휴대폰에서는 입력칸 글자를 16px로 */
 @media (max-width: 768px) { input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea { font-size: 16px !important; } }
+
+/* 홈: 샵 내부 영상 */
+.maker-video { max-width: 900px; margin: 2.5rem auto 0; border-radius: 24px; overflow: hidden; background: #EEE8DD; aspect-ratio: 16 / 9; }
+.maker-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
