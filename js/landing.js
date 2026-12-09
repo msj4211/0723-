@@ -6,8 +6,8 @@ window.Landing = (function () {
   var PEOPLE = {
     photo: './images/about/moon.jpg',   // 문원장 실제 사진
     shopPhotos: [],
-    video: './images/about/shop.mp4',          // 샵 내부 영상 (소리 없이 자동 반복)
-    videoPoster: './images/about/shop-poster.jpg',
+    video: './images/about/shop.mp4?v=2',          // 샵 내부 영상 (소리 없이 자동 반복)
+    videoPoster: './images/about/shop-poster.jpg?v=2',
   };
   var REVIEWS = [
     // { text: '이렇게 푹 잘 줄 몰랐어요', who: '30대 직장인 김○○님', kind: 'customer' },
