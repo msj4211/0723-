@@ -6214,3 +6214,8 @@ html, body { overflow-x: clip; }
 .maker-head-eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: #B49A55; margin: 0 0 0.6rem; font-weight: 700; }
 .maker-head-title { font-size: 1.8rem; margin: 0 0 0.6rem; }
 .maker-head-sub { color: #6B6258; margin: 0; word-break: keep-all; }
+
+.maker-gallery-label { margin: 2.5rem auto 0.8rem; font-size: 0.9rem; font-weight: 700; color: #8A7A55; letter-spacing: 0.05em; }
+.maker-gallery-label + .maker-gallery { margin-top: 0; }
+.maker-gallery--4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 640px) { .maker-gallery--4 { grid-template-columns: 1fr 1fr; } }
