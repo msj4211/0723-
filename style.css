@@ -6173,9 +6173,9 @@ html, body { overflow-x: clip; }
 .path-card--learn .path-go { color: #FFCC00; }
 /* 홈: 만든 사람 · 후기 (자료가 있을 때만 나옴) */
 .maker-section { max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem; }
-.maker-inner { display: flex; gap: 2rem; align-items: center; }
+.maker-inner { display: flex; gap: 2.5rem; align-items: center; justify-content: center; }
 @media (max-width: 720px) { .maker-inner { flex-direction: column; text-align: center; } }
-.maker-photo { width: 240px; height: 240px; object-fit: cover; border-radius: 50%; flex: 0 0 auto; }
+.maker-photo { width: 260px; height: 325px; object-fit: cover; object-position: 50% 20%; border-radius: 24px; flex: 0 0 auto; }
 .maker-eyebrow { font-size: 0.85rem; color: #8A8178; margin: 0 0 0.4rem; }
 .maker-title { font-size: 1.6rem; margin: 0 0 0.8rem; }
 .maker-body { line-height: 1.75; color: #3B352E; word-break: keep-all; }

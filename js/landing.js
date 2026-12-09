@@ -4,7 +4,7 @@ window.Landing = (function () {
   // 홈에 보여 줄 사람·후기·매장 정보. 비어 있으면 그 칸은 화면에 나오지 않는다.
   // 자료를 받으면 여기만 채우면 된다.
   var PEOPLE = {
-    photo: '',          // 예: './images/about/moon.jpg'  (문원장 실제 사진)
+    photo: './images/about/moon.jpg',   // 문원장 실제 사진
     shopPhotos: [],     // 예: ['./images/about/shop1.jpg', './images/about/care1.jpg']
   };
   var REVIEWS = [
@@ -113,6 +113,9 @@ window.Landing = (function () {
     var story = container.querySelector('.landing');
     var purpose = container.querySelector('.purpose-section');
     if (story && purpose) purpose.parentNode.insertBefore(story, purpose);
+    // 만든 사람 칸은 730 이야기 바로 아래에
+    var maker = container.querySelector('.maker-section');
+    if (story && maker) story.parentNode.insertBefore(maker, story.nextSibling);
     initReveal(container);
   }
 
