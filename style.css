@@ -5184,8 +5184,8 @@ a.auth-user-email[hidden],
 .apply-help { margin: -0.4rem 0 0.7rem; font-size: 0.85rem; color: #6B6258; }
 .apply-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .apply-choices--col { flex-direction: column; }
-.apply-choice { cursor: pointer; }
-.apply-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.apply-choice { cursor: pointer; position: relative; }
+.apply-choice input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; left: 0; top: 0; }
 .apply-choice span {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
   border: 1px solid #DDD6C8; border-radius: 999px; font-size: 0.92rem; font-weight: 600; background: #FFFFFF;
@@ -6198,3 +6198,6 @@ html, body { overflow-x: clip; }
 
 /* 홈 제목이 '했다/면'처럼 끊기지 않게 */
 .hero-title { word-break: keep-all; }
+
+/* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다 → 휴대폰에서는 입력칸 글자를 16px로 */
+@media (max-width: 768px) { input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea { font-size: 16px !important; } }

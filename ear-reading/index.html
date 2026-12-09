@@ -133,6 +133,8 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:72ch}
 .imore summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0}
 .imore dl{margin:6px 0 0}.imore dt{font-weight:600;font-size:13px;color:var(--muted);margin-top:8px}.imore dd{margin:2px 0 0;font-size:14px}
 .brand .pro{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:transparent;border:1px solid var(--strong);color:var(--strong);letter-spacing:.02em;font-size:11.5px;vertical-align:middle}
+/* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다 → 휴대폰에서는 입력칸 글자를 16px로 */
+@media (max-width: 768px) { input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea { font-size: 16px !important; } }
 </style>
 
 <div class="wrap">

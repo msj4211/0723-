@@ -146,6 +146,8 @@
       break-inside: avoid;
     }
   }
+/* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다 → 휴대폰에서는 입력칸 글자를 16px로 */
+@media (max-width: 768px) { input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea { font-size: 16px !important; } }
 </style>
 </head>
 <body>
