@@ -5,7 +5,9 @@ window.Landing = (function () {
   // 자료를 받으면 여기만 채우면 된다.
   var PEOPLE = {
     photo: './images/about/moon.jpg',   // 문원장 실제 사진
-    shopPhotos: [],     // 예: ['./images/about/shop1.jpg', './images/about/care1.jpg']
+    shopPhotos: [],
+    video: './images/about/shop.mp4',          // 샵 내부 영상 (소리 없이 자동 반복)
+    videoPoster: './images/about/shop-poster.jpg',
   };
   var REVIEWS = [
     // { text: '이렇게 푹 잘 줄 몰랐어요', who: '30대 직장인 김○○님', kind: 'customer' },
@@ -15,7 +17,7 @@ window.Landing = (function () {
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function peopleHtml() {
-    if (!PEOPLE.photo && !PEOPLE.shopPhotos.length) return '';
+    if (!PEOPLE.photo && !PEOPLE.shopPhotos.length && !PEOPLE.video) return '';
     return '<section class="maker-section reveal">' +
       '<div class="maker-inner">' +
       (PEOPLE.photo ? '<img class="maker-photo" src="' + esc(PEOPLE.photo) + '" alt="730스킨 문원장">' : '') +
@@ -24,6 +26,7 @@ window.Landing = (function () {
       '<h2 class="maker-title" data-i18n="makerTitle">' + window.t('makerTitle') + '</h2>' +
       '<p class="maker-body" data-i18n="makerBody">' + window.t('makerBody') + '</p>' +
       '</div></div>' +
+      (PEOPLE.video ? '<div class="maker-video"><video src="' + esc(PEOPLE.video) + '" poster="' + esc(PEOPLE.videoPoster || '') + '" autoplay muted loop playsinline preload="metadata" aria-label="730스킨 샵 내부"></video></div>' : '') +
       (PEOPLE.shopPhotos.length ? '<div class="maker-gallery">' + PEOPLE.shopPhotos.map(function (src) {
         return '<img src="' + esc(src) + '" alt="730스킨 관리 모습" loading="lazy">'; }).join('') + '</div>' : '') +
       '</section>';
