@@ -84,6 +84,43 @@ window.Activity = (function () {
       return v;
     } catch (e) { return null; }
   }
+  // ---------- 유입 경로 (2026-12-20) ----------
+  // 이 탭에서 사이트에 처음 들어올 때 한 번만 정해서 첫 방문 기록에만 붙인다.
+  // 순서: 주소의 utm_source → 앱 안 브라우저(인스타·카톡·네이버 앱) → 이전 페이지 주소
+  var SOURCE_SENT_KEY = '730-source-sent';
+  function detectSource() {
+    try {
+      var m = (window.location.search + '&' + window.location.hash).match(/[?&]utm_source=([^&#]+)/i);
+      if (m) return decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, 60) || null;
+    } catch (e) {}
+    var ua = navigator.userAgent || '';
+    if (/Instagram/i.test(ua)) return 'instagram';
+    if (/KAKAOTALK/i.test(ua)) return 'kakao';
+    if (/Barcelona|Threads/i.test(ua)) return 'threads';
+    if (/FBAN|FBAV/i.test(ua)) return 'facebook';
+    var ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+    if (ref && ref.indexOf(window.location.hostname) !== -1) return null; // 사이트 안에서 이동
+    if (/NAVER/.test(ua) && !ref) return 'naver';
+    if (!ref) return 'direct';
+    if (/instagram\.com$/.test(ref)) return 'instagram';
+    if (/(^|\.)blog\.naver\.com$/.test(ref)) return 'naver-blog';
+    if (/naver\.(com|me)$/.test(ref)) return 'naver';
+    if (/kakao\.com$|kakao\.co\.kr$|daum\.net$/.test(ref)) return /daum\.net$/.test(ref) ? 'daum' : 'kakao';
+    if (/(^|\.)google\./.test(ref)) return 'google';
+    if (/threads\.(net|com)$/.test(ref)) return 'threads';
+    if (/facebook\.com$/.test(ref)) return 'facebook';
+    if (/youtube\.com$|youtu\.be$/.test(ref)) return 'youtube';
+    return ref.replace(/^www\./, '').replace(/[^a-z0-9.-]/g, '').slice(0, 60) || 'other';
+  }
+  function takeSource() {
+    try {
+      if (sessionStorage.getItem(SOURCE_SENT_KEY)) return null;
+      sessionStorage.setItem(SOURCE_SENT_KEY, '1');
+    } catch (e) { return null; }
+    return detectSource();
+  }
+
   var lastVisit = '';
   function logVisit() {
     var client = window.supabaseClient;
@@ -93,7 +130,11 @@ window.Activity = (function () {
     var vid = visitorId();
     if (!vid) return;
     lastVisit = path;
-    client.rpc('log_site_visit', { p_visitor: vid, p_path: path }).then(function () {}, function () {});
+    var source = takeSource();
+    client.rpc('log_site_visit', { p_visitor: vid, p_path: path, p_source: source }).then(function (r) {
+      // DB가 아직 예전 함수(2개 값)라면 예전 방식으로 한 번 더 보낸다
+      if (r && r.error) client.rpc('log_site_visit', { p_visitor: vid, p_path: path }).then(function () {}, function () {});
+    }, function () {});
   }
 
   // ---------- 구글 애널리틱스 ----------
@@ -140,5 +181,11 @@ window.Activity = (function () {
     });
   } catch (e) {}
 
-  return { label: label, currentPath: currentPath };
+  var SOURCE_LABELS = {
+    instagram: '인스타그램', 'naver-blog': '네이버 블로그', naver: '네이버(검색·앱)', kakao: '카카오톡',
+    daum: '다음', google: '구글', threads: '스레드', facebook: '페이스북', youtube: '유튜브',
+    direct: '주소 직접 입력·즐겨찾기·문자 링크', other: '기타'
+  };
+  function sourceLabel(src) { return SOURCE_LABELS[src] || src || '알 수 없음'; }
+  return { label: label, currentPath: currentPath, sourceLabel: sourceLabel };
 })();
