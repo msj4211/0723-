@@ -32,6 +32,10 @@ window.AdminActivity = (function () {
     container.innerHTML =
       '<div class="section-title"><h2>방문 기록</h2></div>' +
       '<div class="admin-card act-stats"><p class="admin-loading">불러오는 중…</p></div>' +
+      '<h3 class="act-section">어디서 들어왔나요</h3>' +
+      '<div class="admin-card act-sources"><p class="admin-loading">불러오는 중…</p></div>' +
+      '<h3 class="act-section">방문자별 동선</h3>' +
+      '<div class="admin-card act-journeys"><p class="admin-loading">불러오는 중…</p></div>' +
       '<h3 class="act-section">회원 방문 기록</h3>' +
       '<div class="admin-card act-card"><p class="admin-loading">불러오는 중…</p></div>' +
       '<details class="act-sms"><summary class="act-section">알림 문자 기록</summary><div class="admin-card act-sms-box"><p class="admin-loading">불러오는 중…</p></div></details>';
@@ -88,9 +92,65 @@ window.AdminActivity = (function () {
       });
     }
     statsBox.addEventListener('change', function (e) {
-      if (e.target.matches('[data-stat-days]')) { statDays = parseInt(e.target.value, 10) || 7; loadStats(); }
+      if (e.target.matches('[data-stat-days]')) { statDays = parseInt(e.target.value, 10) || 7; loadStats(); loadSources(); }
     });
     loadStats();
+
+    // ---------- 유입 경로 (2026-12-20) ----------
+    function srcLabel(src) { return window.Activity && window.Activity.sourceLabel ? window.Activity.sourceLabel(src) : (src || ''); }
+    var sourcesBox = container.querySelector('.act-sources');
+    function loadSources() {
+      sourcesBox.innerHTML = '<p class="admin-loading">불러오는 중…</p>';
+      client.rpc('admin_site_sources', { p_days: statDays }).then(function (r) {
+        if (!sourcesBox.isConnected) return;
+        if (r.error) { sourcesBox.innerHTML = '<p class="admin-empty">불러오지 못했어요: ' + esc(r.error.message) + '</p>'; return; }
+        var rows = r.data || [];
+        var total = rows.reduce(function (n, x) { return n + x.visitors; }, 0) || 1;
+        sourcesBox.innerHTML = (rows.length ? '<ul class="act-src">' + rows.map(function (x) {
+          var pct = Math.round(x.visitors / total * 100);
+          return '<li><span class="act-src-name">' + esc(srcLabel(x.source)) + '</span>' +
+            '<span class="act-src-bar"><i style="width:' + pct + '%"></i></span>' +
+            '<b>' + x.visitors + '명</b><small>' + pct + '%</small></li>';
+        }).join('') + '</ul>' : '<p class="admin-empty">아직 기록이 없어요</p>') +
+          '<p class="act-note">위쪽 \'기간\'과 같은 기간이에요. 이 기능은 2026년 12월 20일부터 쌓입니다. 인스타·카카오톡 앱 안에서 링크를 누르면 그 앱으로 잡히고, 문자·메모 등에 붙인 링크나 주소를 직접 친 경우는 \'주소 직접 입력\'으로 잡혀요. 링크 끝에 ?utm_source=이름 을 붙이면 그 이름으로 따로 셀 수 있어요</p>';
+      });
+    }
+    loadSources();
+
+    // ---------- 방문자별 동선 (2026-12-20) ----------
+    var jBox = container.querySelector('.act-journeys');
+    var jDays = 7, jGuests = true;
+    function loadJourneys() {
+      jBox.innerHTML = '<p class="admin-loading">불러오는 중…</p>';
+      client.rpc('admin_visitor_journeys', { p_days: jDays, p_guests_only: jGuests }).then(function (r) {
+        if (!jBox.isConnected) return;
+        var tools = '<div class="act-tools"><label>기간 <select data-j-days>' + [[1, '오늘'], [7, '최근 7일'], [30, '최근 30일']].map(function (o) {
+            return '<option value="' + o[0] + '"' + (o[0] === jDays ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('') + '</select></label>' +
+          '<label class="act-check"><input type="checkbox" data-j-guests' + (jGuests ? ' checked' : '') + '> 로그인한 회원 빼기</label></div>';
+        if (r.error) { jBox.innerHTML = tools + '<p class="admin-empty">불러오지 못했어요: ' + esc(r.error.message) + '</p>'; return; }
+        var list = r.data || [];
+        if (!list.length) { jBox.innerHTML = tools + '<p class="admin-empty">이 기간에 들어온 방문자가 없어요</p>'; return; }
+        var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        jBox.innerHTML = tools + '<ul class="act-journey-list">' + list.map(function (v, i) {
+          var name = '방문자 ' + (i < 26 ? letters[i] : (i + 1));
+          var steps = v.steps || [];
+          var badge = v.source ? '<span class="act-badge">' + esc(srcLabel(v.source)) + '</span>' : '';
+          var mem = v.member ? '<span class="act-badge act-badge--member">회원</span>' : '';
+          return '<li><div class="act-j-head"><b>' + name + '</b><small>#' + esc(v.visitor) + '</small>' + badge + mem +
+            '<span class="act-last">' + esc(fmt(v.first_at)) + (steps.length > 1 ? ' ~ ' + esc(fmt(v.last_at).split(' ')[1]) : '') + '</span></div>' +
+            '<ol class="act-j-steps">' + steps.map(function (st) {
+              return '<li><span class="act-time">' + esc(fmt(st.at).split(' ')[1]) + '</span>' + esc(label(st.path)) + '</li>';
+            }).join('') + '</ol></li>';
+        }).join('') + '</ul>' +
+          '<p class="act-note">최근에 들어온 순서로 100명까지 보여요. 이름은 알 수 없고 브라우저마다 정해지는 번호(#)로만 구분해요. 같은 페이지를 10분 안에 다시 보면 한 번으로 남아요. \'회원\' 표시와 \'로그인한 회원 빼기\'는 2026년 12월 20일 이후 기록부터 정확해요</p>';
+      });
+    }
+    jBox.addEventListener('change', function (e) {
+      if (e.target.matches('[data-j-days]')) { jDays = parseInt(e.target.value, 10) || 7; loadJourneys(); }
+      if (e.target.matches('[data-j-guests]')) { jGuests = e.target.checked; loadJourneys(); }
+    });
+    loadJourneys();
     var card = container.querySelector('.act-card');
 
     function draw() {

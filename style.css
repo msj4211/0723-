@@ -6231,3 +6231,24 @@ html, body { overflow-x: clip; }
 .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
 .lb-count { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.75); font-size: 0.9rem; margin: 0; }
 @media (max-width: 640px) { .lb-prev, .lb-next { width: 40px; height: 40px; } .lb-prev { left: 8px; } .lb-next { right: 8px; } }
+
+/* ===== 관리자 방문 기록: 유입 경로 · 방문자별 동선 (2026-12-20) ===== */
+.act-src { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.act-src li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto auto; align-items: center; gap: 0.6rem; font-size: 0.86rem; }
+.act-src-bar { height: 10px; border-radius: 999px; background: #F1ECE3; overflow: hidden; }
+.act-src-bar i { display: block; height: 100%; background: #F5C842; border-radius: 999px; }
+.act-src li small { color: #8A8276; min-width: 2.5rem; text-align: right; }
+.act-check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; }
+.act-journey-list { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.act-journey-list > li { padding: 0.8rem 0; border-bottom: 1px solid #F1ECE3; }
+.act-j-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.9rem; }
+.act-j-head small { color: #8A8276; }
+.act-j-head .act-last { margin-left: auto; font-size: 0.78rem; color: #8A8276; }
+.act-badge { padding: 0.1rem 0.55rem; border-radius: 999px; background: #FFF3C4; font-size: 0.75rem; font-weight: 700; }
+.act-badge--member { background: #171717; color: #FFFFFF; }
+.act-j-steps { margin: 0.45rem 0 0; padding-left: 1.3rem; font-size: 0.84rem; line-height: 1.7; }
+.act-j-steps .act-time { display: inline-block; min-width: 3.4rem; color: #8A8276; font-size: 0.78rem; }
+@media (max-width: 640px) {
+  .act-src li { grid-template-columns: 1fr auto auto; }
+  .act-src-bar { grid-column: 1 / -1; order: 3; }
+}
