@@ -182,7 +182,7 @@ window.Activity = (function () {
   } catch (e) {}
 
   var SOURCE_LABELS = {
-    instagram: '인스타그램', 'naver-blog': '네이버 블로그', naver: '네이버(검색·앱)', kakao: '카카오톡',
+    instagram: '인스타그램', ig: '인스타그램 (프로필 링크 등)', 'naver-blog': '네이버 블로그', naver: '네이버(검색·앱)', kakao: '카카오톡',
     daum: '다음', google: '구글', threads: '스레드', facebook: '페이스북', youtube: '유튜브',
     direct: '주소 직접 입력·즐겨찾기·문자 링크', other: '기타'
   };
