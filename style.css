@@ -6252,3 +6252,36 @@ html, body { overflow-x: clip; }
   .act-src li { grid-template-columns: 1fr auto auto; }
   .act-src-bar { grid-column: 1 / -1; order: 3; }
 }
+
+/* ===== 자료실 폴더 (2026-12-22) ===== */
+.file-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.file-folder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #E5E1DC;
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: #171717;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.file-folder:hover { border-color: #171717; }
+.file-folder.is-active { background: #171717; border-color: #171717; color: #FFFFFF; }
+.file-folder-icon { font-size: 1.5rem; line-height: 1; }
+.file-folder-name { font-size: 0.98rem; font-weight: 800; word-break: keep-all; }
+.file-folder-count { font-size: 0.8rem; color: #8A8276; }
+.file-folder.is-active .file-folder-count { color: #D9D3CB; }
+.vid-group-title small { font-size: 0.8rem; font-weight: 600; color: #8A8276; }
+@media (max-width: 640px) {
+  .file-folders { grid-template-columns: repeat(2, 1fr); }
+}

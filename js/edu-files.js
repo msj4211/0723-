@@ -312,25 +312,69 @@ window.EduFiles = (function () {
         listEl.innerHTML = '<div class="vid-empty"><p>아직 볼 수 있는 자료가 없어요</p><p class="vid-empty-sub">교육에 참여하신 자료는 원장님이 열어 드리면 여기에 나타납니다</p></div>';
         return;
       }
+      // ---- 폴더(교육 종류)별로 나눠 보기 (2026-12-22) ----
+      // 자료의 '교육 종류'(category)가 그대로 폴더가 된다. 위쪽 폴더를 누르면 그 자료만 보인다
+      var OTHER = '기타 자료';
+      var PREFERRED = ['팀 교육', '이어테라피 팀 교육', '피부관리 교육'];
       var groups = [], byCat = {};
       list.forEach(function (f) {
-        var c = f.category || '기타 자료';
+        var c = (f.category || '').trim() || OTHER;
         if (!byCat[c]) { byCat[c] = []; groups.push(c); }
         byCat[c].push(f);
       });
-      listEl.innerHTML = groups.map(function (c) {
-        return '<section class="vid-group">' + (groups.length > 1 || byCat[c][0].category ? '<h3 class="vid-group-title">' + esc(c) + '</h3>' : '') +
-          byCat[c].map(function (f) {
-            return '<article class="file-card">' +
-              '<span class="file-icon file-icon--' + esc(f.file_type) + '">' + (f.file_type === 'pdf' ? 'PDF' : 'IMG') + '</span>' +
-              '<div class="file-main"><h3 class="vid-title">' + esc(f.title) + '</h3>' +
-              (f.description ? '<p class="vid-desc">' + esc(f.description).replace(/\n/g, '<br>') + '</p>' : '') +
-              '<p class="file-meta">' + [countLabel(f), countLabel(f) ? '' : fmtSize(f.file_size), f.allow_download ? (countLabel(f) ? '한 번에 내려받기(ZIP)' : '내려받기 가능') : '화면에서만 보기'].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</p>' +
-              '<div class="file-actions"><button type="button" class="admin-btn admin-btn--approve" data-open="' + esc(f.id) + '">열어 보기</button>' +
-              (f.allow_download ? '<button type="button" class="admin-btn" data-download="' + esc(f.id) + '">내려받기</button>' : '') +
-              '</div></div></article>';
-          }).join('') + '</section>';
-      }).join('');
+      groups.sort(function (a, b) {
+        var ia = PREFERRED.indexOf(a), ib = PREFERRED.indexOf(b);
+        if (a === OTHER) return 1;
+        if (b === OTHER) return -1;
+        if (ia === -1) ia = 99;
+        if (ib === -1) ib = 99;
+        return ia - ib;
+      });
+      var FOLDER_KEY = 'eduFilesFolder';
+      var current = '';
+      try { current = sessionStorage.getItem(FOLDER_KEY) || ''; } catch (e) {}
+      if (current && !byCat[current]) current = '';
+
+      function cardHtml(f) {
+        return '<article class="file-card">' +
+          '<span class="file-icon file-icon--' + esc(f.file_type) + '">' + (f.file_type === 'pdf' ? 'PDF' : 'IMG') + '</span>' +
+          '<div class="file-main"><h3 class="vid-title">' + esc(f.title) + '</h3>' +
+          (f.description ? '<p class="vid-desc">' + esc(f.description).replace(/\n/g, '<br>') + '</p>' : '') +
+          '<p class="file-meta">' + [countLabel(f), countLabel(f) ? '' : fmtSize(f.file_size), f.allow_download ? (countLabel(f) ? '한 번에 내려받기(ZIP)' : '내려받기 가능') : '화면에서만 보기'].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</p>' +
+          '<div class="file-actions"><button type="button" class="admin-btn admin-btn--approve" data-open="' + esc(f.id) + '">열어 보기</button>' +
+          (f.allow_download ? '<button type="button" class="admin-btn" data-download="' + esc(f.id) + '">내려받기</button>' : '') +
+          '</div></div></article>';
+      }
+
+      function folderButton(key, label, count) {
+        var on = key === current;
+        return '<button type="button" class="file-folder' + (on ? ' is-active' : '') + '" data-folder="' + esc(key) + '" aria-pressed="' + on + '">' +
+          '<span class="file-folder-icon" aria-hidden="true">' + (key ? '📁' : '🗂️') + '</span>' +
+          '<span class="file-folder-name">' + esc(label) + '</span>' +
+          '<span class="file-folder-count">' + count + '개</span></button>';
+      }
+
+      function draw() {
+        var folders = groups.length > 1
+          ? '<nav class="file-folders" aria-label="자료 폴더">' + folderButton('', '전체', list.length) +
+              groups.map(function (c) { return folderButton(c, c, byCat[c].length); }).join('') + '</nav>'
+          : '';
+        var shown = current ? [current] : groups;
+        listEl.innerHTML = folders + shown.map(function (c) {
+          var showTitle = !current && (groups.length > 1 || byCat[c][0].category);
+          return '<section class="vid-group">' + (showTitle ? '<h3 class="vid-group-title">📁 ' + esc(c) + ' <small>' + byCat[c].length + '개</small></h3>' : '') +
+            byCat[c].map(cardHtml).join('') + '</section>';
+        }).join('');
+      }
+      draw();
+
+      listEl.addEventListener('click', function (e) {
+        var fb = e.target.closest('[data-folder]');
+        if (!fb) return;
+        current = fb.getAttribute('data-folder');
+        try { sessionStorage.setItem(FOLDER_KEY, current); } catch (err) {}
+        draw();
+      });
 
       function find(id) { return list.filter(function (x) { return x.id === id; })[0]; }
       listEl.addEventListener('click', function (e) {
