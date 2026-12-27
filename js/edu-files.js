@@ -406,6 +406,38 @@ window.EduFiles = (function () {
     });
   }
 
+  // ---- 관리자 자료실 폴더 (2026-12-27) : 회원 자료실과 같은 방식으로 교육 종류별로 나눠 본다 ----
+  var ADMIN_OTHER = '기타 자료';
+  var ADMIN_PREFERRED = ['팀 교육', '이어테라피 팀 교육', '피부관리 교육'];
+  function adminGroups(list) {
+    var groups = [], byCat = {};
+    list.forEach(function (f) {
+      var c = (f.category || '').trim() || ADMIN_OTHER;
+      if (!byCat[c]) { byCat[c] = []; groups.push(c); }
+      byCat[c].push(f);
+    });
+    groups.sort(function (a, b) {
+      if (a === ADMIN_OTHER) return 1;
+      if (b === ADMIN_OTHER) return -1;
+      var ia = ADMIN_PREFERRED.indexOf(a), ib = ADMIN_PREFERRED.indexOf(b);
+      if (ia === -1) ia = 99;
+      if (ib === -1) ib = 99;
+      return ia - ib;
+    });
+    return { groups: groups, byCat: byCat };
+  }
+  function adminFolderBar(total, g, current) {
+    function btn(key, label, count) {
+      var on = key === current;
+      return '<button type="button" class="file-folder' + (on ? ' is-active' : '') + '" data-admin-folder="' + esc(key) + '" aria-pressed="' + on + '">' +
+        '<span class="file-folder-icon" aria-hidden="true">' + (key ? '📁' : '🗂️') + '</span>' +
+        '<span class="file-folder-name">' + esc(label) + '</span>' +
+        '<span class="file-folder-count">' + count + '개</span></button>';
+    }
+    return '<nav class="file-folders file-folders--admin" aria-label="자료 폴더">' + btn('', '전체', total) +
+      g.groups.map(function (c) { return btn(c, c, g.byCat[c].length); }).join('') + '</nav>';
+  }
+
   // ===================== 관리자 페이지 =====================
   function renderAdmin(container) {
     var client = window.supabaseClient;
@@ -437,7 +469,7 @@ window.EduFiles = (function () {
         '<h3>새 자료 올리기</h3>' +
         '<div class="cert-form-grid">' +
         '<label class="cert-form-field"><span>제목</span><input name="title" placeholder="예: 트러블 케어 교재 1강"></label>' +
-        categoryField('') +
+        categoryField(adminFolder && adminFolder !== ADMIN_OTHER ? adminFolder : '') +
         '<label class="cert-form-field cert-form-field--wide"><span>설명</span><textarea name="description" rows="2" placeholder="자료에 담긴 내용 (선택)"></textarea></label>' +
         downloadField(false) +
         '<div class="cert-form-field cert-form-field--wide"><span>파일 (PDF · jpg · png) <em>*</em></span>' +
@@ -488,14 +520,23 @@ window.EduFiles = (function () {
         '<button type="button" class="admin-btn" data-pick-close>닫기</button></div></div>';
     }
 
+    var ADMIN_FOLDER_KEY = 'eduFilesAdminFolder';
+    var adminFolder = '';
+    try { adminFolder = sessionStorage.getItem(ADMIN_FOLDER_KEY) || ''; } catch (e) {}
+
     function draw() {
-      var html = uploadFormHtml();
+      // 폴더 목록은 맨 위, 그 아래 새 자료 올리기, 그 아래 자료 목록
+      var g = adminGroups(files);
+      if (adminFolder && !g.byCat[adminFolder]) adminFolder = '';
+      var html = (files.length && g.groups.length > 1 ? adminFolderBar(files.length, g, adminFolder) : '') + uploadFormHtml();
       if (!files.length) {
         html += '<p class="admin-empty">아직 올린 자료가 없어요</p>';
       } else {
         var nameOf = {};
         members.forEach(function (m) { nameOf[m.id] = memberLabel(m); });
-        html += '<ul class="admin-list">' + files.map(function (f) {
+        var shownFiles = adminFolder ? g.byCat[adminFolder] : files;
+        html += (adminFolder ? '<h3 class="vid-group-title file-admin-folder-title">📁 ' + esc(adminFolder) + ' <small>' + shownFiles.length + '개</small></h3>' : '') +
+          '<ul class="admin-list">' + shownFiles.map(function (f) {
           var hasFile = !!f.storage_path;
           var badge = !hasFile ? 'suspended' : (f.is_active ? 'approved' : 'pending');
           var badgeText = !hasFile ? '파일 없음' : (f.is_active ? '공개 중' : '숨김');
@@ -528,6 +569,15 @@ window.EduFiles = (function () {
       }
       card.innerHTML = html;
     }
+
+    // 폴더 누르면 그 폴더 자료만 보기
+    card.addEventListener('click', function (e) {
+      var fb = e.target.closest('[data-admin-folder]');
+      if (!fb) return;
+      adminFolder = fb.getAttribute('data-admin-folder');
+      try { sessionStorage.setItem(ADMIN_FOLDER_KEY, adminFolder); } catch (err) {}
+      draw();
+    });
 
     function load() {
       return Promise.all([client.rpc('admin_list_files'), client.rpc('admin_list_members'), client.rpc('admin_list_file_opens')]).then(function (rs) {

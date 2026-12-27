@@ -6285,3 +6285,8 @@ html, body { overflow-x: clip; }
 @media (max-width: 640px) {
   .file-folders { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 자료실 관리 폴더 (2026-12-27) */
+.file-folders--admin { margin: 0 0 1.25rem; }
+.file-admin-folder-title { margin-top: 1.25rem !important; }
+.file-admin-folder-title { margin: 0.5rem 0 0.25rem; }
